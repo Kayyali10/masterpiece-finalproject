@@ -5,11 +5,18 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css',
+            input: [
+                  // Main Application Assets
+                  'resources/css/app.css',
                    'resources/js/app.js',
 
                      // Admin JavaScript Files
                     'resources/js/admin/auth.js',
+                'resources/js/admin/dashboard.js',
+
+                 // Admin JavaScript
+                'resources/js/admin/auth.js',
+                'resources/js/admin/layout.js',
                 'resources/js/admin/dashboard.js',
             ],
             refresh: true,

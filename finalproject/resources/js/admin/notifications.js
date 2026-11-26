@@ -1,0 +1,900 @@
+
+import api from './api';
+
+import { showError } from './alerts';
+
+import {
+    createIcons,
+    Users,
+    ClipboardList,
+    HeartPulse,
+    HandHeart,
+    Mail,
+    Bell
+} from 'lucide';
+
+
+/* =========================================
+   Configuration
+========================================= */
+
+const POLLING_INTERVAL = 15000;
+
+const notificationIcons = {
+
+    new_user: 'users',
+    creature_report: 'clipboard-list',
+    bite_report: 'heart-pulse',
+    donation: 'hand-heart',
+    contact_message: 'mail',
+    system: 'bell'
+
+};
+
+
+/* =========================================
+   Initialize Notifications
+========================================= */
+
+export function initializeNotifications() {
+
+    // HTML Elements
+    const wrapper = document.getElementById(
+        'notification-wrapper'
+    );
+
+    const toggle = document.getElementById(
+        'notification-toggle'
+    );
+
+    const dropdown = document.getElementById(
+        'notification-dropdown'
+    );
+
+    const closeButton = document.getElementById(
+        'notification-close'
+    );
+
+    const badge = document.getElementById(
+        'notification-badge'
+    );
+
+    const unreadText = document.getElementById(
+        'notification-unread-text'
+    );
+
+    const notificationList = document.getElementById(
+        'notification-list'
+    );
+
+    const loadingState = document.getElementById(
+        'notification-loading'
+    );
+
+    const emptyState = document.getElementById(
+        'notification-empty'
+    );
+
+    const errorState = document.getElementById(
+        'notification-error'
+    );
+
+    const retryButton = document.getElementById(
+        'notification-retry'
+    );
+
+    const markAllButton = document.getElementById(
+        'mark-all-notifications'
+    );
+
+
+    /* =========================================
+       State
+    ========================================= */
+
+    let unreadCount = 0;
+
+    let hasLoaded = false;
+
+    let isLoading = false;
+
+    let isUpdating = false;
+
+    let refreshRequested = false;
+
+    let stopped = false;
+
+    let pollingTimer = null;
+
+
+    /* =========================================
+       Format Notification Time
+    ========================================= */
+
+    function formatTime(value) {
+
+        if (!value) {
+            return '';
+        }
+
+        const date = new Date(value);
+
+        if (Number.isNaN(date.getTime())) {
+            return '';
+        }
+
+        const seconds = Math.max(
+            0,
+            Math.floor((Date.now() - date.getTime()) / 1000)
+        );
+
+        const minutes = Math.floor(seconds / 60);
+        const hours = Math.floor(minutes / 60);
+        const days = Math.floor(hours / 24);
+
+        const formatter = new Intl.RelativeTimeFormat(
+            'en',
+            { numeric: 'auto' }
+        );
+
+        if (seconds < 60) {
+            return 'Just now';
+        }
+
+        if (minutes < 60) {
+            return formatter.format(-minutes, 'minute');
+        }
+
+        if (hours < 24) {
+            return formatter.format(-hours, 'hour');
+        }
+
+        if (days < 7) {
+            return formatter.format(-days, 'day');
+        }
+
+        return date.toLocaleDateString('en-US', {
+            month: 'short',
+            day: 'numeric',
+            year: 'numeric'
+        });
+
+    }
+
+
+    /* =========================================
+       Update Unread Count
+    ========================================= */
+
+    function updateUnreadCount(value) {
+
+        unreadCount = Number(value);
+
+        if (
+            !Number.isFinite(unreadCount) ||
+            unreadCount < 0
+        ) {
+            unreadCount = 0;
+        }
+
+        badge.textContent =
+            unreadCount > 99 ? '99+' : unreadCount;
+
+        badge.hidden = unreadCount === 0;
+
+        unreadText.textContent = unreadCount === 0
+
+            ? "You're all caught up!"
+
+            : `You have ${unreadCount} unread notification${
+
+                unreadCount === 1 ? '' : 's'
+
+            }`;
+
+        toggle.setAttribute(
+            'aria-label',
+            `Notifications, ${unreadCount} unread`
+        );
+
+        markAllButton.disabled =
+            unreadCount === 0 || isUpdating;
+
+    }
+
+
+    /* =========================================
+       Display State
+    ========================================= */
+
+    function showState(state) {
+
+        loadingState.hidden = state !== 'loading';
+
+        emptyState.hidden = state !== 'empty';
+
+        errorState.hidden = state !== 'error';
+
+        notificationList.hidden = state !== 'list';
+
+    }
+
+
+    /* =========================================
+       Create Notification Element
+    ========================================= */
+
+    function createNotificationItem(notification) {
+
+        const isRead = Boolean(notification.is_read);
+
+        const item = document.createElement('button');
+
+        item.type = 'button';
+
+        item.className = 'notification-item';
+
+        item.dataset.notificationId = notification.id;
+
+        item.dataset.isRead = isRead ? 'true' : 'false';
+
+        if (!isRead) {
+
+            item.classList.add('is-unread');
+
+        }
+
+
+        // Icon Wrapper
+        const iconWrapper = document.createElement('div');
+
+        iconWrapper.className = 'notification-icon';
+
+        const icon = document.createElement('i');
+
+        icon.setAttribute(
+            'data-lucide',
+            notificationIcons[notification.type] || 'bell'
+        );
+
+        icon.setAttribute('aria-hidden', 'true');
+
+        icon.className = 'h-5 w-5';
+
+        iconWrapper.appendChild(icon);
+
+
+        // Notification Content
+        const content = document.createElement('div');
+
+        content.className = 'notification-content';
+
+
+        // Title
+        const title = document.createElement('p');
+
+        title.className = 'notification-title';
+
+        title.textContent =
+            notification.title || 'Notification';
+
+
+        // Message
+        const message = document.createElement('p');
+
+        message.className = 'notification-message';
+
+        message.textContent =
+            notification.message || '';
+
+
+        // Time
+        const time = document.createElement('span');
+
+        time.className = 'notification-time';
+
+        time.textContent = formatTime(
+            notification.created_at
+        );
+
+
+        content.append(title, message, time);
+
+        item.append(iconWrapper, content);
+
+
+        // Unread Dot
+        if (!isRead) {
+
+            const dot = document.createElement('span');
+
+            dot.className = 'notification-dot';
+
+            dot.setAttribute('aria-label', 'Unread');
+
+            item.appendChild(dot);
+
+        }
+
+        return item;
+
+    }
+
+
+    /* =========================================
+       Render Notifications
+    ========================================= */
+
+    function renderNotifications(notifications) {
+
+        notificationList.replaceChildren();
+
+        if (notifications.length === 0) {
+
+            showState('empty');
+
+            return;
+
+        }
+
+        const fragment = document.createDocumentFragment();
+
+        notifications.forEach(function (notification) {
+
+            fragment.appendChild(
+                createNotificationItem(notification)
+            );
+
+        });
+
+        notificationList.appendChild(fragment);
+
+        showState('list');
+
+
+        // Render Icons For Dynamic Elements
+        createIcons({
+
+            icons: {
+                Users,
+                ClipboardList,
+                HeartPulse,
+                HandHeart,
+                Mail,
+                Bell
+            }
+
+        });
+
+    }
+
+
+    /* =========================================
+       Handle Authentication Errors
+    ========================================= */
+
+    function handleAuthError(error) {
+
+        const status = error.response?.status;
+
+        if (status === 401 || status === 403) {
+
+            stopped = true;
+
+            clearTimeout(pollingTimer);
+
+            sessionStorage.removeItem('admin_token');
+
+            sessionStorage.removeItem('admin_data');
+
+            window.location.replace('/admin/login');
+
+            return true;
+
+        }
+
+        return false;
+
+    }
+
+
+    /* =========================================
+       Fetch Notifications From API
+    ========================================= */
+
+    async function refreshNotifications(
+        forceList = false
+    ) {
+
+        if (stopped) {
+            return;
+        }
+
+        if (isLoading || isUpdating) {
+
+            if (forceList) {
+                refreshRequested = true;
+            }
+
+            return;
+
+        }
+
+        isLoading = true;
+
+        const loadList = forceList || !dropdown.hidden;
+
+        try {
+
+            if (loadList) {
+
+                if (!hasLoaded) {
+
+                    showState('loading');
+
+                }
+
+                const response = await api.get(
+                    '/notifications/latest'
+                );
+
+                const body = response.data;
+
+                if (!body.success) {
+
+                    throw new Error(
+                        'Unable to load notifications.'
+                    );
+
+                }
+
+                // Extract notification list
+                const notifications = Array.isArray(body.data)
+
+                    ? body.data
+
+                    : body.data?.notifications
+                        ?? body.notifications;
+
+                if (!Array.isArray(notifications)) {
+
+                    throw new Error(
+                        'Unexpected notification response.'
+                    );
+
+                }
+
+                renderNotifications(notifications);
+
+                hasLoaded = true;
+
+
+                // Latest endpoint may include unread_count
+                const count =
+
+                    body.data?.unread_count
+
+                    ?? body.unread_count;
+
+                if (count !== undefined && count !== null) {
+
+                    updateUnreadCount(count);
+
+                    return;
+
+                }
+
+            }
+
+
+            // Fetch Unread Count
+            const response = await api.get(
+                '/notifications/unread-count'
+            );
+
+            const body = response.data;
+
+            if (!body.success) {
+
+                throw new Error(
+                    'Unable to load unread count.'
+                );
+
+            }
+
+            const count = typeof body.data === 'number'
+
+                ? body.data
+
+                : body.data?.unread_count
+                    ?? body.unread_count
+                    ?? body.data?.count
+                    ?? body.count;
+
+            if (count === undefined || count === null) {
+
+                throw new Error(
+                    'Unexpected unread count response.'
+                );
+
+            }
+
+            updateUnreadCount(count);
+
+        } catch (error) {
+
+            if (handleAuthError(error)) {
+                return;
+            }
+
+            console.error(
+                'Notification API error:',
+                error.message
+            );
+
+            if (!hasLoaded && loadList) {
+
+                showState('error');
+
+                unreadText.textContent =
+                    'Unable to load notifications.';
+
+            }
+
+        } finally {
+
+            isLoading = false;
+
+            if (
+                refreshRequested &&
+                !isUpdating &&
+                !stopped
+            ) {
+
+                refreshRequested = false;
+
+                await refreshNotifications(!dropdown.hidden);
+
+            }
+
+        }
+
+    }
+
+
+    /* =========================================
+       Mark Notification As Read
+    ========================================= */
+
+    async function markAsRead(id, item) {
+
+        if (
+            isUpdating ||
+            isLoading ||
+            item.dataset.isRead === 'true'
+        ) {
+            return;
+        }
+
+        isUpdating = true;
+
+        item.disabled = true;
+
+        markAllButton.disabled = true;
+
+        try {
+
+            const response = await api.patch(
+                `/notifications/${id}/read`
+            );
+
+            if (!response.data.success) {
+
+                throw new Error(
+                    response.data.message ||
+                    'Unable to mark notification as read.'
+                );
+
+            }
+
+            item.dataset.isRead = 'true';
+
+            item.classList.remove('is-unread');
+
+            item.querySelector(
+                '.notification-dot'
+            )?.remove();
+
+            updateUnreadCount(
+                Math.max(0, unreadCount - 1)
+            );
+
+        } catch (error) {
+
+            if (!handleAuthError(error)) {
+
+                showError(
+
+                    error.response?.data?.message ||
+
+                    'Unable to mark notification as read.'
+
+                );
+
+            }
+
+        } finally {
+
+            isUpdating = false;
+
+            item.disabled = false;
+
+            markAllButton.disabled = unreadCount === 0;
+
+            await refreshNotifications(!dropdown.hidden);
+
+        }
+
+    }
+
+
+    /* =========================================
+       Mark All Notifications As Read
+    ========================================= */
+
+    async function markAllAsRead() {
+
+        if (
+            isUpdating ||
+            isLoading ||
+            unreadCount === 0
+        ) {
+            return;
+        }
+
+        isUpdating = true;
+
+        markAllButton.disabled = true;
+
+        try {
+
+            const response = await api.patch(
+                '/notifications/mark-all-as-read'
+            );
+
+            if (!response.data.success) {
+
+                throw new Error(
+                    response.data.message ||
+                    'Unable to mark notifications as read.'
+                );
+
+            }
+
+            notificationList.querySelectorAll(
+                '.notification-item'
+            ).forEach(function (item) {
+
+                item.dataset.isRead = 'true';
+
+                item.classList.remove('is-unread');
+
+                item.querySelector(
+                    '.notification-dot'
+                )?.remove();
+
+            });
+
+            updateUnreadCount(0);
+
+        } catch (error) {
+
+            if (!handleAuthError(error)) {
+
+                showError(
+
+                    error.response?.data?.message ||
+
+                    'Unable to update notifications.'
+
+                );
+
+            }
+
+        } finally {
+
+            isUpdating = false;
+
+            markAllButton.disabled = unreadCount === 0;
+
+            await refreshNotifications(!dropdown.hidden);
+
+        }
+
+    }
+
+
+    /* =========================================
+       Dropdown Controls
+    ========================================= */
+
+    function closeDropdown() {
+
+        dropdown.hidden = true;
+
+        toggle.setAttribute(
+            'aria-expanded',
+            'false'
+        );
+
+    }
+
+    function openDropdown() {
+
+        dropdown.hidden = false;
+
+        toggle.setAttribute(
+            'aria-expanded',
+            'true'
+        );
+
+        // Close Admin Account Dropdown
+        const accountDropdown = document.getElementById(
+            'admin-dropdown'
+        );
+
+        if (accountDropdown) {
+
+            accountDropdown.open = false;
+
+        }
+
+        refreshNotifications(true);
+
+    }
+
+
+    toggle.addEventListener('click', function () {
+
+        if (dropdown.hidden) {
+
+            openDropdown();
+
+        } else {
+
+            closeDropdown();
+
+        }
+
+    });
+
+
+    closeButton.addEventListener('click', function () {
+
+        closeDropdown();
+
+        toggle.focus();
+
+    });
+
+
+    // Close when clicking outside
+    document.addEventListener('click', function (event) {
+
+        if (!wrapper.contains(event.target)) {
+
+            closeDropdown();
+
+        }
+
+    });
+
+
+    // Close using Escape
+    document.addEventListener('keydown', function (event) {
+
+        if (
+            event.key === 'Escape' &&
+            !dropdown.hidden
+        ) {
+
+            closeDropdown();
+
+            toggle.focus();
+
+        }
+
+    });
+
+
+    /* =========================================
+       Notification Click Events
+    ========================================= */
+
+    notificationList.addEventListener(
+        'click',
+        function (event) {
+
+            const item = event.target.closest(
+                '[data-notification-id]'
+            );
+
+            if (!item) {
+                return;
+            }
+
+            markAsRead(
+                item.dataset.notificationId,
+                item
+            );
+
+        }
+    );
+
+
+    markAllButton.addEventListener(
+        'click',
+        markAllAsRead
+    );
+
+
+    retryButton.addEventListener('click', function () {
+
+        refreshNotifications(true);
+
+    });
+
+
+    /* =========================================
+       Notification Polling
+    ========================================= */
+
+    async function pollNotifications() {
+
+        if (stopped) {
+            return;
+        }
+
+        if (!document.hidden) {
+
+            await refreshNotifications();
+
+        }
+
+        if (!stopped) {
+
+            pollingTimer = setTimeout(
+                pollNotifications,
+                POLLING_INTERVAL
+            );
+
+        }
+
+    }
+
+
+    /* =========================================
+       Refresh When Returning To The Tab
+    ========================================= */
+
+    document.addEventListener(
+        'visibilitychange',
+        function () {
+
+            if (!document.hidden && !stopped) {
+
+                refreshNotifications(!dropdown.hidden);
+
+            }
+
+        }
+    );
+
+
+    /* =========================================
+       Start Notification System
+    ========================================= */
+
+    pollNotifications();
+
+}
