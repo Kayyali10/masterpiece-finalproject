@@ -55,10 +55,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
         return view('admin.species-categories.index');
     })->name('species-categories.index');
 
-    // Species
-    Route::get('/species', function () {
-        return view('admin.species.index');
-    })->name('species.index');
+    // Species Articles
+    Route::get('/species-articles', function () {
+        return view('admin.species-articles.index');
+    })->name('species-articles.index');
+
+    // Donations
+    Route::get('/donations', function () {
+        return view('admin.donations.index');
+    })->name('donations.index');
+
+    // Contact Messages
+    Route::get('/contact-messages', function () {
+        return view('admin.contact-messages.index');
+    })->name('contact-messages.index');
 
 
 });

@@ -58,7 +58,17 @@ class ContactMessageController extends Controller
         ]);
 
         $query = ContactMessage::query()
-            ->with('user:id,name,email,deleted_at');
+           ->with([
+    'user' => function ($query) {
+        $query->withTrashed()
+            ->select(
+                'id',
+                'name',
+                'email',
+                'deleted_at'
+            );
+    },
+]);
 
         // Search
         if ($request->filled('search')) {

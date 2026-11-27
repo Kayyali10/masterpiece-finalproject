@@ -69,7 +69,18 @@ class DonationController extends Controller
         ]);
 
         $query = Donation::query()
-            ->with('user:id,name,email,phone,deleted_at');
+           ->with([
+    'user' => function ($query) {
+        $query->withTrashed()
+            ->select(
+                'id',
+                'name',
+                'email',
+                'phone',
+                'deleted_at'
+            );
+    },
+]);
 
         // Search
         if ($request->filled('search')) {

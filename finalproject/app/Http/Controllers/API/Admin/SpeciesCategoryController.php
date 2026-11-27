@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
+
 class SpeciesCategoryController extends Controller
 {
     // 1. Display All Categories

@@ -250,42 +250,70 @@ Route::prefix('admin')->group(function () {
         |--------------------------------------------------------------------------
         */
 
+
+
         Route::prefix('species-articles')->group(function () {
 
-            Route::get('/', [AdminSpeciesArticleController::class, 'index']);
+            Route::get(
+                '/',
+                [AdminSpeciesArticleController::class, 'index']
+            );
 
-            Route::get('/statistics', [AdminSpeciesArticleController::class, 'statistics']);
+            Route::get(
+                '/statistics',
+                [AdminSpeciesArticleController::class, 'statistics']
+            );
 
-            Route::post('/', [AdminSpeciesArticleController::class, 'store']);
+            Route::get(
+                '/species-options',
+                [AdminSpeciesArticleController::class, 'speciesOptions']
+            );
 
-            Route::get('/{id}', [AdminSpeciesArticleController::class, 'show'])
-                ->whereNumber('id');
+            Route::get(
+                '/{id}',
+                [AdminSpeciesArticleController::class, 'show']
+            )->whereNumber('id');
 
-            Route::patch('/{id}', [AdminSpeciesArticleController::class, 'update'])
-                ->whereNumber('id');
+            Route::post(
+                '/',
+                [AdminSpeciesArticleController::class, 'store']
+            );
 
-            Route::delete('/{id}', [AdminSpeciesArticleController::class, 'destroy'])
-                ->whereNumber('id');
+            Route::patch(
+                '/{id}',
+                [AdminSpeciesArticleController::class, 'update']
+            )->whereNumber('id');
+
+            Route::delete(
+                '/{id}',
+                [AdminSpeciesArticleController::class, 'destroy']
+            )->whereNumber('id');
 
 
-            // Article Sections Management Routes
-            Route::prefix('{id}/sections')
-                ->where(['id' => '[0-9]+'])
-                ->group(function () {
+            // Article Sections Routes
 
-                    Route::post('/', [AdminSpeciesArticleController::class, 'storeSection']);
+            Route::post(
+                '/{id}/sections',
+                [AdminSpeciesArticleController::class, 'storeSection']
+            )->whereNumber('id');
 
-                    Route::patch('/reorder', [AdminSpeciesArticleController::class, 'reorderSections']);
+            Route::patch(
+                '/{id}/sections/reorder',
+                [AdminSpeciesArticleController::class, 'reorderSections']
+            )->whereNumber('id');
 
-                    Route::patch('/{sectionId}', [AdminSpeciesArticleController::class, 'updateSection'])
-                        ->whereNumber('sectionId');
+            Route::patch(
+                '/{id}/sections/{sectionId}',
+                [AdminSpeciesArticleController::class, 'updateSection']
+            )->whereNumber(['id', 'sectionId']);
 
-                    Route::delete('/{sectionId}', [AdminSpeciesArticleController::class, 'destroySection'])
-                        ->whereNumber('sectionId');
-
-                });
+            Route::delete(
+                '/{id}/sections/{sectionId}',
+                [AdminSpeciesArticleController::class, 'destroySection']
+            )->whereNumber(['id', 'sectionId']);
 
         });
+
 
 
         /*

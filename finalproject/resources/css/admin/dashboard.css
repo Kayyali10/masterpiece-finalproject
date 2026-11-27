@@ -1953,3 +1953,353 @@
     background-color: #4C2525;
     color: #FCA5A5;
 }
+
+
+/* =========================================
+   Article Editor
+========================================= */
+
+.article-editor-modal {
+    width: min(1000px, calc(100vw - 32px));
+}
+
+.article-preview-modal {
+    width: min(1100px, calc(100vw - 32px));
+}
+
+.article-textarea {
+    display: block;
+    width: 100%;
+    min-height: 160px;
+    resize: vertical;
+    line-height: 1.8;
+}
+
+.article-counter {
+    margin-top: 8px;
+    color: var(--color-muted);
+    font-size: 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================
+   Article Sections
+========================================= */
+
+.article-section-card {
+    padding: 18px;
+    background-color: var(--color-dashboard-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.article-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.article-section-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 34px;
+    height: 34px;
+
+    background-color: var(--color-accent);
+    color: var(--color-primary);
+
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.article-section-title {
+    color: var(--color-heading);
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.article-section-excerpt {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--color-muted);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+}
+
+.article-empty-state {
+    padding: 32px 16px;
+    color: var(--color-muted);
+    border: 1px dashed var(--color-border);
+    border-radius: 12px;
+    font-size: 14px;
+    text-align: center;
+}
+
+
+/* =========================================
+   Article Preview
+========================================= */
+
+.article-cover-image {
+    display: block;
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    background: var(--color-dashboard-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+}
+
+.article-preview-heading {
+    margin-top: 24px;
+    color: var(--color-heading);
+    font-size: clamp(24px, 4vw, 36px);
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.article-preview-description {
+    margin-top: 18px;
+    color: var(--color-muted);
+    font-size: 15px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.article-toc {
+    margin: 24px 0;
+    padding: 20px;
+    background-color: var(--color-dashboard-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.article-toc-link {
+    display: block;
+    padding: 7px 0;
+    color: var(--color-primary);
+    text-align: left;
+    font-size: 14px;
+}
+
+.article-toc-link:hover {
+    text-decoration: underline;
+}
+
+.article-preview-section {
+    padding: 24px 0;
+    border-bottom: 1px solid var(--color-border);
+    scroll-margin-top: 16px;
+}
+
+.article-preview-section:last-child {
+    border-bottom: none;
+}
+
+.article-preview-section h3 {
+    margin-bottom: 14px;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--color-heading);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.article-preview-section p {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--color-heading);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   Forest Green Dark Mode
+========================================= */
+
+.dark .article-section-number,
+.dark .article-toc-link {
+    color: #86EFAC;
+}
+
+
+/* =========================================
+   Responsive
+========================================= */
+
+@media (max-width: 640px) {
+    .article-section-card {
+        padding: 12px;
+    }
+
+    .article-preview-section h3 {
+        font-size: 19px;
+    }
+
+    .article-preview-section p {
+        font-size: 14px;
+    }
+
+    .article-toc {
+        padding: 16px;
+    }
+}
+
+
+/* =========================================
+   Donations Management
+========================================= */
+
+.financial-summary-card {
+    padding: 20px;
+    background-color: var(--color-dashboard-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.financial-summary-details {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+    font-size: 13px;
+}
+
+.financial-empty {
+    padding: 24px 16px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--color-muted);
+    border: 1px dashed var(--color-border);
+    border-radius: 12px;
+}
+
+.transaction-reference {
+    display: block;
+    max-width: 220px;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    color: var(--color-muted);
+}
+
+
+/* =========================================
+   Contact Messages Management
+========================================= */
+
+.contact-unread-row {
+    background-color: #F0FDF4;
+}
+
+.contact-unread-row .table-user-name {
+    font-weight: 600;
+}
+
+.contact-message-excerpt {
+    min-width: 180px;
+    max-width: 300px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--color-muted);
+    white-space: normal;
+    overflow-wrap: anywhere;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+
+    overflow: hidden;
+}
+
+.contact-message-content {
+    padding: 20px;
+    background-color: var(--color-dashboard-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    color: var(--color-heading);
+    font-size: 14px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.contact-reply-content {
+    padding: 20px;
+    background-color: #F0FDF4;
+    border: 1px solid #BBF7D0;
+    border-left: 4px solid #16A34A;
+    border-radius: 12px;
+    color: #14532D;
+    font-size: 14px;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.table-action-reply {
+    color: var(--color-secondary);
+}
+
+.table-action-status {
+    color: var(--color-info);
+}
+
+
+/* =========================================
+   Forest Green Dark Mode
+========================================= */
+
+.dark .contact-unread-row {
+    background-color: #254638;
+}
+
+.dark .contact-reply-content {
+    background-color: #28543B;
+    border-color: #345648;
+    border-left-color: #4ADE80;
+    color: #E8F3EC;
+}
+
+
+/* =========================================
+   Responsive
+========================================= */
+
+@media (max-width: 640px) {
+
+    .financial-summary-card {
+        padding: 16px;
+    }
+
+    .contact-message-content,
+    .contact-reply-content {
+        padding: 14px;
+        font-size: 13px;
+    }
+
+    .contact-message-excerpt {
+        min-width: 150px;
+    }
+}

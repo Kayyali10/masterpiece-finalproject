@@ -36,7 +36,16 @@ import {
     Plus,
     Trash2,
     Pencil,
-    Eye
+    Eye,
+    Wallet,
+    CreditCard,
+    TrendingUp,
+    Percent,
+    MailOpen,
+    Reply,
+    MessageSquare,
+    CalendarDays,
+    Layers
 } from 'lucide';
 
 
@@ -71,7 +80,16 @@ createIcons({
         Trash2,
         Pencil,
         Eye,
-            
+        Wallet,
+        Wallet,
+        CreditCard,
+        TrendingUp,
+        Percent,
+        MailOpen,
+        Reply,
+        MessageSquare,
+        CalendarDays,
+        Layers
     }
 });
 

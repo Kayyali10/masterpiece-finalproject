@@ -27,7 +27,9 @@ export default defineConfig({
                 'resources/js/admin/species.js',
                 'resources/js/admin/species-categories.js',
                 'resources/js/admin/species.js',
-
+                'resources/js/admin/species-articles.js',
+                'resources/js/admin/donations.js',
+                'resources/js/admin/contact-messages.js',
             ],
 
             refresh: true,

@@ -10,107 +10,117 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use App\Models\SpeciesCategory;
 
 class SpeciesArticleController extends Controller
 {
-    private const CATEGORIES = [
-        'snake',
-        'scorpion',
-    ];
-
+  
     // 1. Display All Articles
-    public function index(Request $request)
-    {
-        $request->validate([
-            'search' => 'nullable|string|max:200',
+   
+public function index(Request $request)
+{
+    $request->validate([
+        'search' => 'nullable|string|max:200',
 
-            'category' => [
-                'nullable',
-                Rule::in(self::CATEGORIES),
-            ],
+        'category_id' => [
+            'nullable',
+            'integer',
+            Rule::exists('species_categories', 'id'),
+        ],
 
-            'species_id' => 'nullable|integer|exists:species,id',
+        'species_id' => 'nullable|integer|exists:species,id',
 
-            'is_published' => 'nullable|boolean',
+        'is_published' => 'nullable|boolean',
 
-            'per_page' => 'nullable|integer|min:1|max:100',
-        ]);
+        'per_page' => 'nullable|integer|min:1|max:100',
+    ]);
 
-        $query = SpeciesArticle::query()
-            ->with([
-                'species:id,name,scientific_name,category,image,is_published',
-            ])
-            ->withCount('sections');
+    $query = SpeciesArticle::query()
+        ->with([
+            'species:id,name,scientific_name,category_id,image,is_published',
+            'species.category:id,name,slug,is_active',
+        ])
+        ->withCount('sections');
 
-        // Search
-        if ($request->filled('search')) {
-            $search = $request->search;
+    // Search
+    if ($request->filled('search')) {
+        $search = $request->search;
 
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                    ->orWhereHas('species', function ($q) use ($search) {
-                        $q->where('name', 'like', "%{$search}%")
-                            ->orWhere(
-                                'scientific_name',
-                                'like',
-                                "%{$search}%"
-                            );
-                    });
-            });
-        }
+        $query->where(function ($q) use ($search) {
+            $q->where('title', 'like', "%{$search}%")
 
-        // Species Filter
-        if ($request->filled('species_id')) {
-            $query->where(
-                'species_id',
-                $request->species_id
-            );
-        }
+                ->orWhereHas('species', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
 
-        // Category Filter
-        if ($request->filled('category')) {
-            $query->whereHas('species', function ($q) use ($request) {
-                $q->where('category', $request->category);
-            });
-        }
+                        ->orWhere(
+                            'scientific_name',
+                            'like',
+                            "%{$search}%"
+                        )
 
-        // Publication Filter
-        if ($request->filled('is_published')) {
-            $query->whereHas('species', function ($q) use ($request) {
-                $q->where(
-                    'is_published',
-                    $request->boolean('is_published')
-                );
-            });
-        }
-
-        $articles = $query
-            ->latest()
-            ->orderByDesc('id')
-            ->paginate($request->integer('per_page', 10))
-            ->withQueryString();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Articles retrieved successfully',
-            'data' => $articles,
-        ], 200);
+                        ->orWhereHas('category', function ($q) use ($search) {
+                            $q->where('name', 'like', "%{$search}%");
+                        });
+                });
+        });
     }
+
+    // Species Filter
+    if ($request->filled('species_id')) {
+        $query->where(
+            'species_id',
+            $request->species_id
+        );
+    }
+
+    // Dynamic Category Filter
+    if ($request->filled('category_id')) {
+        $query->whereHas('species', function ($q) use ($request) {
+            $q->where(
+                'category_id',
+                $request->category_id
+            );
+        });
+    }
+
+    // Publication Filter
+    if ($request->filled('is_published')) {
+        $query->whereHas('species', function ($q) use ($request) {
+            $q->where(
+                'is_published',
+                $request->boolean('is_published')
+            );
+        });
+    }
+
+    $articles = $query
+        ->latest()
+        ->orderByDesc('id')
+        ->paginate($request->integer('per_page', 10))
+        ->withQueryString();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Articles retrieved successfully',
+        'data' => $articles,
+    ], 200);
+}
+
 
     // 2. Display a Specific Article
     public function show($id)
-    {
-        $article = SpeciesArticle::with([
-            'species',
-            'sections',
-        ])->findOrFail($id);
+{
+    $article = SpeciesArticle::with([
+        'species.category',
+        'sections',
+    ])->findOrFail($id);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Article retrieved successfully',
-            'data' => $article,
-        ], 200);
-    }
+    return response()->json([
+        'success' => true,
+        'message' => 'Article retrieved successfully',
+        'data' => $article,
+    ], 200);
+}
 
     // 3. Create Article With Sections
     public function store(Request $request)
@@ -162,7 +172,7 @@ class SpeciesArticleController extends Controller
             }
 
             return $article->load([
-                'species',
+                'species.category',
                 'sections',
             ]);
         });
@@ -191,7 +201,7 @@ class SpeciesArticleController extends Controller
             'success' => true,
             'message' => 'Article updated successfully',
             'data' => $article->load([
-                'species',
+                'species.category',
                 'sections',
             ]),
         ], 200);
@@ -385,59 +395,128 @@ class SpeciesArticleController extends Controller
     }
 
     // 10. Article Statistics
-    public function statistics()
-    {
-        return response()->json([
-            'success' => true,
-            'message' => 'Article statistics retrieved successfully',
+   
+public function statistics()
+{
+    $byCategory = SpeciesCategory::query()
+        ->select([
+            'species_categories.id',
+            'species_categories.name',
+        ])
+        ->leftJoin(
+            'species',
+            'species.category_id',
+            '=',
+            'species_categories.id'
+        )
+        ->leftJoin(
+            'species_articles',
+            'species_articles.species_id',
+            '=',
+            'species.id'
+        )
+        ->selectRaw('COUNT(species_articles.id) as total')
+        ->groupBy(
+            'species_categories.id',
+            'species_categories.name'
+        )
+        ->orderByDesc('total')
+        ->get()
+        ->map(function ($category) {
+            return [
+                'category_id' => $category->id,
+                'category' => $category->name,
+                'total' => (int) $category->total,
+            ];
+        });
 
-            'data' => [
-                'total_articles' => SpeciesArticle::count(),
+    return response()->json([
+        'success' => true,
+        'message' => 'Article statistics retrieved successfully',
 
-                'total_sections' => SpeciesArticleSection::count(),
+        'data' => [
 
-                'articles_with_sections' => SpeciesArticle::has(
-                    'sections'
-                )->count(),
+            'total_articles' => SpeciesArticle::count(),
 
-                'articles_without_sections' => SpeciesArticle::doesntHave(
-                    'sections'
-                )->count(),
+            'total_sections' => SpeciesArticleSection::count(),
 
-                'species_without_articles' => Species::doesntHave(
-                    'article'
-                )->count(),
+            'articles_with_sections' => SpeciesArticle::has(
+                'sections'
+            )->count(),
 
-                'published_species_articles' => SpeciesArticle::whereHas(
-                    'species',
-                    function ($q) {
-                        $q->where('is_published', true);
-                    }
-                )->count(),
+            'articles_without_sections' => SpeciesArticle::doesntHave(
+                'sections'
+            )->count(),
 
-                'unpublished_species_articles' => SpeciesArticle::whereHas(
-                    'species',
-                    function ($q) {
-                        $q->where('is_published', false);
-                    }
-                )->count(),
+            'species_without_articles' => Species::doesntHave(
+                'article'
+            )->count(),
 
-                'by_category' => [
-                    'snake' => SpeciesArticle::whereHas(
-                        'species',
-                        function ($q) {
-                            $q->where('category', 'snake');
-                        }
-                    )->count(),
+            'published_species_articles' => SpeciesArticle::whereHas(
+                'species',
+                function ($q) {
+                    $q->where('is_published', true);
+                }
+            )->count(),
 
-                    'scorpion' => SpeciesArticle::whereHas(
-                        'species',
-                        function ($q) {
-                            $q->where('category', 'scorpion');
-                        }
-                    )->count(),
-                ],
-            ],
-        ], 200);
+            'unpublished_species_articles' => SpeciesArticle::whereHas(
+                'species',
+                function ($q) {
+                    $q->where('is_published', false);
+                }
+            )->count(),
+
+            'by_category' => $byCategory,
+
+        ],
+    ], 200);
+}
+
+
+public function speciesOptions(Request $request)
+{
+    $request->validate([
+        'available_only' => 'nullable|boolean',
+
+        'category_id' => [
+            'nullable',
+            'integer',
+            Rule::exists('species_categories', 'id'),
+        ],
+    ]);
+
+    $query = Species::query()
+        ->select([
+            'id',
+            'name',
+            'scientific_name',
+            'category_id',
+            'is_published',
+        ])
+        ->with('category:id,name,is_active')
+        ->withExists('article');
+
+    if ($request->boolean('available_only', true)) {
+        $query->doesntHave('article');
     }
+
+    if ($request->filled('category_id')) {
+        $query->where(
+            'category_id',
+            $request->category_id
+        );
+    }
+
+    $species = $query
+        ->orderBy('name')
+        ->get();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Species options retrieved successfully',
+        'data' => $species,
+    ], 200);
+}
+
+
 }
