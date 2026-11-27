@@ -1,4 +1,3 @@
-
 @php
 
     $menuGroups = [
@@ -30,19 +29,28 @@
                     'label' => 'Creature Reports',
                     'icon' => 'clipboard-list',
                     'path' => 'admin/creature-reports',
-                    'ready' => false,
+                    'ready' => true,
                 ],
                 [
                     'label' => 'Bite Reports',
                     'icon' => 'heart-pulse',
                     'path' => 'admin/bite-reports',
-                    'ready' => false,
+                    'ready' => true,
                 ],
+
+
+                [
+                    'label' => 'Species Categories',
+                    'icon' => 'layers',
+                    'path' => 'admin/species-categories',
+                    'ready' => true,
+                ],
+
                 [
                     'label' => 'Species',
                     'icon' => 'bug',
                     'path' => 'admin/species',
-                    'ready' => false,
+                    'ready' => true,
                 ],
                 [
                     'label' => 'Species Articles',
@@ -69,15 +77,12 @@
 
 @endphp
 
-<aside id="admin-sidebar"
-       class="admin-sidebar"
-       aria-label="Admin navigation">
+<aside id="admin-sidebar" class="admin-sidebar" aria-label="Admin navigation">
 
     {{-- Logo --}}
     <div class="sidebar-brand">
 
-        <a href="{{ url('/admin/dashboard') }}"
-           class="flex items-center gap-3">
+        <a href="{{ url('/admin/dashboard') }}" class="flex items-center gap-3">
 
             <div class="flex h-10 w-10 shrink-0 items-center
                         justify-center rounded-xl bg-primary
@@ -106,8 +111,8 @@
             <div class="sidebar-group mb-7">
 
                 <h2 class="sidebar-group-title mb-3 px-3
-                           text-xs font-medium uppercase
-                           tracking-wider text-muted">
+                               text-xs font-medium uppercase
+                               tracking-wider text-muted">
 
                     {{ $group['title'] }}
 
@@ -120,28 +125,19 @@
                         @php
                             $active = request()->is(
                                 $item['path'],
-                                $item['path'].'/*'
+                                $item['path'] . '/*'
                             );
                         @endphp
 
-                        <li data-sidebar-item
-                            data-label="{{ $item['label'] }}">
+                        <li data-sidebar-item data-label="{{ $item['label'] }}">
 
                             @if ($item['ready'])
 
-                                <a href="{{ url($item['path']) }}"
+                                <a href="{{ url($item['path']) }}" @if ($active) aria-current="page" @endif
+                                    title="{{ $item['label'] }}" class="sidebar-link
+                                               {{ $active ? 'active' : '' }}">
 
-                                   @if ($active)
-                                       aria-current="page"
-                                   @endif
-
-                                   title="{{ $item['label'] }}"
-
-                                   class="sidebar-link
-                                   {{ $active ? 'active' : '' }}">
-
-                                    <i data-lucide="{{ $item['icon'] }}"
-                                       class="h-5 w-5 shrink-0">
+                                    <i data-lucide="{{ $item['icon'] }}" class="h-5 w-5 shrink-0">
                                     </i>
 
                                     <span class="sidebar-text whitespace-nowrap">
@@ -154,12 +150,10 @@
 
                             @else
 
-                                <span class="sidebar-link sidebar-link-disabled"
-                                      aria-disabled="true"
-                                      title="Coming soon: {{ $item['label'] }}">
+                                <span class="sidebar-link sidebar-link-disabled" aria-disabled="true"
+                                    title="Coming soon: {{ $item['label'] }}">
 
-                                    <i data-lucide="{{ $item['icon'] }}"
-                                       class="h-5 w-5 shrink-0">
+                                    <i data-lucide="{{ $item['icon'] }}" class="h-5 w-5 shrink-0">
                                     </i>
 
                                     <span class="sidebar-text whitespace-nowrap">

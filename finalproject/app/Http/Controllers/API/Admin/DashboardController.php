@@ -30,7 +30,8 @@ class DashboardController extends Controller
                 'total_species' => Species::count(),
 
                 'published_species' => Species::where(
-                    'is_published', true
+                    'is_published',
+                    true
                 )->count(),
 
                 'total_articles' => SpeciesArticle::count(),
@@ -52,7 +53,8 @@ class DashboardController extends Controller
                 'deleted_users' => User::onlyTrashed()->count(),
 
                 'new_users_today' => User::whereDate(
-                    'created_at', today()
+                    'created_at',
+                    today()
                 )->count(),
 
                 'new_users_this_month' => User::whereBetween(
@@ -129,11 +131,13 @@ class DashboardController extends Controller
                         ->get(),
 
                     'received_medical_care' => BiteReport::where(
-                        'received_medical_care', true
+                        'received_medical_care',
+                        true
                     )->count(),
 
                     'not_received_medical_care' => BiteReport::where(
-                        'received_medical_care', false
+                        'received_medical_care',
+                        false
                     )->count(),
 
                     'monthly_reports' => $this->monthlyStatistics(
@@ -154,17 +158,29 @@ class DashboardController extends Controller
                 'total_species' => Species::count(),
 
                 'published_species' => Species::where(
-                    'is_published', true
+                    'is_published',
+                    true
                 )->count(),
 
                 'unpublished_species' => Species::where(
-                    'is_published', false
+                    'is_published',
+                    false
                 )->count(),
 
-                'by_category' => Species::selectRaw(
-                    'category, COUNT(*) as total'
-                )
-                    ->groupBy('category')
+                'by_category' => Species::query()
+                    ->join(
+                        'species_categories',
+                        'species.category_id',
+                        '=',
+                        'species_categories.id'
+                    )
+                    ->selectRaw(
+                        'species_categories.name as category, COUNT(*) as total'
+                    )
+                    ->groupBy(
+                        'species_categories.id',
+                        'species_categories.name'
+                    )
                     ->get(),
 
                 'by_danger_level' => Species::selectRaw(

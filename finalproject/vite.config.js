@@ -3,29 +3,39 @@ import laravel from 'laravel-vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+
     plugins: [
+
         laravel({
+
             input: [
-                  // Main Application Assets
-                  'resources/css/app.css',
-                   'resources/js/app.js',
 
-                     // Admin JavaScript Files
-                    'resources/js/admin/auth.js',
-                'resources/js/admin/dashboard.js',
+                // Main Application Assets
+                'resources/css/app.css',
+                'resources/js/app.js',
 
-                 // Admin JavaScript
+                // Admin CSS
+                'resources/css/admin/dashboard.css',
+
+                // Admin JavaScript
                 'resources/js/admin/auth.js',
                 'resources/js/admin/layout.js',
                 'resources/js/admin/dashboard.js',
+                'resources/js/admin/users.js',
+                'resources/js/admin/creature-reports.js',
+                'resources/js/admin/bite-reports.js',
+                'resources/js/admin/species.js',
+                'resources/js/admin/species-categories.js',
+                'resources/js/admin/species.js',
+
             ],
+
             refresh: true,
+
         }),
+
         tailwindcss(),
+
     ],
-    server: {
-        watch: {
-            ignored: ['**/storage/framework/views/**'],
-        },
-    },
+
 });

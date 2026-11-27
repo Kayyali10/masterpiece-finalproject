@@ -17,6 +17,7 @@ use App\Http\Controllers\API\Admin\SpeciesArticleController as AdminSpeciesArtic
 use App\Http\Controllers\API\Admin\DonationController as AdminDonationController;
 use App\Http\Controllers\API\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\API\Admin\NotificationController as AdminNotificationController;
+use App\Http\Controllers\API\Admin\SpeciesCategoryController as AdminSpeciesCategoryController;
 
 
 /*
@@ -190,6 +191,55 @@ Route::prefix('admin')->group(function () {
 
             Route::delete('/{id}', [AdminSpeciesController::class, 'destroy'])
                 ->whereNumber('id');
+
+        });
+
+        /*
+        |--------------------------------------------------------------------------
+        | Species Categories Routes
+        |--------------------------------------------------------------------------
+        */
+        Route::prefix('species-categories')->group(function () {
+
+            Route::get(
+                '/',
+                [AdminSpeciesCategoryController::class, 'index']
+            );
+
+            Route::get(
+                '/statistics',
+                [AdminSpeciesCategoryController::class, 'statistics']
+            );
+
+            Route::get(
+                '/options',
+                [AdminSpeciesCategoryController::class, 'options']
+            );
+
+            Route::get(
+                '/{id}',
+                [AdminSpeciesCategoryController::class, 'show']
+            )->whereNumber('id');
+
+            Route::post(
+                '/',
+                [AdminSpeciesCategoryController::class, 'store']
+            );
+
+            Route::patch(
+                '/{id}',
+                [AdminSpeciesCategoryController::class, 'update']
+            )->whereNumber('id');
+
+            Route::patch(
+                '/{id}/status',
+                [AdminSpeciesCategoryController::class, 'updateStatus']
+            )->whereNumber('id');
+
+            Route::delete(
+                '/{id}',
+                [AdminSpeciesCategoryController::class, 'destroy']
+            )->whereNumber('id');
 
         });
 

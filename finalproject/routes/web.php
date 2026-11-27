@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
 use App\Http\Controllers\API\User\AuthController;
 
+
 Route::get('/', function () {
     return view('welcome');
 });
@@ -33,5 +34,31 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/users', function () {
         return view('admin.users.index');
     })->name('users.index');
+
+    // Creature Reports
+    Route::get('/creature-reports', function () {
+        return view('admin.creature-reports.index');
+    })->name('creature-reports.index');
+
+    // Bite Reports
+    Route::get('/bite-reports', function () {
+        return view('admin.bite-reports.index');
+    })->name('bite-reports.index');
+
+    // Species
+    Route::get('/species', function () {
+        return view('admin.species.index');
+    })->name('species.index');
+
+    // Species Categories
+    Route::get('/species-categories', function () {
+        return view('admin.species-categories.index');
+    })->name('species-categories.index');
+
+    // Species
+    Route::get('/species', function () {
+        return view('admin.species.index');
+    })->name('species.index');
+
 
 });

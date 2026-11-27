@@ -3,13 +3,15 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Species extends Model
 {
     protected $fillable = [
         'name',
         'scientific_name',
-        'category',
+        'category_id',
         'danger_level',
         'image',
         'slug',
@@ -23,8 +25,18 @@ class Species extends Model
         ];
     }
 
-    public function article()
+    public function category(): BelongsTo
     {
-        return $this->hasOne(SpeciesArticle::class);
+        return $this->belongsTo(
+            SpeciesCategory::class,
+            'category_id'
+        );
+    }
+
+    public function article(): HasOne
+    {
+        return $this->hasOne(
+            SpeciesArticle::class
+        );
     }
 }

@@ -1774,3 +1774,182 @@
     }
 
 }
+
+
+/* =========================================
+   Reports & Species Management
+========================================= */
+
+.management-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.management-filters .form-input {
+    min-width: 0;
+    width: 100%;
+}
+
+.filter-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.report-description {
+    padding: 16px;
+    background: var(--color-dashboard-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    color: var(--color-heading);
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.report-image {
+    display: block;
+    width: 100%;
+    max-height: 340px;
+    object-fit: contain;
+    background: var(--color-dashboard-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+}
+
+.table-thumbnail {
+    width: 64px;
+    height: 54px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+}
+
+.image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 70px;
+    padding: 12px;
+    background: var(--color-dashboard-bg);
+    color: var(--color-muted);
+    border: 1px dashed var(--color-border);
+    border-radius: 10px;
+    font-size: 12px;
+}
+
+.table-subtitle {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.status-resolved {
+    background: #CCFBF1;
+    color: #0F766E;
+}
+
+.dark .status-resolved {
+    background: #164E45;
+    color: #99F6E4;
+}
+
+.management-modal[open] {
+    overscroll-behavior: contain;
+}
+
+.management-modal input[type="file"] {
+    width: 100%;
+    padding: 12px;
+    border: 1px dashed var(--color-border);
+    border-radius: 8px;
+    color: var(--color-muted);
+    background: var(--color-dashboard-bg);
+    font-size: 13px;
+}
+
+@media (max-width: 640px) {
+    .management-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+/* =========================================
+   Species Danger Levels
+========================================= */
+
+.danger-low {
+    background-color: #DCFCE7;
+    color: #15803D;
+}
+
+.danger-medium {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.danger-high {
+    background-color: #FFEDD5;
+    color: #C2410C;
+}
+
+.danger-critical {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+
+/* =========================================
+   Category Actions
+========================================= */
+
+.table-action-toggle {
+    color: var(--color-success);
+}
+
+.table-action-publish {
+    color: var(--color-info);
+}
+
+.table-action:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.table-action:disabled:hover {
+    background-color: transparent;
+    border-color: transparent;
+}
+
+
+/* =========================================
+   Forest Green Dark Mode
+========================================= */
+
+.dark .danger-low {
+    background-color: #28543B;
+    color: #86EFAC;
+}
+
+.dark .danger-medium {
+    background-color: #493C20;
+    color: #FCD34D;
+}
+
+.dark .danger-high {
+    background-color: #59351F;
+    color: #FDBA74;
+}
+
+.dark .danger-critical {
+    background-color: #4C2525;
+    color: #FCA5A5;
+}

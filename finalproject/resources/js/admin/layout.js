@@ -70,7 +70,8 @@ createIcons({
         Plus,
         Trash2,
         Pencil,
-        Eye
+        Eye,
+            
     }
 });
 
