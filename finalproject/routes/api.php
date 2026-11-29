@@ -5,6 +5,14 @@ use Illuminate\Support\Facades\Route;
 // User Controllers
 use App\Http\Controllers\API\User\AuthController as UserAuthController;
 use App\Http\Controllers\API\User\ProfileController as UserProfileController;
+use App\Http\Controllers\API\User\SpeciesCategoryController as UserSpeciesCategoryController;
+use App\Http\Controllers\API\User\SpeciesController as UserSpeciesController;
+use App\Http\Controllers\API\User\SpeciesArticleController as UserSpeciesArticleController;
+use App\Http\Controllers\API\User\CreatureReportController as UserCreatureReportController;
+use App\Http\Controllers\API\User\BiteReportController as UserBiteReportController;
+use App\Http\Controllers\API\User\DonationController as UserDonationController;
+use App\Http\Controllers\API\User\ContactMessageController as UserContactMessageController;
+use App\Http\Controllers\API\User\NotificationController as UserNotificationController;
 
 // Admin Controllers
 use App\Http\Controllers\API\Admin\AuthController as AdminAuthController;
@@ -18,6 +26,8 @@ use App\Http\Controllers\API\Admin\DonationController as AdminDonationController
 use App\Http\Controllers\API\Admin\ContactMessageController as AdminContactMessageController;
 use App\Http\Controllers\API\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\API\Admin\SpeciesCategoryController as AdminSpeciesCategoryController;
+use App\Http\Controllers\API\Admin\ProductCategoryController as AdminProductCategoryController;
+
 
 
 /*
@@ -29,29 +39,314 @@ use App\Http\Controllers\API\Admin\SpeciesCategoryController as AdminSpeciesCate
 Route::prefix('user')->group(function () {
 
     // Public Authentication Routes
-    Route::post('/register', [UserAuthController::class, 'register']);
-    Route::post('/login', [UserAuthController::class, 'login']);
 
-    // Protected User Routes
+    Route::post('/register', [
+        UserAuthController::class,
+        'register'
+    ]);
+
+    Route::post('/login', [
+        UserAuthController::class,
+        'login'
+    ]);
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Public Species Categories Routes
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('species-categories')->group(function () {
+
+        Route::get('/', [
+            UserSpeciesCategoryController::class,
+            'index'
+        ]);
+
+        Route::get('/options', [
+            UserSpeciesCategoryController::class,
+            'options'
+        ]);
+
+        Route::get('/{slug}', [
+            UserSpeciesCategoryController::class,
+            'show'
+        ]);
+
+    });
+
+    /*
+|--------------------------------------------------------------------------
+| Public Species Routes
+|--------------------------------------------------------------------------
+*/
+
+    Route::prefix('species')->group(function () {
+
+        Route::get('/', [
+            UserSpeciesController::class,
+            'index'
+        ]);
+
+        Route::get('/danger-levels', [
+            UserSpeciesController::class,
+            'dangerLevels'
+        ]);
+
+        Route::get('/{slug}', [
+            UserSpeciesController::class,
+            'show'
+        ]);
+
+    });
+
+    /*
+    |--------------------------------------------------------------------------
+    | Public Species Articles Routes
+    |--------------------------------------------------------------------------
+    */
+
+    Route::prefix('species-articles')->group(function () {
+
+        Route::get('/', [
+            UserSpeciesArticleController::class,
+            'index'
+        ]);
+
+        Route::get('/{slug}/related', [
+            UserSpeciesArticleController::class,
+            'related'
+        ]);
+
+        Route::get('/{slug}', [
+            UserSpeciesArticleController::class,
+            'show'
+        ]);
+
+    });
+
+
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Protected User Routes
+    |--------------------------------------------------------------------------
+    */
+
     Route::middleware(['auth:sanctum', 'user'])->group(function () {
 
         // Authentication Routes
-        Route::post('/logout', [UserAuthController::class, 'logout']);
+
+        Route::post('/logout', [
+            UserAuthController::class,
+            'logout'
+        ]);
+
 
         // Profile Routes
+
         Route::prefix('profile')->group(function () {
 
-            Route::get('/', [UserProfileController::class, 'show']);
+            Route::get('/', [
+                UserProfileController::class,
+                'show'
+            ]);
 
-            Route::patch('/', [UserProfileController::class, 'update']);
+            Route::patch('/', [
+                UserProfileController::class,
+                'update'
+            ]);
 
-            Route::patch('/password', [UserProfileController::class, 'changePassword']);
+            Route::patch('/password', [
+                UserProfileController::class,
+                'changePassword'
+            ]);
 
         });
+
+        /*
+|--------------------------------------------------------------------------
+| User Creature Reports Routes
+|--------------------------------------------------------------------------
+*/
+
+        Route::prefix('creature-reports')->group(function () {
+
+            Route::get('/', [
+                UserCreatureReportController::class,
+                'index'
+            ]);
+
+            Route::get('/statistics', [
+                UserCreatureReportController::class,
+                'statistics'
+            ]);
+
+            Route::post('/', [
+                UserCreatureReportController::class,
+                'store'
+            ]);
+
+            Route::get('/{id}', [
+                UserCreatureReportController::class,
+                'show'
+            ])->whereNumber('id');
+
+        });
+
+        /*
+    |--------------------------------------------------------------------------
+    | User Bite Reports Routes
+    |--------------------------------------------------------------------------
+    */
+
+        Route::prefix('bite-reports')->group(function () {
+
+            Route::get('/', [
+                UserBiteReportController::class,
+                'index'
+            ]);
+
+            Route::get('/statistics', [
+                UserBiteReportController::class,
+                'statistics'
+            ]);
+
+            Route::post('/', [
+                UserBiteReportController::class,
+                'store'
+            ]);
+
+            Route::get('/{id}', [
+                UserBiteReportController::class,
+                'show'
+            ])->whereNumber('id');
+
+        });
+
+        /*
+    |--------------------------------------------------------------------------
+    | User Donations Routes
+    |--------------------------------------------------------------------------
+    */
+
+        Route::prefix('donations')->group(function () {
+
+            Route::get('/', [
+                UserDonationController::class,
+                'index'
+            ]);
+
+            Route::get('/statistics', [
+                UserDonationController::class,
+                'statistics'
+            ]);
+
+            Route::get('/payment-methods', [
+                UserDonationController::class,
+                'paymentMethods'
+            ]);
+
+            Route::get('/{id}', [
+                UserDonationController::class,
+                'show'
+            ])->whereNumber('id');
+
+        });
+
+        /*
+|--------------------------------------------------------------------------
+| User Contact Messages Routes
+|--------------------------------------------------------------------------
+*/
+
+        Route::prefix('contact-messages')->group(function () {
+
+            Route::get('/', [
+                UserContactMessageController::class,
+                'index'
+            ]);
+
+            Route::get('/statistics', [
+                UserContactMessageController::class,
+                'statistics'
+            ]);
+
+            Route::post('/', [
+                UserContactMessageController::class,
+                'store'
+            ]);
+
+            Route::get('/{id}', [
+                UserContactMessageController::class,
+                'show'
+            ])->whereNumber('id');
+
+        });
+
+
+        /*
+        |--------------------------------------------------------------------------
+        | User Notifications Routes
+        |--------------------------------------------------------------------------
+        */
+
+        Route::prefix('notifications')->group(function () {
+
+            Route::get('/', [
+                UserNotificationController::class,
+                'index'
+            ]);
+
+            Route::get('/latest', [
+                UserNotificationController::class,
+                'latest'
+            ]);
+
+            Route::get('/unread-count', [
+                UserNotificationController::class,
+                'unreadCount'
+            ]);
+
+            Route::patch('/mark-all-as-read', [
+                UserNotificationController::class,
+                'markAllAsRead'
+            ]);
+
+            Route::delete('/clear-read', [
+                UserNotificationController::class,
+                'clearRead'
+            ]);
+
+            Route::get('/{id}', [
+                UserNotificationController::class,
+                'show'
+            ])->whereNumber('id');
+
+            Route::patch('/{id}/read', [
+                UserNotificationController::class,
+                'markAsRead'
+            ])->whereNumber('id');
+
+            Route::patch('/{id}/unread', [
+                UserNotificationController::class,
+                'markAsUnread'
+            ])->whereNumber('id');
+
+            Route::delete('/{id}', [
+                UserNotificationController::class,
+                'destroy'
+            ])->whereNumber('id');
+
+        });
+
 
     });
 
 });
+
 
 
 /*
@@ -423,6 +718,55 @@ Route::prefix('admin')->group(function () {
         });
 
 
+        /*
+        |--------------------------------------------------------------------------
+        | Admin Product Categories Routes
+        |--------------------------------------------------------------------------
+        */
+
+        Route::prefix('product-categories')->group(function () {
+
+            Route::get('/', [
+                AdminProductCategoryController::class,
+                'index'
+            ]);
+
+            Route::get('/statistics', [
+                AdminProductCategoryController::class,
+                'statistics'
+            ]);
+
+            Route::get('/options', [
+                AdminProductCategoryController::class,
+                'options'
+            ]);
+
+            Route::post('/', [
+                AdminProductCategoryController::class,
+                'store'
+            ]);
+
+            Route::get('/{id}', [
+                AdminProductCategoryController::class,
+                'show'
+            ])->whereNumber('id');
+
+            Route::patch('/{id}', [
+                AdminProductCategoryController::class,
+                'update'
+            ])->whereNumber('id');
+
+            Route::patch('/{id}/status', [
+                AdminProductCategoryController::class,
+                'updateStatus'
+            ])->whereNumber('id');
+
+            Route::delete('/{id}', [
+                AdminProductCategoryController::class,
+                'destroy'
+            ])->whereNumber('id');
+
+        });
 
     });
 
