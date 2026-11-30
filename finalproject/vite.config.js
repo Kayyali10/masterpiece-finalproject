@@ -30,6 +30,9 @@ export default defineConfig({
                 'resources/js/admin/species-articles.js',
                 'resources/js/admin/donations.js',
                 'resources/js/admin/contact-messages.js',
+                'resources/js/admin/product-categories.js',
+                'resources/js/admin/products.js',
+                'resources/js/admin/orders.js',
             ],
 
             refresh: true,

@@ -73,6 +73,34 @@
             ],
         ],
 
+
+        [
+            'title' => 'store',
+
+            'items' => [
+                [
+                    'label' => 'Product Categories',
+                    'icon' => 'layers',
+                    'path' => 'admin/product-categories',
+                    'ready' => true,
+                ],
+
+                [
+                    'label' => 'Products',
+                    'icon' => 'package',
+                    'path' => 'admin/products',
+                    'ready' => true,
+                ],
+                [
+                    'label' => 'orders',
+                    'icon' => 'shopping-cart',
+                    'path' => 'admin/orders',
+                    'ready' => true,
+                ],
+
+            ],
+        ],
+
     ];
 
 @endphp

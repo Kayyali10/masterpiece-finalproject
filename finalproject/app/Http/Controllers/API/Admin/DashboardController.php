@@ -9,6 +9,11 @@ use App\Models\BiteReport;
 use App\Models\Species;
 use App\Models\SpeciesArticle;
 use App\Models\Donation;
+use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Models\Order;
+use App\Models\Payment;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -37,6 +42,10 @@ class DashboardController extends Controller
                 'total_articles' => SpeciesArticle::count(),
 
                 'total_donations' => Donation::count(),
+
+                'total_products' => Product::count(),
+
+                'total_orders' => Order::count(),
             ],
         ], 200);
     }
@@ -291,6 +300,18 @@ class DashboardController extends Controller
                         'payment_status',
                         'created_at',
                     ]),
+
+                'latest_orders' => Order::with([
+                    'user' => fn($q) => $q->withTrashed()->select('id', 'name'),
+                    'payment:id,order_id,payment_method,payment_status',
+                ])->select([
+                            'id',
+                            'user_id',
+                            'order_number',
+                            'total_amount',
+                            'status',
+                            'created_at',
+                        ])->latest('created_at')->orderByDesc('id')->limit(5)->get(),
             ],
         ], 200);
     }
@@ -321,4 +342,88 @@ class DashboardController extends Controller
 
         return $statistics;
     }
+
+
+
+    // E-Commerce Statistics
+    public function ecommerceStatistics()
+    {
+        $productCounts = Product::query();
+        $orderCounts = Order::selectRaw('status, COUNT(*) as total')
+            ->groupBy('status')->pluck('total', 'status');
+
+        $byStatus = [];
+        foreach (Order::STATUSES as $status) {
+            $byStatus[$status] = (int) $orderCounts->get($status, 0);
+        }
+
+        $monthlyOrders = [];
+        $monthlyRevenue = [];
+
+        for ($i = 5; $i >= 0; $i--) {
+            $date = now()->startOfMonth()->subMonths($i);
+            $start = $date->copy();
+            $end = $date->copy()->addMonth();
+
+            $monthlyOrders[] = [
+                'month' => $date->format('M'),
+                'year' => $date->year,
+                'total' => Order::where('created_at', '>=', $start)
+                    ->where('created_at', '<', $end)->count(),
+            ];
+
+            $monthlyRevenue[] = [
+                'month' => $date->format('M'),
+                'year' => $date->year,
+                'total_amount' => Payment::where('payment_status', Payment::STATUS_PAID)
+                    ->where('currency', 'JOD')
+                    ->where('paid_at', '>=', $start)
+                    ->where('paid_at', '<', $end)->sum('amount'),
+            ];
+        }
+
+        $data = [
+            // Main Statistics Cards
+            'total_products' => Product::count(),
+            'total_orders' => Order::count(),
+            'pending_orders' => $byStatus[Order::STATUS_PENDING],
+            'delivered_orders' => $byStatus[Order::STATUS_DELIVERED],
+            'low_stock_products' => (clone $productCounts)
+                ->whereColumn('stock_quantity', '<=', 'low_stock_threshold')->count(),
+            'total_revenue' => Payment::where('payment_status', Payment::STATUS_PAID)
+                ->where('currency', 'JOD')->sum('amount'),
+            'currency' => 'JOD',
+
+            // Charts
+            'orders_by_status' => $byStatus,
+            'monthly_orders' => $monthlyOrders,
+            'monthly_revenue' => $monthlyRevenue,
+
+            'products_by_category' => ProductCategory::select('id', 'name')
+                ->withCount('products')->orderByDesc('products_count')->get(),
+
+            'stock_statistics' => [
+                'in_stock' => (clone $productCounts)
+                    ->whereColumn('stock_quantity', '>', 'low_stock_threshold')->count(),
+                'low_stock' => (clone $productCounts)->where('stock_quantity', '>', 0)
+                    ->whereColumn('stock_quantity', '<=', 'low_stock_threshold')->count(),
+                'out_of_stock' => (clone $productCounts)->where('stock_quantity', 0)->count(),
+            ],
+
+            'top_selling_products' => DB::table('order_items')
+                ->join('orders', 'orders.id', '=', 'order_items.order_id')
+                ->join('products', 'products.id', '=', 'order_items.product_id')
+                ->where('orders.status', Order::STATUS_DELIVERED)
+                ->selectRaw('products.id, products.name, SUM(order_items.quantity) as total_sold')
+                ->groupBy('products.id', 'products.name')
+                ->orderByDesc('total_sold')->orderBy('products.id')->limit(5)->get(),
+        ];
+
+        return response()->json([
+            'success' => true,
+            'message' => 'E-commerce statistics retrieved successfully',
+            'data' => $data,
+        ], 200);
+    }
+
 }

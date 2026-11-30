@@ -70,5 +70,20 @@ Route::prefix('admin')->name('admin.')->group(function () {
         return view('admin.contact-messages.index');
     })->name('contact-messages.index');
 
+    //Product Categories
+    Route::get('/product-categories', function () {
+    return view('admin.product-categories.index');
+    })->name('product-categories.index');
+
+
+    //products
+    Route::get('/products', function(){
+      return view('admin.products.index');
+    })->name('products.index');
+
+    // orders
+    Route::get('/orders', function () {
+    return view('admin.orders.index');
+    })->name('orders.index');
 
 });
