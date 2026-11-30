@@ -97,6 +97,12 @@
                     'path' => 'admin/orders',
                     'ready' => true,
                 ],
+                [
+                    'label' => 'Payments',
+                    'icon' => 'credit-card',
+                    'path' => 'admin/payments',
+                    'ready' => true,
+                ],
 
             ],
         ],

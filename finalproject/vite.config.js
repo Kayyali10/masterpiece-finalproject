@@ -33,6 +33,7 @@ export default defineConfig({
                 'resources/js/admin/product-categories.js',
                 'resources/js/admin/products.js',
                 'resources/js/admin/orders.js',
+                'resources/js/admin/payments.js',
             ],
 
             refresh: true,

@@ -86,4 +86,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     return view('admin.orders.index');
     })->name('orders.index');
 
+    //payments
+    Route::get('/payments', function () {
+    return view('admin.payments.index');
+    })->name('payments.index');
+
 });

@@ -2399,3 +2399,25 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+/* Payments Management */
+.payments-table {
+    min-width: 1100px;
+}
+
+.payment-section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--color-heading);
+    margin-bottom: 12px;
+}
+
+.table-action-confirm {
+    color: var(--color-secondary);
+    background: var(--color-accent);
+}
+
+.table-action-confirm:hover:not(:disabled) {
+    color: white;
+    background: var(--color-primary);
+}
