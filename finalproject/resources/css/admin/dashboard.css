@@ -2421,3 +2421,16 @@
     color: white;
     background: var(--color-primary);
 }
+
+/* Store Dashboard */
+.top-products-table {
+    min-width: 500px;
+}
+
+.recent-orders-table {
+    min-width: 850px;
+}
+
+[data-store-stat="total_revenue"] {
+    overflow-wrap: anywhere;
+}

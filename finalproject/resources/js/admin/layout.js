@@ -45,7 +45,10 @@ import {
     Reply,
     MessageSquare,
     CalendarDays,
-    Layers
+    Layers,
+    Package,    
+    ShoppingCart,
+ChartNoAxesCombined,
 } from 'lucide';
 
 
@@ -81,7 +84,6 @@ createIcons({
         Pencil,
         Eye,
         Wallet,
-        Wallet,
         CreditCard,
         TrendingUp,
         Percent,
@@ -89,7 +91,11 @@ createIcons({
         Reply,
         MessageSquare,
         CalendarDays,
-        Layers
+        Layers,
+        Package,
+        ShoppingCart,
+        ChartNoAxesCombined,
+
     }
 });
 
@@ -395,87 +401,60 @@ function renderAdminInformation(admin) {
 ========================================= */
 
 async function initializeLayout() {
-
     const token = sessionStorage.getItem('admin_token');
 
     if (!token) {
-
         redirectToLogin();
-
         return null;
-
     }
 
     try {
+        const isDashboard = window.location.pathname.replace(/\/+$/, '') === '/admin/dashboard';
 
-        // Verify Token Using Protected API
-        const response = await api.get('/dashboard');
+        const response = await api.get(isDashboard ? '/dashboard' : '/me');
 
         if (!response.data.success) {
-
-            throw new Error('Unable to load dashboard.');
-
+            throw new Error('Unable to verify authentication.');
         }
 
-        // Read Cached Admin Display Information
         let admin = {};
 
-        try {
-
-            admin = JSON.parse(
-                sessionStorage.getItem('admin_data') || '{}'
-            ) || {};
-
-        } catch (error) {
-
-            admin = {};
-
+        if (isDashboard) {
+            try {
+                admin = JSON.parse(sessionStorage.getItem('admin_data') || '{}') || {};
+            } catch {
+                admin = {};
+            }
+        } else {
+            admin = response.data.data;
+            sessionStorage.setItem('admin_data', JSON.stringify(admin));
         }
 
-        // Display Account Information
         renderAdminInformation(admin);
 
-        // Show Protected Layout
         adminLoading.hidden = true;
-
         adminShell.hidden = false;
 
         return {
-            admin: admin,
-            dashboard: response.data.data
+            admin,
+            dashboard: isDashboard ? response.data.data : null
         };
-
     } catch (error) {
-
         const status = error.response?.status;
 
         if (status === 401 || status === 403) {
-
             redirectToLogin();
-
             return null;
-
         }
 
-        loadingMessage.textContent =
-            'Unable to connect to the dashboard API.';
+        loadingMessage.textContent = 'Unable to connect to the server.';
 
-        const spinner = adminLoading.querySelector(
-            '.animate-spin'
-        );
-
-        if (spinner) {
-
-            spinner.hidden = true;
-
-        }
+        const spinner = adminLoading.querySelector('.animate-spin');
+        if (spinner) spinner.hidden = true;
 
         retryButton.hidden = false;
-
         return null;
-
     }
-
 }
 
 

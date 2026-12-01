@@ -61,4 +61,13 @@ class AuthController extends Controller
             'message' => 'Admin logged out successfully'
         ], 200);
     }
+
+    public function me(Request $request)
+{
+    return response()->json([
+        'success' => true,
+        'message' => 'Admin retrieved successfully.',
+        'data' => $request->user()->only(['id', 'name', 'email']),
+    ], 200);
+}
 }

@@ -78,6 +78,13 @@
             'title' => 'store',
 
             'items' => [
+
+                [
+                    'label' => 'Store Dashboard',
+                    'icon' => 'chart-no-axes-combined',
+                    'path' => 'admin/store-dashboard',
+                    'ready' => true,
+                ],
                 [
                     'label' => 'Product Categories',
                     'icon' => 'layers',
@@ -145,8 +152,8 @@
             <div class="sidebar-group mb-7">
 
                 <h2 class="sidebar-group-title mb-3 px-3
-                               text-xs font-medium uppercase
-                               tracking-wider text-muted">
+                                   text-xs font-medium uppercase
+                                   tracking-wider text-muted">
 
                     {{ $group['title'] }}
 
@@ -169,7 +176,7 @@
 
                                 <a href="{{ url($item['path']) }}" @if ($active) aria-current="page" @endif
                                     title="{{ $item['label'] }}" class="sidebar-link
-                                               {{ $active ? 'active' : '' }}">
+                                                           {{ $active ? 'active' : '' }}">
 
                                     <i data-lucide="{{ $item['icon'] }}" class="h-5 w-5 shrink-0">
                                     </i>

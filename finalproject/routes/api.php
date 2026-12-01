@@ -13,6 +13,12 @@ use App\Http\Controllers\API\User\BiteReportController as UserBiteReportControll
 use App\Http\Controllers\API\User\DonationController as UserDonationController;
 use App\Http\Controllers\API\User\ContactMessageController as UserContactMessageController;
 use App\Http\Controllers\API\User\NotificationController as UserNotificationController;
+use App\Http\Controllers\API\User\ProductCategoryController as UserProductCategoryController;
+use App\Http\Controllers\API\User\ProductController as UserProductController;
+use App\Http\Controllers\API\User\AddressController as UserAddressController;
+use App\Http\Controllers\API\User\CartController as UserCartController;
+use App\Http\Controllers\API\User\OrderController as UserOrderController;
+use App\Http\Controllers\API\User\PaymentController as UserPaymentController;
 
 // Admin Controllers
 use App\Http\Controllers\API\Admin\AuthController as AdminAuthController;
@@ -56,6 +62,21 @@ Route::prefix('user')->group(function () {
         Route::get('/', [UserSpeciesArticleController::class, 'index']);
         Route::get('/{slug}/related', [UserSpeciesArticleController::class, 'related']);
         Route::get('/{slug}', [UserSpeciesArticleController::class, 'show']);
+    });
+
+    // Public Product Categories Routes
+    Route::prefix('product-categories')->group(function () {
+        Route::get('/', [UserProductCategoryController::class, 'index']);
+        Route::get('/options', [UserProductCategoryController::class, 'options']);
+        Route::get('/{slug}', [UserProductCategoryController::class, 'show']);
+    });
+
+    // Public Products Routes
+    Route::prefix('products')->group(function () {
+        Route::get('/', [UserProductController::class, 'index']);
+        Route::get('/featured', [UserProductController::class, 'featured']);
+        Route::get('/{slug}/related', [UserProductController::class, 'related']);
+        Route::get('/{slug}', [UserProductController::class, 'show']);
     });
 
     // Protected User Routes
@@ -114,6 +135,41 @@ Route::prefix('user')->group(function () {
             Route::patch('/{id}/unread', [UserNotificationController::class, 'markAsUnread'])->whereNumber('id');
             Route::delete('/{id}', [UserNotificationController::class, 'destroy'])->whereNumber('id');
         });
+
+        // Addresses Routes
+        Route::prefix('addresses')->group(function () {
+            Route::get('/', [UserAddressController::class, 'index']);
+            Route::post('/', [UserAddressController::class, 'store']);
+            Route::get('/{id}', [UserAddressController::class, 'show'])->whereNumber('id');
+            Route::patch('/{id}', [UserAddressController::class, 'update'])->whereNumber('id');
+            Route::delete('/{id}', [UserAddressController::class, 'destroy'])->whereNumber('id');
+            Route::patch('/{id}/default', [UserAddressController::class, 'setDefault'])->whereNumber('id');
+        });
+
+
+        // Cart Routes
+        Route::prefix('cart')->group(function () {
+            Route::get('/', [UserCartController::class, 'index']);
+            Route::get('/count', [UserCartController::class, 'count']);
+            Route::post('/items', [UserCartController::class, 'store']);
+            Route::patch('/items/{id}', [UserCartController::class, 'update'])->whereNumber('id');
+            Route::delete('/items/{id}', [UserCartController::class, 'destroy'])->whereNumber('id');
+            Route::delete('/clear', [UserCartController::class, 'clear']);
+        });
+
+        // Orders Routes
+        Route::prefix('orders')->group(function () {
+            Route::get('/', [UserOrderController::class, 'index']);
+            Route::post('/', [UserOrderController::class, 'store']);
+            Route::get('/{id}', [UserOrderController::class, 'show'])->whereNumber('id');
+            Route::patch('/{id}/cancel', [UserOrderController::class, 'cancel'])->whereNumber('id');
+        });
+
+        // Payments Routes
+        Route::prefix('payments')->group(function () {
+            Route::get('/', [UserPaymentController::class, 'index']);
+            Route::get('/{id}', [UserPaymentController::class, 'show'])->whereNumber('id');
+        });
     });
 });
 
@@ -126,6 +182,8 @@ Route::prefix('admin')->group(function () {
     Route::middleware(['auth:sanctum', 'admin'])->group(function () {
         // Authentication Routes
         Route::post('/logout', [AdminAuthController::class, 'logout']);
+
+        Route::get('/me', [AdminAuthController::class, 'me']);
 
         // Dashboard Routes
         Route::prefix('dashboard')->group(function () {

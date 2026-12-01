@@ -26,7 +26,6 @@ export default defineConfig({
                 'resources/js/admin/bite-reports.js',
                 'resources/js/admin/species.js',
                 'resources/js/admin/species-categories.js',
-                'resources/js/admin/species.js',
                 'resources/js/admin/species-articles.js',
                 'resources/js/admin/donations.js',
                 'resources/js/admin/contact-messages.js',
@@ -34,6 +33,7 @@ export default defineConfig({
                 'resources/js/admin/products.js',
                 'resources/js/admin/orders.js',
                 'resources/js/admin/payments.js',
+                'resources/js/admin/store-dashboard.js',
             ],
 
             refresh: true,

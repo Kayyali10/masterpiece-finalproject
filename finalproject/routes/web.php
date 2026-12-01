@@ -70,6 +70,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         return view('admin.contact-messages.index');
     })->name('contact-messages.index');
 
+    // Store Dashboard
+    Route::get('/store-dashboard', function () {
+    return view('admin.store-dashboard.index');
+    })->name('store-dashboard.index');
+
     //Product Categories
     Route::get('/product-categories', function () {
     return view('admin.product-categories.index');
@@ -90,5 +95,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/payments', function () {
     return view('admin.payments.index');
     })->name('payments.index');
+
+    
 
 });
