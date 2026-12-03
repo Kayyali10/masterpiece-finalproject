@@ -15,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     $middleware->alias([
         'admin' => \App\Http\Middleware\EnsureAdmin::class,
         'user' => \App\Http\Middleware\EnsureUser::class,
+        'locale' => \App\Http\Middleware\SetLocale::class,
     ]);
 })
     ->withExceptions(function (Exceptions $exceptions): void {

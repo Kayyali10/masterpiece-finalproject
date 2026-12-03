@@ -34,6 +34,12 @@ export default defineConfig({
                 'resources/js/admin/orders.js',
                 'resources/js/admin/payments.js',
                 'resources/js/admin/store-dashboard.js',
+
+                 // User CSS 
+                'resources/css/user/app.css',
+                
+                // User JavaScript
+                'resources/js/user/layout.js',
             ],
 
             refresh: true,

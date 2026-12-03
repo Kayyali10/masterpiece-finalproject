@@ -1,11 +1,214 @@
-@import 'tailwindcss';
 
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
-@source '../**/*.blade.php';
-@source '../**/*.js';
+@import "tailwindcss";
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+@source "../../views/user/**/*.blade.php";
+@source "../../js/user/**/*.js";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design Tokens */
+@theme static {
+    --color-primary: #063B30;
+    --color-secondary: #0A6B52;
+    --color-accent: #19D39A;
+    --color-accent-soft: #DFF9F0;
+    --color-background: #F4F8F6;
+    --color-surface: #FFFFFF;
+    --color-surface-hover: #EDF4F0;
+    --color-heading: #102C24;
+    --color-muted: #64748B;
+    --color-border: #DCE7E2;
+    --color-success: #16A34A;
+    --color-warning: #D97706;
+    --color-danger: #DC2626;
+    --color-info: #0284C7;
+
+    --font-arabic: "Cairo Variable", sans-serif;
+    --font-english: "Outfit Variable", sans-serif;
+
+    --radius-button: 10px;
+    --radius-card: 18px;
+    --radius-section: 24px;
+}
+
+/* Dark Mode */
+.dark {
+    --color-primary: #19D39A;
+    --color-secondary: #34D9A5;
+    --color-accent: #19D39A;
+    --color-accent-soft: #173D31;
+    --color-background: #071A15;
+    --color-surface: #102C24;
+    --color-surface-hover: #17382E;
+    --color-heading: #F0F9F5;
+    --color-muted: #A3BFAE;
+    --color-border: #25483C;
+    --color-success: #4ADE80;
+    --color-warning: #FBBF24;
+    --color-danger: #F87171;
+    --color-info: #38BDF8;
+    color-scheme: dark;
+}
+
+/* Base */
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 100px;
+        color-scheme: light;
+    }
+
+    body {
+        @apply bg-background text-heading antialiased;
+        margin: 0;
+        line-height: 1.8;
+    }
+
+    html[lang="ar"] body {
+        font-family: var(--font-arabic);
+    }
+
+    html[lang="en"] body {
+        font-family: var(--font-english);
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        @apply font-bold text-heading;
+        line-height: 1.4;
+    }
+
+    button, select {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    img, video {
+        display: block;
+        max-width: 100%;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-secondary);
+        outline-offset: 4px;
+    }
+
+    ::selection {
+        background: #19D39A;
+        color: #063B30;
+    }
+}
+
+/* Shared Components */
+@layer components {
+    .site-container {
+        @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8;
+    }
+
+    .site-section {
+        @apply py-16 md:py-20 lg:py-24;
+    }
+
+    .section-header {
+        @apply mx-auto mb-10 max-w-3xl text-center lg:mb-14;
+    }
+
+    .section-eyebrow {
+        @apply mb-3 inline-block text-sm font-semibold text-secondary;
+    }
+
+    .section-title {
+        @apply text-3xl font-bold tracking-tight md:text-4xl lg:text-5xl;
+    }
+
+    .section-description {
+        @apply mt-4 text-base leading-relaxed text-muted md:text-lg;
+    }
+
+    .btn {
+        @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-button px-6 py-3 text-sm font-semibold transition-colors duration-200;
+    }
+
+    .btn-primary {
+        @apply btn bg-primary text-white hover:bg-secondary;
+    }
+
+    .dark .btn-primary {
+        @apply text-background;
+    }
+
+    .btn-secondary {
+        @apply btn border border-primary text-primary hover:bg-accent-soft;
+    }
+
+    .btn-accent {
+        @apply btn bg-accent text-[#063B30] hover:bg-[#45E0AF];
+    }
+
+    .btn-danger {
+        @apply btn bg-danger text-white;
+    }
+
+    .site-card {
+        @apply rounded-card border border-border bg-surface p-6;
+    }
+
+    .interactive-card {
+        @apply site-card transition-[transform,box-shadow,border-color] duration-300 hover:-translate-y-1 hover:border-secondary/30 hover:shadow-lg;
+    }
+
+    .icon-box {
+        @apply inline-flex size-12 items-center justify-center rounded-xl bg-accent-soft text-primary;
+    }
+
+    .form-label {
+        @apply mb-2 block text-sm font-semibold text-heading;
+    }
+
+    .form-input {
+        @apply w-full rounded-button border border-border bg-surface px-4 py-3 text-sm text-heading outline-none transition-colors placeholder:text-muted focus:border-secondary focus:ring-2 focus:ring-secondary/15;
+    }
+
+    .field-error {
+        @apply mt-1 text-xs text-danger;
+    }
+
+    .status-badge {
+        @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold;
+    }
+
+    .status-success {
+        @apply bg-success/10 text-success;
+    }
+
+    .status-warning {
+        @apply bg-warning/10 text-warning;
+    }
+
+    .status-danger {
+        @apply bg-danger/10 text-danger;
+    }
+
+    .status-info {
+        @apply bg-info/10 text-info;
+    }
+
+    .skeleton {
+        @apply animate-pulse rounded-lg bg-border;
+    }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
 }

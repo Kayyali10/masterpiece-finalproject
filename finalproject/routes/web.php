@@ -20,6 +20,11 @@ Route::get('/auth/google/callback', [
     'googleCallback'
 ]);
 
+
+Route::post('/language/{locale}', function (string $locale) {
+    return back()->withCookie(cookie('user_locale', $locale, 525600));
+})->whereIn('locale', ['ar', 'en'])->name('user.language');
+
 // Admin Web Routes
 Route::prefix('admin')->name('admin.')->group(function () {
 
