@@ -5,7 +5,7 @@
     <button id="notification-toggle"
             type="button"
             class="header-button relative"
-            aria-label="Notifications"
+            aria-label="الإشعارات"
             aria-controls="notification-dropdown"
             aria-expanded="false">
 
@@ -24,7 +24,7 @@
     {{-- Notification Dropdown --}}
     <section id="notification-dropdown"
              class="notification-dropdown"
-             aria-label="Recent notifications"
+             aria-label="أحدث الإشعارات"
              hidden>
 
         {{-- Dropdown Header --}}
@@ -33,14 +33,14 @@
             <div class="flex items-center justify-between gap-3">
 
                 <h2 class="text-lg font-semibold text-heading">
-                    Notifications
+                    الإشعارات
                 </h2>
 
                 <button id="notification-close"
                         type="button"
                         class="rounded-md p-1 text-muted
                                hover:text-heading"
-                        aria-label="Close notifications">
+                        aria-label="إغلاق الإشعارات">
 
                     <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -55,7 +55,7 @@
                    class="text-xs text-muted"
                    aria-live="polite">
 
-                    Loading notifications...
+                    جارٍ تحميل الإشعارات…
 
                 </p>
 
@@ -64,7 +64,7 @@
                         class="notification-action"
                         disabled>
 
-                    Mark all as read
+                    تحديد الكل كمقروء
 
                 </button>
 
@@ -84,7 +84,7 @@
             </div>
 
             <p class="text-sm text-muted">
-                Loading notifications...
+                جارٍ تحميل الإشعارات…
             </p>
 
         </div>
@@ -100,14 +100,14 @@
             </i>
 
             <p class="text-sm text-muted">
-                Unable to load notifications.
+                تعذّر تحميل الإشعارات.
             </p>
 
             <button id="notification-retry"
                     type="button"
                     class="notification-action mt-3">
 
-                Try again
+                إعادة المحاولة
 
             </button>
 
@@ -128,11 +128,11 @@
             </div>
 
             <h3 class="font-medium text-heading">
-                No notifications yet
+                لا توجد إشعارات بعد
             </h3>
 
             <p class="mt-1 text-sm text-muted">
-                You're all caught up!
+                ستظهر الإشعارات الجديدة هنا.
             </p>
 
         </div>
@@ -149,7 +149,7 @@
         <div class="border-t border-border px-5 py-3 text-center">
 
             <p class="text-xs text-muted">
-                Showing latest notifications
+                تُعرض أحدث الإشعارات
             </p>
 
         </div>

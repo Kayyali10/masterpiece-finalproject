@@ -1,7 +1,7 @@
 
 @extends('admin.layouts.app')
 
-@section('title', 'Species Categories')
+@section('title', 'تصنيفات الأنواع')
 
 @section('content')
 
@@ -10,17 +10,17 @@
 
     <div>
         <h1 class="text-2xl font-semibold text-heading sm:text-3xl">
-            Species Categories
+            تصنيفات الأنواع
         </h1>
 
         <p class="mt-2 text-sm text-muted">
-            Manage wildlife categories and their availability.
+            إدارة تصنيفات الحياة البرية والتحكم في إتاحتها.
         </p>
     </div>
 
     <button id="add-category" type="button" class="btn-primary">
         <i data-lucide="plus" class="h-5 w-5"></i>
-        Add Category
+        إضافة تصنيف
     </button>
 
 </div>
@@ -29,11 +29,11 @@
 {{-- Statistics Cards --}}
 @php
     $cards = [
-        'total_categories' => ['Total Categories', 'layers'],
-        'active_categories' => ['Active Categories', 'check-circle'],
-        'inactive_categories' => ['Inactive Categories', 'x-circle'],
-        'categories_with_species' => ['With Species', 'bug'],
-        'empty_categories' => ['Empty Categories', 'folder'],
+        'total_categories' => ['إجمالي التصنيفات', 'layers'],
+        'active_categories' => ['التصنيفات النشطة', 'check-circle'],
+        'inactive_categories' => ['التصنيفات غير النشطة', 'x-circle'],
+        'categories_with_species' => ['تضم أنواعًا', 'bug'],
+        'empty_categories' => ['التصنيفات الفارغة', 'folder'],
     ];
 @endphp
 
@@ -69,11 +69,11 @@
 <section class="dashboard-card mb-6">
 
     <h2 class="text-lg font-semibold text-heading">
-        Species by Category
+        الأنواع حسب التصنيف
     </h2>
 
     <p class="mt-1 text-sm text-muted">
-        Number of species associated with each category.
+        عدد الأنواع المرتبطة بكل تصنيف.
     </p>
 
     <div id="categories-chart"
@@ -86,14 +86,14 @@
 <section class="dashboard-card">
 
     <h2 class="mb-5 text-lg font-semibold text-heading">
-        All Categories
+        جميع التصنيفات
     </h2>
 
     <form id="category-filters" class="management-filters">
 
         <div>
             <label for="category-search" class="filter-label">
-                Search
+                بحث
             </label>
 
             <input id="category-search"
@@ -101,28 +101,28 @@
                    type="search"
                    maxlength="50"
                    class="form-input"
-                   placeholder="Search name or slug...">
+                   placeholder="ابحث بالاسم أو بمعرّف الرابط…">
         </div>
 
         <div>
             <label for="category-status-filter" class="filter-label">
-                Status
+                الحالة
             </label>
 
             <select id="category-status-filter"
                     name="is_active"
                     class="form-input">
 
-                <option value="">All Statuses</option>
-                <option value="1">Active</option>
-                <option value="0">Inactive</option>
+                <option value="">جميع الحالات</option>
+                <option value="1">نشط</option>
+                <option value="0">غير نشط</option>
 
             </select>
         </div>
 
         <div>
             <label for="category-per-page" class="filter-label">
-                Per Page
+                عدد النتائج في الصفحة
             </label>
 
             <select id="category-per-page"
@@ -140,11 +140,11 @@
         <div class="flex items-end gap-2">
 
             <button type="submit" class="btn-primary">
-                Apply
+                تطبيق
             </button>
 
             <button type="reset" class="btn-secondary">
-                Reset
+                إعادة ضبط
             </button>
 
         </div>
@@ -157,20 +157,20 @@
 
             <thead>
                 <tr>
-                    <th scope="col">ID</th>
-                    <th scope="col">Category Name</th>
-                    <th scope="col">Slug</th>
-                    <th scope="col">Species Count</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Created Date</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">المعرّف</th>
+                    <th scope="col">اسم التصنيف</th>
+                    <th scope="col">معرّف الرابط</th>
+                    <th scope="col">عدد الأنواع</th>
+                    <th scope="col">الحالة</th>
+                    <th scope="col">تاريخ الإنشاء</th>
+                    <th scope="col">الإجراءات</th>
                 </tr>
             </thead>
 
             <tbody id="categories-table-body">
                 <tr>
                     <td colspan="7" class="table-state">
-                        Loading categories...
+                        جارٍ تحميل التصنيفات…
                     </td>
                 </tr>
             </tbody>
@@ -183,12 +183,12 @@
 
         <p id="categories-pagination-info"
            class="text-sm text-muted">
-            Loading...
+            جارٍ التحميل…
         </p>
 
         <nav id="categories-pagination"
              class="pagination-buttons"
-             aria-label="Categories pagination"></nav>
+             aria-label="التنقل بين صفحات التصنيفات"></nav>
 
     </div>
 
@@ -205,18 +205,18 @@
         <div>
             <h2 id="category-form-title"
                 class="text-xl font-semibold text-heading">
-                Add Category
+                إضافة تصنيف
             </h2>
 
             <p class="mt-1 text-sm text-muted">
-                Manage category information.
+                إدارة معلومات التصنيف.
             </p>
         </div>
 
         <button type="button"
                 class="modal-close"
                 data-close-dialog="category-form-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
 
             <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -236,7 +236,7 @@
             <div>
 
                 <label for="category-name" class="form-label">
-                    Category Name *
+                    اسم التصنيف *
                 </label>
 
                 <input id="category-name"
@@ -244,7 +244,7 @@
                        type="text"
                        maxlength="50"
                        class="form-input"
-                       placeholder="Enter category name"
+                       placeholder="أدخل اسم التصنيف"
                        required>
 
                 <p id="category-name-error"
@@ -256,7 +256,7 @@
             <div id="category-slug-wrapper" hidden>
 
                 <label for="category-slug" class="form-label">
-                    Slug
+                    معرّف الرابط
                 </label>
 
                 <input id="category-slug"
@@ -265,7 +265,7 @@
                        readonly>
 
                 <p class="mt-2 text-xs text-muted">
-                    The original slug is preserved when editing.
+                    يُحافَظ على معرّف الرابط الأصلي عند التعديل.
                 </p>
 
             </div>
@@ -277,14 +277,13 @@
                        class="h-4 w-4 accent-primary"
                        checked>
 
-                Active Category
+                تصنيف نشط
 
             </label>
 
             <div class="form-warning-box">
 
-                Inactive categories cannot be assigned to new
-                species. Existing species remain available.
+                يتعذّر إسناد الأنواع الجديدة إلى تصنيفات غير نشطة. تبقى الأنواع الحالية متاحة.
 
             </div>
 
@@ -295,13 +294,13 @@
             <button type="button"
                     class="btn-secondary"
                     data-close-dialog="category-form-modal">
-                Cancel
+                إلغاء
             </button>
 
             <button id="save-category"
                     type="submit"
                     class="btn-primary">
-                Create Category
+                إنشاء التصنيف
             </button>
 
         </div>
@@ -320,13 +319,13 @@
 
         <h2 id="category-details-title"
             class="text-xl font-semibold text-heading">
-            Category Details
+            تفاصيل التصنيف
         </h2>
 
         <button type="button"
                 class="modal-close"
                 data-close-dialog="category-details-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
 
             <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -342,7 +341,7 @@
         <button type="button"
                 class="btn-secondary"
                 data-close-dialog="category-details-modal">
-            Close
+            إغلاق
         </button>
 
     </div>

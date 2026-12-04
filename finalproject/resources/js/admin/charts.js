@@ -7,6 +7,20 @@ import ApexCharts from 'apexcharts';
 ========================================= */
 
 const chartInstances = new Map();
+const useArabicCharts = [
+    'reports-chart',
+    'report-types-chart',
+    'species-category-chart',
+    'categories-chart',
+    'articles-category-chart',
+    'monthly-donations-chart',
+    'message-status-chart',
+    'monthly-revenue-chart',
+    'productsByCategoryChart',
+    'product-category-chart',
+    'orders-status-chart'
+].some(id => document.getElementById(id) !== null);
+const numberFormatter = new Intl.NumberFormat('ar-JO');
 
 
 /* =========================================
@@ -83,7 +97,23 @@ function getBaseOptions(type, height = 300) {
 
             height: height,
 
-            fontFamily: 'Outfit Variable, sans-serif',
+            fontFamily: useArabicCharts
+                ? 'Cairo Variable, sans-serif'
+                : 'Outfit Variable, sans-serif',
+
+            ...(useArabicCharts && {
+                defaultLocale: 'ar',
+                locales: [{
+                    name: 'ar',
+                    options: {
+                        a11y: {
+                            legendItem: '{name}، {state}. اضغط مفتاح الإدخال أو المسافة للتبديل.',
+                            visible: 'ظاهر',
+                            hidden: 'مخفي'
+                        }
+                    }
+                }]
+            }),
 
             background: 'transparent',
 
@@ -137,7 +167,7 @@ function getBaseOptions(type, height = 300) {
 
         noData: {
 
-            text: 'No data available',
+            text: useArabicCharts ? 'لا توجد بيانات متاحة' : 'No data available',
 
             align: 'center',
 
@@ -235,7 +265,7 @@ async function renderChart(id, options, buildOptions) {
 
         chart.destroy();
 
-        showChartMessage(id, 'Unable to render chart.');
+        showChartMessage(id, useArabicCharts ? 'تعذّر عرض الرسم البياني.' : 'Unable to render chart.');
 
         console.error('Chart error:', id, error);
 
@@ -313,7 +343,10 @@ export async function renderAreaChart(
 
                 min: 0,
 
-                decimalsInFloat: 0
+                decimalsInFloat: 0,
+                ...(useArabicCharts && {
+                    labels: { formatter: numberFormatter.format }
+                })
 
             },
 
@@ -392,7 +425,10 @@ export async function renderBarChart(
 
                 min: 0,
 
-                decimalsInFloat: 0
+                decimalsInFloat: 0,
+                ...(useArabicCharts && {
+                    labels: { formatter: numberFormatter.format }
+                })
 
             }
 
@@ -429,7 +465,7 @@ export async function renderDonutChart(
 
     if (!series.length || total === 0) {
 
-        showChartMessage(id, 'No data available');
+        showChartMessage(id, useArabicCharts ? 'لا توجد بيانات متاحة' : 'No data available');
 
         return;
 
@@ -506,7 +542,8 @@ export async function renderDonutChart(
 
                                 show: true,
 
-                                color: theme.foreground
+                                color: theme.foreground,
+                                ...(useArabicCharts && { formatter: numberFormatter.format })
 
                             },
 
@@ -516,13 +553,15 @@ export async function renderDonutChart(
 
                                 showAlways: true,
 
-                                label: 'Total',
+                                label: useArabicCharts ? 'الإجمالي' : 'Total',
 
                                 color: theme.foreground,
 
                                 formatter: function () {
 
-                                    return total.toLocaleString();
+                                    return useArabicCharts
+                                        ? numberFormatter.format(total)
+                                        : total.toLocaleString();
 
                                 }
 

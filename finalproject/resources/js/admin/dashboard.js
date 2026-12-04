@@ -61,7 +61,7 @@ function formatNumber(value) {
 
     return Number.isFinite(number)
 
-        ? number.toLocaleString('en-US')
+        ? number.toLocaleString('ar-JO')
 
         : '—';
 
@@ -70,7 +70,7 @@ function formatNumber(value) {
 
 function formatMoney(amount, currency) {
 
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat('ar-JO', {
 
         style: 'currency',
 
@@ -81,24 +81,48 @@ function formatMoney(amount, currency) {
 }
 
 
+const statusLabels = new Map([
+    ['pending', 'قيد الانتظار'],
+    ['under_review', 'قيد المراجعة'],
+    ['confirmed', 'مؤكد'],
+    ['rejected', 'مرفوض'],
+    ['resolved', 'تمت المعالجة'],
+    ['reviewed', 'تمت المراجعة'],
+    ['closed', 'مغلق'],
+    ['paid', 'مدفوع'],
+    ['failed', 'فشل الدفع'],
+    ['cancelled', 'ملغى'],
+    ['refunded', 'مسترد']
+]);
+
+const monthNames = new Map([
+    ['Jan', 'كانون الثاني'],
+    ['Feb', 'شباط'],
+    ['Mar', 'آذار'],
+    ['Apr', 'نيسان'],
+    ['May', 'أيار'],
+    ['Jun', 'حزيران'],
+    ['Jul', 'تموز'],
+    ['Aug', 'آب'],
+    ['Sep', 'أيلول'],
+    ['Oct', 'تشرين الأول'],
+    ['Nov', 'تشرين الثاني'],
+    ['Dec', 'كانون الأول']
+]);
+
 function formatLabel(value) {
 
-    return String(value ?? 'Unknown')
-
-        .replace(/[_-]/g, ' ')
-
-        .replace(/\b\w/g, letter =>
-
-            letter.toUpperCase()
-
-        );
+    return statusLabels.get(value) ?? value ?? 'غير معروف';
 
 }
 
 
 function monthLabel(item) {
 
-    return `${item.month} ${item.year}`;
+    const month = monthNames.get(item.month) ?? item.month;
+    const year = Number(item.year).toLocaleString('ar-JO', { useGrouping: false });
+
+    return `${month} ${year}`;
 
 }
 
@@ -199,7 +223,7 @@ function renderGeneralStatistics(data) {
 
         'species-detail',
 
-        `${formatNumber(data.published_species)} published`
+        `منشور: ${formatNumber(data.published_species)}`
 
     );
 
@@ -207,7 +231,7 @@ function renderGeneralStatistics(data) {
 
         'articles-detail',
 
-        'Species articles in the database'
+        'مقالات الأنواع المسجّلة'
 
     );
 
@@ -224,7 +248,7 @@ async function renderUserStatistics(data) {
 
         'users-detail',
 
-        `${formatNumber(data.new_users_this_month)} new this month`
+        `المستخدمون الجدد هذا الشهر: ${formatNumber(data.new_users_this_month)}`
 
     );
 
@@ -238,7 +262,7 @@ async function renderUserStatistics(data) {
 
             {
 
-                name: 'New Users',
+                name: 'المستخدمون الجدد',
 
                 data: monthlyValues(
                     data.monthly_registrations
@@ -274,9 +298,9 @@ async function renderReportStatistics(data) {
 
         'creature-reports-detail',
 
-        `${formatNumber(
+        `عدد الكائنات المبلّغ عنها: ${formatNumber(
             creatureReports.total_creatures_reported
-        )} creatures reported`
+        )}`
 
     );
 
@@ -284,9 +308,9 @@ async function renderReportStatistics(data) {
 
         'bite-reports-detail',
 
-        `${formatNumber(
+        `الحالات التي تلقت رعاية طبية: ${formatNumber(
             biteReports.received_medical_care
-        )} received medical care`
+        )}`
 
     );
 
@@ -342,7 +366,7 @@ async function renderReportStatistics(data) {
 
             {
 
-                name: 'Creature Reports',
+                name: 'بلاغات الكائنات',
 
                 data: categories.map(month =>
 
@@ -354,7 +378,7 @@ async function renderReportStatistics(data) {
 
             {
 
-                name: 'Bite Reports',
+                name: 'بلاغات اللدغات',
 
                 data: categories.map(month =>
 
@@ -377,9 +401,9 @@ async function renderReportStatistics(data) {
 
         [
 
-            'Creature Reports',
+            'بلاغات الكائنات',
 
-            'Bite Reports'
+            'بلاغات اللدغات'
 
         ],
 
@@ -406,8 +430,8 @@ async function renderSpeciesStatistics(data) {
 
         'species-detail',
 
-        `${formatNumber(data.published_species)} published · ` +
-        `${formatNumber(data.unpublished_species)} unpublished`
+        `منشور: ${formatNumber(data.published_species)} · ` +
+        `غير منشور: ${formatNumber(data.unpublished_species)}`
 
     );
 
@@ -415,9 +439,9 @@ async function renderSpeciesStatistics(data) {
 
         'articles-detail',
 
-        `${formatNumber(
+        `الأنواع التي لا مقالات لها: ${formatNumber(
             data.species_without_articles
-        )} species without articles`
+        )}`
 
     );
 
@@ -427,7 +451,7 @@ async function renderSpeciesStatistics(data) {
 
         data.by_category.map(item =>
 
-            formatLabel(item.category)
+            item.category ?? 'غير معروف'
 
         ),
 
@@ -469,7 +493,7 @@ function renderDonationAmounts(data) {
         message.className = 'text-sm text-muted';
 
         message.textContent =
-            'No successful donations yet.';
+            'لا توجد تبرعات ناجحة بعد.';
 
         container.appendChild(message);
 
@@ -526,7 +550,7 @@ async function renderDonationStatistics(data) {
 
         'donations-detail',
 
-        `${formatNumber(paidCount)} successful transactions`
+        `العمليات الناجحة: ${formatNumber(paidCount)}`
 
     );
 
@@ -575,7 +599,7 @@ async function renderDonationStatistics(data) {
 
             {
 
-                name: 'Donation Transactions',
+                name: 'عمليات التبرع',
 
                 data: monthlyValues(
                     data.monthly_donations
@@ -600,7 +624,7 @@ function formatActivityTime(value) {
 
     if (Number.isNaN(date.getTime())) {
 
-        return 'Unknown date';
+        return 'تاريخ غير معروف';
 
     }
 
@@ -612,19 +636,19 @@ function formatActivityTime(value) {
 
     if (minutes < 0) {
 
-        return date.toLocaleString('en-US');
+        return date.toLocaleString('ar-JO');
 
     }
 
     if (minutes < 1) {
 
-        return 'Just now';
+        return 'الآن';
 
     }
 
     const formatter = new Intl.RelativeTimeFormat(
 
-        'en',
+        'ar-JO',
 
         { numeric: 'auto' }
 
@@ -660,7 +684,7 @@ function formatActivityTime(value) {
 
     }
 
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString('ar-JO', {
 
         month: 'short',
 
@@ -685,9 +709,9 @@ function renderRecentActivities(data) {
 
         ...data.latest_users.map(user => ({
 
-            title: 'New User Registered',
+            title: 'تسجيل مستخدم جديد',
 
-            description: `${user.name} joined WildGuard.`,
+            description: `انضم \u2068${user.name}\u2069 إلى WildGuard.`,
 
             icon: 'users',
 
@@ -700,17 +724,17 @@ function renderRecentActivities(data) {
 
         ...data.latest_creature_reports.map(report => ({
 
-            title: 'New Creature Report',
+            title: 'بلاغ عن كائن جديد',
 
             description:
 
-                `${report.user?.name || 'Unknown user'} reported ` +
+                `أبلغ \u2068${report.user?.name || 'مستخدم غير معروف'}\u2069 عن ` +
 
-                `${formatLabel(report.creature_type)} in ` +
+                `\u2068${report.creature_type ?? 'كائن غير معروف'}\u2069 في ` +
 
-                `${report.governorate}. ` +
+                `\u2068${report.governorate}\u2069. ` +
 
-                `Status: ${formatLabel(report.status)}`,
+                `الحالة: ${formatLabel(report.status)}`,
 
             icon: 'clipboard-list',
 
@@ -723,17 +747,15 @@ function renderRecentActivities(data) {
 
         ...data.latest_bite_reports.map(report => ({
 
-            title: 'New Bite Report',
+            title: 'بلاغ لدغة جديد',
 
             description:
 
-                `${report.user?.name || 'Unknown user'} submitted ` +
+                `قدّم \u2068${report.user?.name || 'مستخدم غير معروف'}\u2069 بلاغًا عن لدغة من ` +
 
-                `a bite report involving ` +
+                `\u2068${report.creature_type ?? 'كائن غير معروف'}\u2069. ` +
 
-                `${formatLabel(report.creature_type)}. ` +
-
-                `Status: ${formatLabel(report.status)}`,
+                `الحالة: ${formatLabel(report.status)}`,
 
             icon: 'heart-pulse',
 
@@ -746,18 +768,18 @@ function renderRecentActivities(data) {
 
         ...data.latest_donations.map(donation => ({
 
-            title: 'New Donation Transaction',
+            title: 'عملية تبرع جديدة',
 
             description:
 
-                `${donation.user?.name || 'Unknown user'} — ` +
+                `\u2068${donation.user?.name || 'مستخدم غير معروف'}\u2069 — ` +
 
                 `${formatMoney(
                     donation.amount,
                     donation.currency
                 )}. ` +
 
-                `Status: ${formatLabel(
+                `الحالة: ${formatLabel(
                     donation.payment_status
                 )}`,
 
@@ -799,7 +821,7 @@ function renderRecentActivities(data) {
         message.className =
             'py-8 text-center text-sm text-muted';
 
-        message.textContent = 'No recent activities yet.';
+        message.textContent = 'لا توجد أنشطة حديثة بعد.';
 
         container.appendChild(message);
 
@@ -922,7 +944,7 @@ function handleSectionError(section, error) {
 
                 'users-detail',
 
-                'Additional statistics unavailable'
+                'الإحصاءات الإضافية غير متاحة.'
 
             );
 
@@ -930,7 +952,7 @@ function handleSectionError(section, error) {
 
                 'users-chart',
 
-                'Unable to load user statistics.'
+                'تعذّر تحميل إحصاءات المستخدمين.'
 
             );
 
@@ -943,7 +965,7 @@ function handleSectionError(section, error) {
 
                 'creature-reports-detail',
 
-                'Additional statistics unavailable'
+                'الإحصاءات الإضافية غير متاحة.'
 
             );
 
@@ -951,7 +973,7 @@ function handleSectionError(section, error) {
 
                 'bite-reports-detail',
 
-                'Additional statistics unavailable'
+                'الإحصاءات الإضافية غير متاحة.'
 
             );
 
@@ -959,7 +981,7 @@ function handleSectionError(section, error) {
 
                 'reports-chart',
 
-                'Unable to load report statistics.'
+                'تعذّر تحميل إحصاءات البلاغات.'
 
             );
 
@@ -967,7 +989,7 @@ function handleSectionError(section, error) {
 
                 'reports-distribution-chart',
 
-                'Unable to load reports distribution.'
+                'تعذّر تحميل توزيع البلاغات.'
 
             );
 
@@ -980,7 +1002,7 @@ function handleSectionError(section, error) {
 
                 'species-chart',
 
-                'Unable to load species statistics.'
+                'تعذّر تحميل إحصاءات الأنواع.'
 
             );
 
@@ -993,7 +1015,7 @@ function handleSectionError(section, error) {
 
                 'donations-detail',
 
-                'Additional statistics unavailable'
+                'الإحصاءات الإضافية غير متاحة.'
 
             );
 
@@ -1001,7 +1023,7 @@ function handleSectionError(section, error) {
 
                 'donation-amounts',
 
-                'Unable to load donation amounts.'
+                'تعذّر تحميل مبالغ التبرعات.'
 
             );
 
@@ -1009,7 +1031,7 @@ function handleSectionError(section, error) {
 
                 'donation-status-chart',
 
-                'Unable to load donation statuses.'
+                'تعذّر تحميل حالات التبرعات.'
 
             );
 
@@ -1017,7 +1039,7 @@ function handleSectionError(section, error) {
 
                 'donations-chart',
 
-                'Unable to load monthly donations.'
+                'تعذّر تحميل التبرعات الشهرية.'
 
             );
 
@@ -1030,7 +1052,7 @@ function handleSectionError(section, error) {
 
                 'recent-activities',
 
-                'Unable to load recent activities.'
+                'تعذّر تحميل آخر الأنشطة.'
 
             );
 
@@ -1064,9 +1086,7 @@ async function initializeDashboard() {
 
         'welcome-message',
 
-        `Welcome back, ${result.admin.name || 'Admin'}! ` +
-
-        `Here's what's happening today.`
+        `مرحبًا بعودتك، \u2068${result.admin.name || 'مدير النظام'}\u2069. إليك أحدث الأنشطة اليوم.`
 
     );
 

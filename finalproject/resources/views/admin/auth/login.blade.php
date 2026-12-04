@@ -1,11 +1,11 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Admin Login | WildGuard</title>
+    <title>تسجيل دخول الإدارة | WildGuard</title>
 
     @vite('resources/js/admin/auth.js')
 
@@ -16,7 +16,7 @@
 
         body {
             margin: 0;
-            font-family: Arial, sans-serif;
+            font-family: "Cairo Variable", sans-serif;
             background-color: #f1f5f9;
             display: flex;
             justify-content: center;
@@ -60,6 +60,7 @@
             padding: 12px;
             border: 1px solid #cbd5e1;
             border-radius: 6px;
+            font-family: inherit;
             font-size: 14px;
         }
 
@@ -70,6 +71,7 @@
             border-radius: 6px;
             background-color: #166534;
             color: white;
+            font-family: inherit;
             font-size: 16px;
             cursor: pointer;
         }
@@ -96,40 +98,41 @@
 
         <h1>WildGuard</h1>
 
-        <p class="subtitle">Admin Login</p>
+        <p class="subtitle">تسجيل دخول الإدارة</p>
 
         <div id="error-message" role="alert"></div>
 
         <form id="login-form">
 
             <div class="form-group">
-                <label for="email">Email Address</label>
+                <label for="email">البريد الإلكتروني</label>
 
                 <input
                     type="email"
+                    dir="ltr"
                     id="email"
                     name="email"
-                    placeholder="Enter your email"
+                    placeholder="أدخل بريدك الإلكتروني"
                     autocomplete="username"
                     required
                 >
             </div>
 
             <div class="form-group">
-                <label for="password">Password</label>
+                <label for="password">كلمة المرور</label>
 
                 <input
                     type="password"
                     id="password"
                     name="password"
-                    placeholder="Enter your password"
+                    placeholder="أدخل كلمة المرور"
                     autocomplete="current-password"
                     required
                 >
             </div>
 
             <button type="submit" id="login-button">
-                Login
+                تسجيل الدخول
             </button>
 
         </form>

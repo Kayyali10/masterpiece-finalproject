@@ -37,9 +37,12 @@ export default defineConfig({
 
                  // User CSS 
                 'resources/css/user/app.css',
-                
+                'resources/css/user/home.css',
+
                 // User JavaScript
                 'resources/js/user/layout.js',
+                'resources/js/user/auth.js',
+                'resources/js/user/home.js',
             ],
 
             refresh: true,

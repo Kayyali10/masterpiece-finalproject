@@ -7,6 +7,19 @@ import { createIcons, icons } from 'lucide';
 
 const $ = id => document.getElementById(id);
 const endpoint = '/orders';
+
+const responseMessages = new Map([
+    ['Order status updated successfully', 'تم تحديث حالة الطلب.'],
+    ['Order cancelled successfully', 'تم إلغاء الطلب.'],
+    ['Order not found', 'الطلب غير موجود.'],
+    ['Invalid order status transition. Use the cancellation endpoint to cancel an order.', 'لا يمكن الانتقال إلى حالة الطلب هذه. استخدم إجراء إلغاء الطلب.'],
+    ['Order payment record is missing.', 'سجل الدفع لهذا الطلب غير موجود.'],
+    ['Order payment is not eligible for processing.', 'دفعة الطلب غير مؤهلة للمعالجة.'],
+    ['Payment must be confirmed before delivery.', 'يجب تأكيد الدفع قبل التسليم.'],
+    ['This order cannot be cancelled.', 'يتعذّر إلغاء هذا الطلب.'],
+    ['The payment must be refunded before cancellation.', 'يجب ردّ الدفعة قبل الإلغاء.'],
+    ['Online payment must be resolved before cancellation.', 'يجب تسوية الدفع الإلكتروني قبل الإلغاء.']
+]);
 const filters = $('order-filters');
 const detailsModal = $('order-details-modal');
 const statusModal = $('order-status-modal');
@@ -35,13 +48,28 @@ const statusColors = {
     refunded: 'neutral',
 };
 
+const labels = new Map([
+    ['pending', 'قيد الانتظار'],
+    ['confirmed', 'مؤكد'],
+    ['processing', 'قيد التجهيز'],
+    ['shipped', 'تم الشحن'],
+    ['delivered', 'تم التسليم'],
+    ['cancelled', 'ملغى'],
+    ['paid', 'مدفوع'],
+    ['failed', 'فشل الدفع'],
+    ['refunded', 'مسترد'],
+    ['cash_on_delivery', 'الدفع عند الاستلام'],
+    ['online_payment', 'الدفع الإلكتروني'],
+    ['JOD', 'دينار أردني']
+]);
+
 const label = value => value
-    ? String(value).replaceAll('_', ' ').replace(/\b\w/g, char => char.toUpperCase())
+    ? labels.get(value) ?? String(value).replaceAll('_', ' ').replace(/\b\w/g, char => char.toUpperCase())
     : '—';
 
-const money = (value, currency = 'JOD') => `${Number(value ?? 0).toFixed(2)} ${currency}`;
-const formatDate = value => value ? new Date(value).toLocaleString('en-GB') : '—';
-const errorMessage = (error, fallback) => error.response?.data?.message || fallback;
+const money = (value, currency = 'JOD') => `${Number(value ?? 0).toLocaleString('ar-JO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${label(currency)}`;
+const formatDate = value => value ? new Date(value).toLocaleString('ar-JO') : '—';
+const errorMessage = (error, fallback) => (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) || fallback;
 const refreshIcons = () => createIcons({ icons });
 
 // Initialization
@@ -61,7 +89,7 @@ async function loadStatistics() {
         const values = { total_orders: stats.total_orders, ...stats.by_status };
 
         document.querySelectorAll('[data-order-stat]').forEach(el => {
-            el.textContent = Number(values[el.dataset.orderStat] ?? 0).toLocaleString();
+            el.textContent = Number(values[el.dataset.orderStat] ?? 0).toLocaleString('ar-JO');
         });
 
         const entries = Object.entries(stats.by_status);
@@ -72,10 +100,10 @@ async function loadStatistics() {
                 entries.map(([, total]) => Number(total))
             );
         } else {
-            showChartMessage('orders-status-chart', 'No orders available');
+            showChartMessage('orders-status-chart', 'لا توجد طلبات متاحة');
         }
     } catch {
-        showChartMessage('orders-status-chart', 'Unable to load statistics');
+        showChartMessage('orders-status-chart', 'تعذّر تحميل الإحصاءات');
     }
 }
 
@@ -85,7 +113,7 @@ function applyFilters() {
 
     if ($('date-from').value && $('date-to').value
         && $('date-from').value > $('date-to').value) {
-        showError('To date must be after or equal to from date.');
+        showError('يجب أن يكون تاريخ الانتهاء في تاريخ البدء أو بعده.');
         return;
     }
 
@@ -98,7 +126,7 @@ function applyFilters() {
 
 async function loadOrders(page = 1) {
     const version = ++requestVersion;
-    setTableMessage('Loading orders...');
+    setTableMessage('جارٍ تحميل الطلبات…');
     $('prev-page').disabled = $('next-page').disabled = true;
 
     try {
@@ -118,19 +146,19 @@ async function loadOrders(page = 1) {
         renderOrders();
 
         $('order-pagination-info').textContent =
-            `Showing ${result.from ?? 0} to ${result.to ?? 0} of ${result.total} orders`;
+            `عرض الطلبات من ${Number(result.from ?? 0).toLocaleString('ar-JO')} إلى ${Number(result.to ?? 0).toLocaleString('ar-JO')} من أصل ${Number(result.total).toLocaleString('ar-JO')}`;
 
-        $('current-page').textContent = `${currentPage} / ${lastPage}`;
+        $('current-page').textContent = `${currentPage.toLocaleString('ar-JO')} / ${lastPage.toLocaleString('ar-JO')}`;
         $('prev-page').disabled = currentPage <= 1;
         $('next-page').disabled = currentPage >= lastPage;
     } catch (error) {
         if (version !== requestVersion) return;
 
         orders = [];
-        setTableMessage('Unable to load orders.');
+        setTableMessage('تعذّر تحميل الطلبات.');
         $('order-pagination-info').textContent = '';
         $('current-page').textContent = '—';
-        showError(errorMessage(error, 'Unable to load orders.'));
+        showError(errorMessage(error, 'تعذّر تحميل الطلبات.'));
     }
 }
 
@@ -156,18 +184,18 @@ function canCancel(order) {
 
 function getStatusRestriction(order) {
     const payment = order.payment;
-    if (!payment) return 'Order payment record is missing.';
+    if (!payment) return 'سجل الدفع لهذا الطلب غير موجود.';
 
     const paid = payment.payment_status === 'paid';
     const pendingCash = payment.payment_method === 'cash_on_delivery'
         && payment.payment_status === 'pending';
 
     if (!paid && !pendingCash) {
-        return 'Order payment is not eligible for processing.';
+        return 'دفعة الطلب غير مؤهلة للمعالجة.';
     }
 
     if (transitions[order.status] === 'delivered' && !paid) {
-        return 'Confirm the collected payment before completing delivery.';
+        return 'أكّد استلام الدفعة قبل إتمام التسليم.';
     }
 
     return '';
@@ -178,7 +206,7 @@ function renderOrders() {
     const tbody = $('orders-table-body');
     tbody.replaceChildren();
 
-    if (!orders.length) return setTableMessage('No orders found.');
+    if (!orders.length) return setTableMessage('لا توجد طلبات مطابقة.');
 
     orders.forEach(order => {
         const row = document.createElement('tr');
@@ -198,15 +226,15 @@ function renderOrders() {
             <td data-cell="date"></td>
             <td>
                 <div class="table-actions">
-                    <button class="table-action" data-action="view" title="View Details" aria-label="View Details">
+                    <button class="table-action" data-action="view" title="عرض التفاصيل" aria-label="عرض التفاصيل">
                         <i data-lucide="eye"></i>
                     </button>
                     <button class="table-action table-action-edit" data-action="status"
-                            title="Update Status" aria-label="Update Status">
+                            title="تحديث الحالة" aria-label="تحديث الحالة">
                         <i data-lucide="refresh-cw"></i>
                     </button>
                     <button class="table-action table-action-delete" data-action="cancel"
-                            title="Cancel Order" aria-label="Cancel Order">
+                            title="إلغاء الطلب" aria-label="إلغاء الطلب">
                         <i data-lucide="x-circle"></i>
                     </button>
                 </div>
@@ -248,43 +276,43 @@ function showOrderDetails(order) {
     const currency = payment?.currency ?? 'JOD';
 
     content.replaceChildren(
-        detailsSection('Order Information', {
-            'Order Number': order.order_number,
-            'Order Status': label(order.status),
-            'Created At': formatDate(order.created_at),
-            'Delivered At': formatDate(order.delivered_at),
+        detailsSection('معلومات الطلب', {
+            'رقم الطلب': order.order_number,
+            'حالة الطلب': label(order.status),
+            'تاريخ الإنشاء': formatDate(order.created_at),
+            'تاريخ التسليم': formatDate(order.delivered_at),
         }),
-        detailsSection('Customer & Delivery', {
-            'Customer': order.user?.name,
-            'Email': order.user?.email,
-            'Recipient Name': order.recipient_name,
-            'Phone': order.phone,
-            'Shipping Address': order.shipping_address,
-            'Notes': order.notes,
+        detailsSection('العميل والتسليم', {
+            'العميل': order.user?.name,
+            'البريد الإلكتروني': order.user?.email,
+            'اسم المستلم': order.recipient_name,
+            'الهاتف': order.phone,
+            'عنوان الشحن': order.shipping_address,
+            'الملاحظات': order.notes,
         }),
         createItemsTable(order.order_items ?? [], currency),
-        detailsSection('Order Summary', {
-            'Subtotal': money(order.subtotal, currency),
-            'Shipping Fee': money(order.shipping_fee, currency),
-            'Total Amount': money(order.total_amount, currency),
+        detailsSection('ملخص الطلب', {
+            'المجموع الفرعي': money(order.subtotal, currency),
+            'رسوم الشحن': money(order.shipping_fee, currency),
+            'إجمالي المبلغ': money(order.total_amount, currency),
         }),
-        detailsSection('Payment Information', {
-            'Payment Method': label(payment?.payment_method),
-            'Payment Status': label(payment?.payment_status),
-            'Amount': payment ? money(payment.amount, currency) : '—',
-            'Transaction Reference': payment?.transaction_reference,
-            'Paid At': formatDate(payment?.paid_at),
+        detailsSection('معلومات الدفع', {
+            'طريقة الدفع': label(payment?.payment_method),
+            'حالة الدفع': label(payment?.payment_status),
+            'المبلغ': payment ? money(payment.amount, currency) : '—',
+            'الرقم المرجعي للعملية': payment?.transaction_reference,
+            'تاريخ الدفع': formatDate(payment?.paid_at),
         })
     );
 
     if (order.status === 'cancelled') {
-        content.append(detailsSection('Cancellation Information', {
-            'Cancelled At': formatDate(order.cancelled_at),
-            'Reason': order.cancellation_reason,
+        content.append(detailsSection('معلومات الإلغاء', {
+            'تاريخ الإلغاء': formatDate(order.cancelled_at),
+            'السبب': order.cancellation_reason,
         }));
     }
 
-    $('order-details-title').textContent = `Order #${order.order_number}`;
+    $('order-details-title').textContent = `الطلب رقم \u2068${order.order_number}\u2069`;
     detailsModal.showModal();
 }
 
@@ -310,15 +338,15 @@ function createItemsTable(items, currency) {
     const section = document.createElement('section');
 
     section.innerHTML = `
-        <h3 class="order-section-title">Order Items</h3>
+        <h3 class="order-section-title">أصناف الطلب</h3>
         <div class="management-table-wrapper">
             <table class="management-table order-items-table">
                 <thead>
                     <tr>
-                        <th>Product</th>
-                        <th>Quantity</th>
-                        <th>Unit Price</th>
-                        <th>Subtotal</th>
+                        <th>المنتج</th>
+                        <th>الكمية</th>
+                        <th>سعر الوحدة</th>
+                        <th>المجموع الفرعي</th>
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -356,10 +384,10 @@ function createItemsTable(items, currency) {
 // Update Status
 function openStatusModal(order) {
     const nextStatus = transitions[order.status];
-    if (!nextStatus) return showError('This order cannot be updated.');
+    if (!nextStatus) return showError('يتعذّر تحديث هذا الطلب.');
 
     $('status-order-id').value = order.id;
-    $('status-order-number').textContent = `Order #${order.order_number}`;
+    $('status-order-number').textContent = `الطلب رقم \u2068${order.order_number}\u2069`;
     $('current-order-status').textContent = label(order.status);
     $('new-order-status').replaceChildren(new Option(label(nextStatus), nextStatus));
     $('status-form-error').hidden = true;
@@ -375,11 +403,11 @@ function openStatusModal(order) {
 
 // Cancel Order
 function openCancelModal(order) {
-    if (!canCancel(order)) return showError('This order cannot be cancelled.');
+    if (!canCancel(order)) return showError('يتعذّر إلغاء هذا الطلب.');
 
     $('cancel-order-form').reset();
     $('cancel-order-id').value = order.id;
-    $('cancel-order-number').textContent = `Order #${order.order_number}`;
+    $('cancel-order-number').textContent = `الطلب رقم \u2068${order.order_number}\u2069`;
     $('cancel-form-error').hidden = true;
 
     cancelModal.showModal();
@@ -394,19 +422,19 @@ async function submitAction(url, payload, modal, button, errorBox) {
     errorBox.hidden = true;
 
     const originalText = button.textContent;
-    button.textContent = 'Please wait...';
+    button.textContent = 'يرجى الانتظار…';
 
     try {
         const { data } = await api.patch(url, payload);
 
         modal.close();
-        showSuccess(data.message);
+        showSuccess(responseMessages.get(data.message) ?? data.message);
         await Promise.all([loadOrders(currentPage), loadStatistics()]);
     } catch (error) {
         const errors = error.response?.data?.errors;
 
-        errorBox.textContent = Object.values(errors ?? {}).flat().join(' ')
-            || errorMessage(error, 'Unable to complete action.');
+        errorBox.textContent = Object.values(errors ?? {}).flat().map(message => responseMessages.get(message) ?? message).join(' ')
+            || errorMessage(error, 'تعذّر إتمام الإجراء.');
 
         errorBox.hidden = false;
     } finally {
@@ -456,7 +484,7 @@ function bindEvents() {
             if (button.dataset.action === 'status') openStatusModal(order);
             if (button.dataset.action === 'cancel') openCancelModal(order);
         } catch (error) {
-            showError(errorMessage(error, 'Unable to load order.'));
+            showError(errorMessage(error, 'تعذّر تحميل الطلب.'));
         } finally {
             opening = false;
         }
@@ -477,7 +505,7 @@ function bindEvents() {
         event.preventDefault();
 
         const reason = $('cancellation-reason').value.trim();
-        if (!reason) return showError('Cancellation reason is required.');
+        if (!reason) return showError('سبب الإلغاء مطلوب.');
 
         submitAction(
             `${endpoint}/${$('cancel-order-id').value}/cancel`,

@@ -1,7 +1,7 @@
 
 @extends('admin.layouts.app')
 
-@section('title', 'Users Management')
+@section('title', 'إدارة المستخدمين')
 
 @section('content')
 
@@ -13,11 +13,11 @@
 
             <h1 class="text-2xl font-semibold
                        text-heading sm:text-3xl">
-                Users Management
+                إدارة المستخدمين
             </h1>
 
             <p class="mt-2 text-sm text-muted">
-                Manage WildGuard user accounts.
+                إدارة حسابات مستخدمي WildGuard.
             </p>
 
         </div>
@@ -28,7 +28,7 @@
 
             <i data-lucide="plus" class="h-5 w-5"></i>
 
-            Add User
+            إضافة مستخدم
 
         </button>
 
@@ -44,22 +44,22 @@
         $statistics = [
             [
                 'id' => 'users-total',
-                'label' => 'Total Users',
+                'label' => 'إجمالي المستخدمين',
                 'icon' => 'users',
             ],
             [
                 'id' => 'users-new-month',
-                'label' => 'New This Month',
+                'label' => 'المستخدمون الجدد هذا الشهر',
                 'icon' => 'user-plus',
             ],
             [
                 'id' => 'users-verified',
-                'label' => 'Verified Users',
+                'label' => 'المستخدمون الذين تم التحقق منهم',
                 'icon' => 'user-check',
             ],
             [
                 'id' => 'users-deleted',
-                'label' => 'Deleted Users',
+                'label' => 'المستخدمون المحذوفون',
                 'icon' => 'user-x',
             ],
         ];
@@ -106,7 +106,7 @@
         {{-- Tabs --}}
         <div class="management-tabs mb-5"
              role="group"
-             aria-label="User list type">
+             aria-label="نوع قائمة المستخدمين">
 
             <button type="button"
                     class="management-tab active"
@@ -115,7 +115,7 @@
 
                 <i data-lucide="users" class="h-4 w-4"></i>
 
-                Active Users
+                المستخدمون النشطون
 
             </button>
 
@@ -126,7 +126,7 @@
 
                 <i data-lucide="trash-2" class="h-4 w-4"></i>
 
-                Deleted Users
+                المستخدمون المحذوفون
 
             </button>
 
@@ -141,16 +141,16 @@
 
                 <i data-lucide="search"
                    class="pointer-events-none absolute
-                          left-3 top-1/2 h-5 w-5
+                          start-3 top-1/2 h-5 w-5
                           -translate-y-1/2 text-muted">
                 </i>
 
                 <input type="search"
                        id="users-search"
-                       class="form-input pl-11"
+                       class="form-input ps-11"
                        maxlength="255"
-                       aria-label="Search users"
-                       placeholder="Search name, email or phone...">
+                       aria-label="البحث عن مستخدمين"
+                       placeholder="ابحث بالاسم أو البريد الإلكتروني أو الهاتف…">
 
             </div>
 
@@ -161,23 +161,23 @@
 
                 <select id="verified-filter"
                         class="form-input w-auto"
-                        aria-label="Email verification">
+                        aria-label="التحقق من البريد الإلكتروني">
 
-                    <option value="">All Verification Statuses</option>
+                    <option value="">جميع حالات التحقق</option>
 
-                    <option value="yes">Verified</option>
+                    <option value="yes">تم التحقق</option>
 
-                    <option value="no">Unverified</option>
+                    <option value="no">غير متحقق منه</option>
 
                 </select>
 
                 <select id="account-type-filter"
                         class="form-input w-auto"
-                        aria-label="Account type">
+                        aria-label="نوع الحساب">
 
-                    <option value="">All Account Types</option>
+                    <option value="">جميع أنواع الحسابات</option>
 
-                    <option value="email">Email</option>
+                    <option value="email">البريد الإلكتروني</option>
 
                     <option value="google">Google</option>
 
@@ -189,15 +189,15 @@
             {{-- Page Size --}}
             <select id="users-per-page"
                     class="form-input w-auto"
-                    aria-label="Users per page">
+                    aria-label="عدد المستخدمين في الصفحة">
 
-                <option value="10">10 per page</option>
+                <option value="10">١٠ لكل صفحة</option>
 
-                <option value="25">25 per page</option>
+                <option value="25">٢٥ لكل صفحة</option>
 
-                <option value="50">50 per page</option>
+                <option value="50">٥٠ لكل صفحة</option>
 
-                <option value="100">100 per page</option>
+                <option value="100">١٠٠ لكل صفحة</option>
 
             </select>
 
@@ -210,7 +210,7 @@
                 <i data-lucide="rotate-ccw"
                    class="h-4 w-4"></i>
 
-                Reset
+                إعادة ضبط
 
             </button>
 
@@ -226,33 +226,33 @@
 
                     <tr>
 
-                        <th scope="col">User</th>
+                        <th scope="col">المستخدم</th>
 
-                        <th scope="col">Phone</th>
+                        <th scope="col">الهاتف</th>
 
                         <th scope="col"
                             id="account-type-column">
-                            Account Type
+                            نوع الحساب
                         </th>
 
-                        <th scope="col">Verification</th>
+                        <th scope="col">التحقق</th>
 
                         <th scope="col"
                             id="creature-count-column">
-                            Creature Reports
+                            بلاغات الكائنات
                         </th>
 
                         <th scope="col"
                             id="bite-count-column">
-                            Bite Reports
+                            بلاغات اللدغات
                         </th>
 
                         <th scope="col"
                             id="user-date-column">
-                            Joined Date
+                            تاريخ الانضمام
                         </th>
 
-                        <th scope="col">Actions</th>
+                        <th scope="col">الإجراءات</th>
 
                     </tr>
 
@@ -265,7 +265,7 @@
                         <td colspan="8"
                             class="table-state">
 
-                            Loading users...
+                            جارٍ تحميل المستخدمين…
 
                         </td>
 
@@ -283,12 +283,12 @@
 
             <p id="users-pagination-info"
                class="text-sm text-muted">
-                Loading...
+                جارٍ التحميل…
             </p>
 
             <nav id="users-pagination"
                  class="pagination-buttons"
-                 aria-label="Users pagination">
+                 aria-label="التنقل بين صفحات المستخدمين">
             </nav>
 
         </div>
@@ -311,14 +311,14 @@
                 <h2 id="user-form-title"
                     class="text-xl font-semibold text-heading">
 
-                    Add User
+                    إضافة مستخدم
 
                 </h2>
 
                 <p id="user-form-description"
                    class="mt-1 text-sm text-muted">
 
-                    Create a new WildGuard account.
+                    إنشاء حساب جديد في WildGuard.
 
                 </p>
 
@@ -327,7 +327,7 @@
             <button type="button"
                     class="modal-close"
                     data-close-modal="user-form-modal"
-                    aria-label="Close form">
+                    aria-label="إغلاق النموذج">
 
                 <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -352,7 +352,7 @@
 
                     <label for="user-name"
                            class="form-label">
-                        Full Name
+                        الاسم الكامل
                         <span class="text-danger">*</span>
                     </label>
 
@@ -361,7 +361,7 @@
                            name="name"
                            class="form-input"
                            maxlength="255"
-                           placeholder="Enter full name"
+                           placeholder="أدخل الاسم الكامل"
                            required>
 
                     <p class="field-error"
@@ -376,24 +376,24 @@
 
                     <label for="user-email"
                            class="form-label">
-                        Email Address
+                        عنوان البريد الإلكتروني
                         <span class="text-danger">*</span>
                     </label>
 
                     <input type="email"
+                           dir="ltr"
                            id="user-email"
                            name="email"
                            class="form-input"
                            maxlength="255"
-                           placeholder="Enter email address"
+                           placeholder="أدخل عنوان البريد الإلكتروني"
                            required>
 
                     <p id="google-email-notice"
                        class="mt-2 text-xs text-muted"
                        hidden>
 
-                        The email of a Google-linked account
-                        cannot be changed.
+                        يتعذّر تغيير البريد الإلكتروني لحساب مرتبط بـ Google.
 
                     </p>
 
@@ -409,15 +409,16 @@
 
                     <label for="user-phone"
                            class="form-label">
-                        Phone Number
+                        رقم الهاتف
                     </label>
 
                     <input type="tel"
+                           dir="ltr"
                            id="user-phone"
                            name="phone"
                            class="form-input"
                            maxlength="20"
-                           placeholder="Enter phone number">
+                           placeholder="أدخل رقم الهاتف">
 
                     <p class="field-error"
                        data-field-error="phone"
@@ -433,7 +434,7 @@
 
                         <label for="user-password"
                                class="form-label">
-                            Password
+                            كلمة المرور
                             <span class="text-danger">*</span>
                         </label>
 
@@ -443,7 +444,7 @@
                                class="form-input"
                                minlength="8"
                                autocomplete="new-password"
-                               placeholder="At least 8 characters">
+                               placeholder="٨ أحرف على الأقل">
 
                         <p class="field-error"
                            data-field-error="password"
@@ -455,7 +456,7 @@
 
                         <label for="user-password-confirmation"
                                class="form-label">
-                            Confirm Password
+                            تأكيد كلمة المرور
                             <span class="text-danger">*</span>
                         </label>
 
@@ -465,7 +466,7 @@
                                class="form-input"
                                minlength="8"
                                autocomplete="new-password"
-                               placeholder="Confirm password">
+                               placeholder="تأكيد كلمة المرور">
 
                         <p class="field-error"
                            data-field-error="password_confirmation"
@@ -496,7 +497,7 @@
                         class="btn-secondary"
                         data-close-modal="user-form-modal">
 
-                    Cancel
+                    إلغاء
 
                 </button>
 
@@ -504,7 +505,7 @@
                         type="submit"
                         class="btn-primary">
 
-                    Create User
+                    إنشاء المستخدم
 
                 </button>
 
@@ -530,13 +531,13 @@
                 <h2 id="user-details-title"
                     class="text-xl font-semibold text-heading">
 
-                    User Details
+                    تفاصيل المستخدم
 
                 </h2>
 
                 <p class="mt-1 text-sm text-muted">
 
-                    Account information and activity.
+                    معلومات الحساب ونشاطه.
 
                 </p>
 
@@ -545,7 +546,7 @@
             <button type="button"
                     class="modal-close"
                     data-close-modal="user-details-modal"
-                    aria-label="Close user details">
+                    aria-label="إغلاق تفاصيل المستخدم">
 
                 <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -557,7 +558,7 @@
              class="modal-body">
 
             <p class="text-center text-muted">
-                Loading user details...
+                جارٍ تحميل تفاصيل المستخدم…
             </p>
 
         </div>
@@ -568,7 +569,7 @@
                     class="btn-secondary"
                     data-close-modal="user-details-modal">
 
-                Close
+                إغلاق
 
             </button>
 

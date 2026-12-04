@@ -7,6 +7,20 @@ import { createIcons, icons } from 'lucide';
 
 const $ = id => document.getElementById(id);
 const endpoint = '/products';
+
+const responseMessages = new Map([
+    ['Please check the form fields.', 'يرجى التحقق من حقول النموذج.'],
+    ['Product created successfully', 'تم إنشاء المنتج.'],
+    ['Product updated successfully', 'تم تحديث المنتج.'],
+    ['Product stock updated successfully', 'تم تحديث مخزون المنتج.'],
+    ['Product deleted successfully', 'تم حذف المنتج.'],
+    ['Product status updated successfully', 'تم تحديث حالة المنتج.'],
+    ['Product not found', 'المنتج غير موجود.'],
+    ['Cannot delete a product associated with existing orders', 'يتعذّر حذف منتج مرتبط بطلبات.'],
+    ['Resulting stock must be between 0 and 1000000.', 'يجب أن تكون كمية المخزون بعد التحديث بين ٠ و١٬٠٠٠٬٠٠٠.'],
+    ['Please select an active product category.', 'يرجى اختيار تصنيف منتجات نشط.'],
+    ['Sale price must be less than the regular price.', 'يجب أن يكون سعر التخفيض أقل من السعر العادي.']
+]);
 const form = $('product-form');
 const modal = $('product-form-modal');
 const stockModal = $('stock-modal');
@@ -18,8 +32,8 @@ let currentPage = 1, lastPage = 1, requestVersion = 0;
 let searchTimeout, previewUrl = null, removeImage = false;
 let saving = false, mutating = false, opening = false, currentStock = 0;
 
-const money = value => `${Number(value).toFixed(2)} JOD`;
-const errorMessage = (error, fallback) => error.response?.data?.message || fallback;
+const money = value => `${Number(value).toLocaleString('ar-JO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} دينار أردني`;
+const errorMessage = (error, fallback) => (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) || fallback;
 const refreshIcons = () => createIcons({ icons });
 
 const fields = {
@@ -52,9 +66,9 @@ async function loadCategories() {
         });
 
         categories = data.data;
-        fillCategories($('category-filter'), categories, 'All Categories');
+        fillCategories($('category-filter'), categories, 'جميع التصنيفات');
     } catch (error) {
-        showError(errorMessage(error, 'Unable to load categories'));
+        showError(errorMessage(error, 'تعذّر تحميل التصنيفات'));
     }
 }
 
@@ -76,7 +90,7 @@ async function loadStatistics() {
         const stats = data.data;
 
         document.querySelectorAll('[data-product-stat]').forEach(el => {
-            el.textContent = Number(stats[el.dataset.productStat] ?? 0).toLocaleString();
+            el.textContent = Number(stats[el.dataset.productStat] ?? 0).toLocaleString('ar-JO');
         });
 
         const items = stats.products_by_category ?? [];
@@ -84,23 +98,23 @@ async function loadStatistics() {
         if (items.some(item => Number(item.products_count) > 0)) {
             renderBarChart('product-category-chart',
                 items.map(item => item.name),
-                [{ name: 'Products', data: items.map(item => Number(item.products_count)) }]
+                [{ name: 'المنتجات', data: items.map(item => Number(item.products_count)) }]
             );
         } else {
-            showChartMessage('product-category-chart', 'No products available');
+            showChartMessage('product-category-chart', 'لا توجد منتجات متاحة');
         }
 
         if (Number(stats.total_products) > 0) {
             renderDonutChart('product-stock-chart',
-                ['In Stock', 'Low Stock', 'Out of Stock'],
+                ['متوفر', 'مخزون منخفض', 'نفد المخزون'],
                 [stats.in_stock_products, stats.low_stock_products, stats.out_of_stock_products].map(Number)
             );
         } else {
-            showChartMessage('product-stock-chart', 'No inventory available');
+            showChartMessage('product-stock-chart', 'لا توجد بيانات للمخزون');
         }
     } catch (error) {
-        showChartMessage('product-category-chart', 'Unable to load statistics');
-        showChartMessage('product-stock-chart', 'Unable to load statistics');
+        showChartMessage('product-category-chart', 'تعذّر تحميل الإحصاءات');
+        showChartMessage('product-stock-chart', 'تعذّر تحميل الإحصاءات');
     }
 }
 
@@ -115,7 +129,7 @@ function applyFilters() {
 
 async function loadProducts(page = 1) {
     const version = ++requestVersion;
-    setTableMessage('Loading products...');
+    setTableMessage('جارٍ تحميل المنتجات…');
     $('prev-page').disabled = $('next-page').disabled = true;
 
     try {
@@ -135,18 +149,18 @@ async function loadProducts(page = 1) {
         renderProducts();
 
         $('product-pagination-info').textContent =
-            `Showing ${result.from ?? 0} to ${result.to ?? 0} of ${result.total} products`;
+            `عرض المنتجات من ${Number(result.from ?? 0).toLocaleString('ar-JO')} إلى ${Number(result.to ?? 0).toLocaleString('ar-JO')} من أصل ${Number(result.total).toLocaleString('ar-JO')}`;
 
-        $('current-page').textContent = `${currentPage} / ${lastPage}`;
+        $('current-page').textContent = `${currentPage.toLocaleString('ar-JO')} / ${lastPage.toLocaleString('ar-JO')}`;
         $('prev-page').disabled = currentPage <= 1;
         $('next-page').disabled = currentPage >= lastPage;
     } catch (error) {
         if (version !== requestVersion) return;
         products = [];
-        setTableMessage('Unable to load products.');
+        setTableMessage('تعذّر تحميل المنتجات.');
         $('product-pagination-info').textContent = '';
         $('current-page').textContent = '—';
-        showError(errorMessage(error, 'Unable to load products'));
+        showError(errorMessage(error, 'تعذّر تحميل المنتجات'));
     }
 }
 
@@ -161,16 +175,16 @@ function setTableMessage(message) {
 }
 
 function getStockStatus(product) {
-    if (Number(product.stock_quantity) === 0) return ['Out of Stock', 'danger'];
-    if (product.stock_quantity <= product.low_stock_threshold) return ['Low Stock', 'warning'];
-    return ['In Stock', 'success'];
+    if (Number(product.stock_quantity) === 0) return ['نفد المخزون', 'danger'];
+    if (product.stock_quantity <= product.low_stock_threshold) return ['مخزون منخفض', 'warning'];
+    return ['متوفر', 'success'];
 }
 
 function renderProducts() {
     const tbody = $('products-table-body');
     tbody.replaceChildren();
 
-    if (!products.length) return setTableMessage('No products found.');
+    if (!products.length) return setTableMessage('لا توجد منتجات مطابقة.');
 
     products.forEach(product => {
         const row = document.createElement('tr');
@@ -196,17 +210,17 @@ function renderProducts() {
             <td data-cell="featured"></td>
             <td>
                 <span class="status-badge status-${product.is_active ? 'success' : 'neutral'}">
-                    ${product.is_active ? 'Active' : 'Inactive'}
+                    ${product.is_active ? 'نشط' : 'غير نشط'}
                 </span>
             </td>
             <td>
                 <div class="table-actions">
-                    ${actionButton('view', 'eye', 'View Details')}
-                    ${actionButton('edit', 'pencil', 'Edit Product', 'edit')}
-                    ${actionButton('stock', 'boxes', 'Manage Stock')}
-                    ${actionButton('featured', 'star', 'Toggle Featured', product.is_featured ? 'featured' : '')}
-                    ${actionButton('toggle', 'power', 'Change Status', 'toggle')}
-                    ${actionButton('delete', 'trash-2', 'Delete Product', 'delete')}
+                    ${actionButton('view', 'eye', 'عرض التفاصيل')}
+                    ${actionButton('edit', 'pencil', 'تعديل المنتج', 'edit')}
+                    ${actionButton('stock', 'boxes', 'إدارة المخزون')}
+                    ${actionButton('featured', 'star', 'تغيير حالة التمييز', product.is_featured ? 'featured' : '')}
+                    ${actionButton('toggle', 'power', 'تغيير الحالة', 'toggle')}
+                    ${actionButton('delete', 'trash-2', 'حذف المنتج', 'delete')}
                 </div>
             </td>
         `;
@@ -220,20 +234,20 @@ function renderProducts() {
         cell('category').textContent = product.category?.name ?? '—';
         cell('price').textContent = money(product.sale_price ?? product.price);
         cell('old-price').textContent = product.sale_price != null ? money(product.price) : '';
-        cell('quantity').textContent = `${product.stock_quantity} units`;
-        cell('featured').textContent = product.is_featured ? 'Yes' : 'No';
+        cell('quantity').textContent = `عدد الوحدات: ${Number(product.stock_quantity).toLocaleString('ar-JO')}`;
+        cell('featured').textContent = product.is_featured ? 'نعم' : 'لا';
 
         if (product.category && !product.category.is_active) {
             const notice = document.createElement('p');
             notice.className = 'text-xs text-warning';
-            notice.textContent = 'Inactive Category';
+            notice.textContent = 'تصنيف غير نشط';
             cell('category').append(notice);
         }
 
         const deleteBtn = row.querySelector('[data-action="delete"]');
         deleteBtn.disabled = Boolean(product.order_items_exists);
 
-        if (deleteBtn.disabled) deleteBtn.title = 'Product has previous orders';
+        if (deleteBtn.disabled) deleteBtn.title = 'المنتج مرتبط بطلبات سابقة';
 
         tbody.append(row);
     });
@@ -287,8 +301,8 @@ function resetForm() {
 async function openProductForm(product = null) {
     resetForm();
 
-    $('product-form-title').textContent = product ? 'Edit Product' : 'Add Product';
-    $('save-product').textContent = product ? 'Save Changes' : 'Create Product';
+    $('product-form-title').textContent = product ? 'تعديل المنتج' : 'إضافة منتج';
+    $('save-product').textContent = product ? 'حفظ التغييرات' : 'إنشاء المنتج';
 
     const selectedCategory = product?.category_id ?? '';
     const available = categories.filter(category =>
@@ -299,7 +313,7 @@ async function openProductForm(product = null) {
         available.push(product.category);
     }
 
-    fillCategories($('product-category'), available, 'Select Category', selectedCategory);
+    fillCategories($('product-category'), available, 'اختر التصنيف', selectedCategory);
 
     if (product) {
         $('product-id').value = product.id;
@@ -314,13 +328,13 @@ async function openProductForm(product = null) {
         $('product-stock').disabled = true;
 
         if (product.category && !product.category.is_active) {
-            $('category-notice').textContent = 'Current category is inactive. You may keep it or select an active category.';
+            $('category-notice').textContent = 'التصنيف الحالي غير نشط. يمكنك الإبقاء عليه أو اختيار تصنيف نشط.';
             $('category-notice').hidden = false;
         }
 
         if (product.image) showPreview(`/storage/${product.image}`);
     } else if (!available.length) {
-        showError('Create an active product category first.');
+        showError('أنشئ تصنيف منتجات نشطًا أولًا.');
         return;
     }
 
@@ -338,7 +352,7 @@ function clearPreview() {
 function showPreview(src) {
     const image = document.createElement('img');
     image.src = src;
-    image.alt = 'Product image preview';
+    image.alt = 'معاينة صورة المنتج';
     image.className = 'product-details-image';
     $('product-image-preview').replaceChildren(image);
     $('remove-product-image').hidden = false;
@@ -352,7 +366,7 @@ function handleImageChange() {
         || file.size > 5 * 1024 * 1024) {
         $('product-image').value = '';
         clearPreview();
-        showError('Select a valid image up to 5 MB.');
+        showError('اختر صورة صالحة بحجم أقصى ٥ ميغابايت.');
         return;
     }
 
@@ -374,7 +388,7 @@ async function saveProduct(event) {
 
     if (salePrice !== '' && Number(salePrice) >= price) {
         return showValidationErrors({
-            sale_price: ['Sale price must be less than the regular price.'],
+            sale_price: ['يجب أن يكون سعر التخفيض أقل من السعر العادي.'],
         });
     }
 
@@ -392,20 +406,20 @@ async function saveProduct(event) {
 
     saving = true;
     $('save-product').disabled = true;
-    $('save-product').textContent = 'Saving...';
+    $('save-product').textContent = 'جارٍ الحفظ…';
 
     try {
         const { data } = await api.post(id ? `${endpoint}/${id}` : endpoint, payload);
         modal.close();
-        showSuccess(data.message);
+        showSuccess(responseMessages.get(data.message) ?? data.message);
         await refreshPage(id ? currentPage : 1);
     } catch (error) {
         showValidationErrors(error.response?.data?.errors ?? {},
-            errorMessage(error, 'Unable to save product.'));
+            errorMessage(error, 'تعذّر حفظ المنتج.'));
     } finally {
         saving = false;
         $('save-product').disabled = false;
-        $('save-product').textContent = id ? 'Save Changes' : 'Create Product';
+        $('save-product').textContent = id ? 'حفظ التغييرات' : 'إنشاء المنتج';
         if (!modal.open) resetForm();
     }
 }
@@ -450,7 +464,7 @@ async function saveStock(event) {
 
     saving = true;
     $('save-stock').disabled = true;
-    $('save-stock').textContent = 'Updating...';
+    $('save-stock').textContent = 'جارٍ التحديث…';
     $('stock-form-error').hidden = true;
 
     try {
@@ -459,17 +473,18 @@ async function saveStock(event) {
         });
 
         stockModal.close();
-        showSuccess(data.message);
+        showSuccess(responseMessages.get(data.message) ?? data.message);
         await refreshPage();
     } catch (error) {
+        const message = error.response?.data?.errors?.quantity_change?.[0];
         $('stock-form-error').textContent =
-            error.response?.data?.errors?.quantity_change?.[0]
-            || errorMessage(error, 'Unable to update stock.');
+            (responseMessages.get(message) ?? message)
+            || errorMessage(error, 'تعذّر تحديث المخزون.');
 
         $('stock-form-error').hidden = false;
     } finally {
         saving = false;
-        $('save-stock').textContent = 'Update Stock';
+        $('save-stock').textContent = 'تحديث المخزون';
         updateStockPreview();
     }
 }
@@ -480,18 +495,18 @@ function showProductDetails(product) {
     const [stockLabel] = getStockStatus(product);
 
     const details = {
-        'Product Name': product.name,
-        'SKU': product.sku,
-        'Category': product.category?.name,
-        'Slug': product.slug,
-        'Regular Price': money(product.price),
-        'Sale Price': product.sale_price != null ? money(product.sale_price) : 'No Discount',
-        'Stock Quantity': product.stock_quantity,
-        'Low Stock Threshold': product.low_stock_threshold,
-        'Stock Status': stockLabel,
-        'Status': product.is_active ? 'Active' : 'Inactive',
-        'Featured': product.is_featured ? 'Yes' : 'No',
-        'Created At': product.created_at ? new Date(product.created_at).toLocaleDateString('en-GB') : '—',
+        'اسم المنتج': product.name,
+        'رمز المخزون': product.sku,
+        'التصنيف': product.category?.name,
+        'معرّف الرابط': product.slug,
+        'السعر العادي': money(product.price),
+        'سعر التخفيض': product.sale_price != null ? money(product.sale_price) : 'بلا تخفيض',
+        'كمية المخزون': product.stock_quantity,
+        'حد المخزون المنخفض': product.low_stock_threshold,
+        'حالة المخزون': stockLabel,
+        'الحالة': product.is_active ? 'نشط' : 'غير نشط',
+        'مميّز': product.is_featured ? 'نعم' : 'لا',
+        'تاريخ الإنشاء': product.created_at ? new Date(product.created_at).toLocaleDateString('ar-JO') : '—',
     };
 
     const grid = document.createElement('div');
@@ -504,9 +519,9 @@ function showProductDetails(product) {
     content.replaceChildren(createProductImage(product.image, product.name, true), grid);
 
     [
-        ['Description', product.description],
-        ['Usage Instructions', product.usage_instructions],
-        ['Safety Warnings', product.safety_warnings],
+        ['الوصف', product.description],
+        ['تعليمات الاستخدام', product.usage_instructions],
+        ['تحذيرات السلامة', product.safety_warnings],
     ].forEach(([label, value]) => {
         const field = detailField(label, value);
         field.classList.add('mt-4');
@@ -530,8 +545,8 @@ async function updateFlag(product, featured = false) {
     const field = featured ? 'is_featured' : 'is_active';
     const value = !product[field];
     const action = featured
-        ? (value ? 'Feature Product' : 'Remove Featured')
-        : (value ? 'Activate Product' : 'Deactivate Product');
+        ? (value ? 'تمييز المنتج' : 'إلغاء تمييز المنتج')
+        : (value ? 'تنشيط المنتج' : 'إلغاء تنشيط المنتج');
 
     if (!await confirmAction(`${action}?`, product.name, action)) return;
 
@@ -540,20 +555,20 @@ async function updateFlag(product, featured = false) {
         { [field]: value }
     );
 
-    showSuccess(data.message);
+    showSuccess(responseMessages.get(data.message) ?? data.message);
     await refreshPage();
 }
 
 // Delete Product
 async function deleteProduct(product) {
     if (product.order_items_exists) {
-        return showError('Cannot delete a product with previous orders.');
+        return showError('يتعذّر حذف منتج مرتبط بطلبات سابقة.');
     }
 
-    if (!await confirmAction('Delete Product?', `Delete "${product.name}" permanently?`, 'Delete')) return;
+    if (!await confirmAction('حذف المنتج؟', `هل تريد حذف «\u2068${product.name}\u2069» نهائيًا؟`, 'حذف')) return;
 
     const { data } = await api.delete(`${endpoint}/${product.id}`);
-    showSuccess(data.message);
+    showSuccess(responseMessages.get(data.message) ?? data.message);
     await refreshPage();
 }
 
@@ -573,12 +588,12 @@ function showValidationErrors(errors, message = 'Please check the form fields.')
     form.querySelectorAll('[data-field-error]').forEach(el => {
         const error = errors[el.dataset.fieldError]?.[0];
         if (error) {
-            el.textContent = error;
+            el.textContent = responseMessages.get(error) ?? error;
             el.hidden = false;
         }
     });
 
-    $('product-form-error').textContent = message;
+    $('product-form-error').textContent = responseMessages.get(message) ?? message;
     $('product-form-error').hidden = false;
 }
 
@@ -682,7 +697,7 @@ function bindEvents() {
             if (action === 'featured') await updateFlag(product, true);
             if (action === 'delete') await deleteProduct(product);
         } catch (error) {
-            showError(errorMessage(error, 'Unable to complete action.'));
+            showError(errorMessage(error, 'تعذّر إتمام الإجراء.'));
         } finally {
             mutating = false;
         }

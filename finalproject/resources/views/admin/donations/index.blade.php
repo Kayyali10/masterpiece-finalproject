@@ -1,31 +1,31 @@
 
 @extends('admin.layouts.app')
 
-@section('title', 'Donations Management')
+@section('title', 'إدارة التبرعات')
 
 @section('content')
 
 {{-- Page Heading --}}
 <div class="mb-6">
     <h1 class="text-2xl font-semibold text-heading sm:text-3xl">
-        Donations Management
+        إدارة التبرعات
     </h1>
 
     <p class="mt-2 text-sm text-muted">
-        Monitor donations, transactions and payment performance.
+        متابعة التبرعات والعمليات وأداء الدفع.
     </p>
 </div>
 
 {{-- Statistics Cards --}}
 @php
     $cards = [
-        'total_donations' => ['Total Donations', 'hand-heart'],
-        'total_donors' => ['Total Donors', 'users'],
-        'success_rate' => ['Success Rate', 'percent'],
-        'paid' => ['Paid Donations', 'check-circle'],
-        'failed' => ['Failed Donations', 'x-circle'],
-        'cancelled' => ['Cancelled Donations', 'x-circle'],
-        'refunded' => ['Refunded Donations', 'wallet'],
+        'total_donations' => ['إجمالي التبرعات', 'hand-heart'],
+        'total_donors' => ['إجمالي المتبرعين', 'users'],
+        'success_rate' => ['معدل النجاح', 'percent'],
+        'paid' => ['التبرعات المدفوعة', 'check-circle'],
+        'failed' => ['التبرعات التي فشل دفعها', 'x-circle'],
+        'cancelled' => ['التبرعات الملغاة', 'x-circle'],
+        'refunded' => ['التبرعات المستردة', 'wallet'],
     ];
 @endphp
 
@@ -60,31 +60,31 @@
 
     <div class="dashboard-card">
         <h2 class="text-lg font-semibold text-heading">
-            Received Amounts
+            المبالغ المستلمة
         </h2>
 
         <p class="mt-1 text-sm text-muted">
-            Paid donations grouped by currency.
+            التبرعات المدفوعة حسب العملة.
         </p>
 
         <div id="received-amounts"
              class="mt-4 space-y-3">
-            Loading...
+            جارٍ التحميل…
         </div>
     </div>
 
     <div class="dashboard-card">
         <h2 class="text-lg font-semibold text-heading">
-            Refunded Amounts
+            المبالغ المستردة
         </h2>
 
         <p class="mt-1 text-sm text-muted">
-            Refunded transactions grouped by currency.
+            العمليات المستردة حسب العملة.
         </p>
 
         <div id="refunded-amounts"
              class="mt-4 space-y-3">
-            Loading...
+            جارٍ التحميل…
         </div>
     </div>
 
@@ -98,11 +98,11 @@
 
         <div>
             <h2 class="text-lg font-semibold text-heading">
-                Monthly Donations
+                التبرعات الشهرية
             </h2>
 
             <p class="mt-1 text-sm text-muted">
-                Received donations by month and currency.
+                التبرعات المستلمة حسب الشهر والعملة.
             </p>
         </div>
 
@@ -111,7 +111,7 @@
 
             <div>
                 <label for="monthly-year" class="filter-label">
-                    Year
+                    السنة
                 </label>
 
                 <input id="monthly-year"
@@ -125,16 +125,16 @@
 
             <div>
                 <label for="monthly-currency" class="filter-label">
-                    Currency
+                    العملة
                 </label>
 
                 <select id="monthly-currency" class="form-input">
-                    <option value="JOD">JOD</option>
+                    <option value="JOD">دينار أردني</option>
                 </select>
             </div>
 
             <button type="submit" class="btn-primary">
-                Apply
+                تطبيق
             </button>
 
         </form>
@@ -152,7 +152,7 @@
 
     <div class="dashboard-card">
         <h2 class="text-lg font-semibold text-heading">
-            Donations by Payment Status
+            التبرعات حسب حالة الدفع
         </h2>
 
         <div id="donation-status-chart"
@@ -161,7 +161,7 @@
 
     <div class="dashboard-card">
         <h2 class="text-lg font-semibold text-heading">
-            Transactions by Payment Method
+            العمليات حسب طريقة الدفع
         </h2>
 
         <div id="payment-methods-chart"
@@ -175,14 +175,14 @@
 <section class="dashboard-card">
 
     <h2 class="mb-5 text-lg font-semibold text-heading">
-        Donation Transactions
+        عمليات التبرع
     </h2>
 
     <form id="donation-filters" class="management-filters">
 
         <div>
             <label for="donation-search" class="filter-label">
-                Search
+                بحث
             </label>
 
             <input id="donation-search"
@@ -190,58 +190,58 @@
                    type="search"
                    maxlength="255"
                    class="form-input"
-                   placeholder="Donor or reference...">
+                   placeholder="ابحث بالمتبرع أو بالرقم المرجعي…">
         </div>
 
         <div>
             <label for="donation-status" class="filter-label">
-                Payment Status
+                حالة الدفع
             </label>
 
             <select id="donation-status"
                     name="payment_status"
                     class="form-input">
 
-                <option value="">All Statuses</option>
-                <option value="paid">Paid</option>
-                <option value="failed">Failed</option>
-                <option value="cancelled">Cancelled</option>
-                <option value="refunded">Refunded</option>
+                <option value="">جميع الحالات</option>
+                <option value="paid">مدفوع</option>
+                <option value="failed">فشل الدفع</option>
+                <option value="cancelled">ملغى</option>
+                <option value="refunded">مسترد</option>
 
             </select>
         </div>
 
         <div>
             <label for="donation-method" class="filter-label">
-                Payment Method
+                طريقة الدفع
             </label>
 
             <select id="donation-method"
                     name="payment_method"
                     class="form-input">
 
-                <option value="">All Methods</option>
+                <option value="">جميع طرق الدفع</option>
 
             </select>
         </div>
 
         <div>
             <label for="donation-currency" class="filter-label">
-                Currency
+                العملة
             </label>
 
             <select id="donation-currency"
                     name="currency"
                     class="form-input">
 
-                <option value="">All Currencies</option>
+                <option value="">جميع العملات</option>
 
             </select>
         </div>
 
         <div>
             <label for="donation-user" class="filter-label">
-                User ID
+                معرّف المستخدم
             </label>
 
             <input id="donation-user"
@@ -249,12 +249,12 @@
                    type="number"
                    min="1"
                    class="form-input"
-                   placeholder="User ID">
+                   placeholder="معرّف المستخدم">
         </div>
 
         <div>
             <label for="min-amount" class="filter-label">
-                Minimum Amount
+                الحد الأدنى للمبلغ
             </label>
 
             <input id="min-amount"
@@ -268,7 +268,7 @@
 
         <div>
             <label for="max-amount" class="filter-label">
-                Maximum Amount
+                الحد الأقصى للمبلغ
             </label>
 
             <input id="max-amount"
@@ -281,7 +281,7 @@
 
         <div>
             <label for="donation-date-from" class="filter-label">
-                Date From
+                من تاريخ
             </label>
 
             <input id="donation-date-from"
@@ -292,7 +292,7 @@
 
         <div>
             <label for="donation-date-to" class="filter-label">
-                Date To
+                إلى تاريخ
             </label>
 
             <input id="donation-date-to"
@@ -303,39 +303,39 @@
 
         <div>
             <label for="donation-sort-by" class="filter-label">
-                Sort By
+                الترتيب حسب
             </label>
 
             <select id="donation-sort-by"
                     name="sort_by"
                     class="form-input">
 
-                <option value="created_at">Created Date</option>
-                <option value="amount">Amount</option>
-                <option value="updated_at">Last Updated</option>
-                <option value="id">ID</option>
+                <option value="created_at">تاريخ الإنشاء</option>
+                <option value="amount">المبلغ</option>
+                <option value="updated_at">آخر تحديث</option>
+                <option value="id">المعرّف</option>
 
             </select>
         </div>
 
         <div>
             <label for="donation-sort-order" class="filter-label">
-                Sort Order
+                اتجاه الترتيب
             </label>
 
             <select id="donation-sort-order"
                     name="sort_order"
                     class="form-input">
 
-                <option value="desc">Descending</option>
-                <option value="asc">Ascending</option>
+                <option value="desc">تنازلي</option>
+                <option value="asc">تصاعدي</option>
 
             </select>
         </div>
 
         <div>
             <label for="donation-per-page" class="filter-label">
-                Per Page
+                عدد النتائج في الصفحة
             </label>
 
             <select id="donation-per-page"
@@ -353,11 +353,11 @@
         <div class="flex items-end gap-2">
 
             <button type="submit" class="btn-primary">
-                Apply
+                تطبيق
             </button>
 
             <button type="reset" class="btn-secondary">
-                Reset
+                إعادة ضبط
             </button>
 
         </div>
@@ -370,21 +370,21 @@
 
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Donor</th>
-                    <th>Amount</th>
-                    <th>Payment Method</th>
-                    <th>Payment Status</th>
-                    <th>Transaction Reference</th>
-                    <th>Date</th>
-                    <th>Actions</th>
+                    <th>المعرّف</th>
+                    <th>المتبرع</th>
+                    <th>المبلغ</th>
+                    <th>طريقة الدفع</th>
+                    <th>حالة الدفع</th>
+                    <th>الرقم المرجعي للعملية</th>
+                    <th>التاريخ</th>
+                    <th>الإجراءات</th>
                 </tr>
             </thead>
 
             <tbody id="donations-table-body">
                 <tr>
                     <td colspan="8" class="table-state">
-                        Loading donations...
+                        جارٍ تحميل التبرعات…
                     </td>
                 </tr>
             </tbody>
@@ -397,12 +397,12 @@
 
         <p id="donations-pagination-info"
            class="text-sm text-muted">
-            Loading...
+            جارٍ التحميل…
         </p>
 
         <nav id="donations-pagination"
              class="pagination-buttons"
-             aria-label="Donations pagination"></nav>
+             aria-label="التنقل بين صفحات التبرعات"></nav>
 
     </div>
 
@@ -418,13 +418,13 @@
 
         <h2 id="donation-details-title"
             class="text-xl font-semibold text-heading">
-            Donation Details
+            تفاصيل التبرع
         </h2>
 
         <button type="button"
                 id="close-donation-details"
                 class="modal-close"
-                aria-label="Close">
+                aria-label="إغلاق">
 
             <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -440,7 +440,7 @@
         <button type="button"
                 id="close-donation-modal"
                 class="btn-secondary">
-            Close
+            إغلاق
         </button>
 
     </div>

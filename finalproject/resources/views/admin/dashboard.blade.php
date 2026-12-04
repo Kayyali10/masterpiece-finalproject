@@ -1,7 +1,7 @@
 
 @extends('admin.layouts.app')
 
-@section('title', 'Dashboard')
+@section('title', 'لوحة التحكم')
 
 @section('content')
 
@@ -17,14 +17,14 @@
             <h1 class="text-2xl font-semibold
                        text-heading sm:text-3xl">
 
-                Dashboard Overview
+                نظرة عامة
 
             </h1>
 
             <p id="welcome-message"
                class="mt-2 text-sm text-muted">
 
-                Welcome back, Admin!
+                مرحبًا بعودتك، مدير النظام.
 
             </p>
 
@@ -36,7 +36,7 @@
             <i data-lucide="calendar"
                class="h-4 w-4"></i>
 
-            <span>{{ now()->format('F d, Y') }}</span>
+            <span>{{ now()->locale('ar_JO')->translatedFormat('j F Y') }}</span>
 
         </div>
 
@@ -53,42 +53,42 @@
 
             [
                 'id' => 'total-users',
-                'label' => 'Total Users',
+                'label' => 'إجمالي المستخدمين',
                 'icon' => 'users',
                 'detail' => 'users-detail',
             ],
 
             [
                 'id' => 'total-creature-reports',
-                'label' => 'Creature Reports',
+                'label' => 'بلاغات الكائنات',
                 'icon' => 'clipboard-list',
                 'detail' => 'creature-reports-detail',
             ],
 
             [
                 'id' => 'total-bite-reports',
-                'label' => 'Bite Reports',
+                'label' => 'بلاغات اللدغات',
                 'icon' => 'heart-pulse',
                 'detail' => 'bite-reports-detail',
             ],
 
             [
                 'id' => 'total-donations',
-                'label' => 'Donation Transactions',
+                'label' => 'عمليات التبرع',
                 'icon' => 'hand-heart',
                 'detail' => 'donations-detail',
             ],
 
             [
                 'id' => 'total-species',
-                'label' => 'Total Species',
+                'label' => 'إجمالي الأنواع',
                 'icon' => 'bug',
                 'detail' => 'species-detail',
             ],
 
             [
                 'id' => 'total-articles',
-                'label' => 'Species Articles',
+                'label' => 'مقالات الأنواع',
                 'icon' => 'book-open',
                 'detail' => 'articles-detail',
             ],
@@ -130,7 +130,7 @@
                 <p id="{{ $card['detail'] }}"
                    class="mt-3 text-xs text-muted">
 
-                    Loading statistics...
+                    جارٍ تحميل الإحصاءات…
 
                 </p>
 
@@ -154,13 +154,13 @@
 
                 <h2 class="text-lg font-semibold text-heading">
 
-                    Reports Analytics
+                    تحليل البلاغات
 
                 </h2>
 
                 <p class="mt-1 text-sm text-muted">
 
-                    Monthly creature and bite reports
+                    بلاغات الكائنات واللدغات حسب الشهر
 
                 </p>
 
@@ -168,7 +168,7 @@
 
             <span class="dashboard-period">
 
-                Last 6 Months
+                آخر ٦ أشهر
 
             </span>
 
@@ -176,7 +176,7 @@
 
         <div id="reports-chart"
              class="dashboard-chart"
-             aria-label="Monthly reports chart">
+             aria-label="الرسم البياني للبلاغات الشهرية">
         </div>
 
     </section>
@@ -195,13 +195,13 @@
 
             <h2 class="text-lg font-semibold text-heading">
 
-                Reports Distribution
+                توزيع البلاغات
 
             </h2>
 
             <p class="mt-1 text-sm text-muted">
 
-                Creature and bite reports
+                بلاغات الكائنات واللدغات
 
             </p>
 
@@ -218,13 +218,13 @@
 
             <h2 class="text-lg font-semibold text-heading">
 
-                Species Categories
+                تصنيفات الأنواع
 
             </h2>
 
             <p class="mt-1 text-sm text-muted">
 
-                Species distribution by category
+                توزيع الأنواع حسب التصنيف
 
             </p>
 
@@ -241,13 +241,13 @@
 
             <h2 class="text-lg font-semibold text-heading">
 
-                Donation Status
+                حالات التبرعات
 
             </h2>
 
             <p class="mt-1 text-sm text-muted">
 
-                Transactions by payment status
+                عمليات التبرع حسب حالة الدفع
 
             </p>
 
@@ -273,13 +273,13 @@
 
             <h2 class="text-lg font-semibold text-heading">
 
-                User Growth
+                نمو عدد المستخدمين
 
             </h2>
 
             <p class="mt-1 text-sm text-muted">
 
-                Monthly registrations — last 6 months
+                التسجيلات الشهرية خلال آخر ٦ أشهر
 
             </p>
 
@@ -296,13 +296,13 @@
 
             <h2 class="text-lg font-semibold text-heading">
 
-                Monthly Donations
+                التبرعات الشهرية
 
             </h2>
 
             <p class="mt-1 text-sm text-muted">
 
-                Donation transactions — all statuses
+                عمليات التبرع بجميع الحالات
 
             </p>
 
@@ -335,13 +335,13 @@
 
                 <h2 class="text-lg font-semibold text-heading">
 
-                    Successful Donations
+                    التبرعات الناجحة
 
                 </h2>
 
                 <p class="mt-1 text-sm text-muted">
 
-                    Total paid amounts by currency
+                    إجمالي المبالغ المدفوعة حسب العملة
 
                 </p>
 
@@ -355,7 +355,7 @@
 
             <p class="text-sm text-muted">
 
-                Loading amounts...
+                جارٍ تحميل المبالغ…
 
             </p>
 
@@ -374,13 +374,13 @@
 
             <h2 class="text-lg font-semibold text-heading">
 
-                Recent Activities
+                آخر الأنشطة
 
             </h2>
 
             <p class="mt-1 text-sm text-muted">
 
-                Latest activities across WildGuard
+                أحدث الأنشطة في WildGuard
 
             </p>
 
@@ -391,7 +391,7 @@
 
             <p class="py-8 text-center text-sm text-muted">
 
-                Loading recent activities...
+                جارٍ تحميل آخر الأنشطة…
 
             </p>
 

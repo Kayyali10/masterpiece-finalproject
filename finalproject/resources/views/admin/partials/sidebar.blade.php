@@ -3,11 +3,11 @@
     $menuGroups = [
 
         [
-            'title' => 'Overview',
+            'title' => 'نظرة عامة',
 
             'items' => [
                 [
-                    'label' => 'Dashboard',
+                    'label' => 'لوحة التحكم',
                     'icon' => 'layout-dashboard',
                     'path' => 'admin/dashboard',
                     'ready' => true,
@@ -16,23 +16,23 @@
         ],
 
         [
-            'title' => 'Management',
+            'title' => 'الإدارة',
 
             'items' => [
                 [
-                    'label' => 'Users',
+                    'label' => 'المستخدمون',
                     'icon' => 'users',
                     'path' => 'admin/users',
                     'ready' => true,
                 ],
                 [
-                    'label' => 'Creature Reports',
+                    'label' => 'بلاغات الكائنات',
                     'icon' => 'clipboard-list',
                     'path' => 'admin/creature-reports',
                     'ready' => true,
                 ],
                 [
-                    'label' => 'Bite Reports',
+                    'label' => 'بلاغات اللدغات',
                     'icon' => 'heart-pulse',
                     'path' => 'admin/bite-reports',
                     'ready' => true,
@@ -40,32 +40,32 @@
 
 
                 [
-                    'label' => 'Species Categories',
+                    'label' => 'تصنيفات الأنواع',
                     'icon' => 'layers',
                     'path' => 'admin/species-categories',
                     'ready' => true,
                 ],
 
                 [
-                    'label' => 'Species',
+                    'label' => 'الأنواع',
                     'icon' => 'bug',
                     'path' => 'admin/species',
                     'ready' => true,
                 ],
                 [
-                    'label' => 'Species Articles',
+                    'label' => 'مقالات الأنواع',
                     'icon' => 'book-open',
                     'path' => 'admin/species-articles',
                     'ready' => true,
                 ],
                 [
-                    'label' => 'Donations',
+                    'label' => 'التبرعات',
                     'icon' => 'hand-heart',
                     'path' => 'admin/donations',
                     'ready' => true,
                 ],
                 [
-                    'label' => 'Contact Messages',
+                    'label' => 'رسائل التواصل',
                     'icon' => 'mail',
                     'path' => 'admin/contact-messages',
                     'ready' => true,
@@ -75,37 +75,37 @@
 
 
         [
-            'title' => 'store',
+            'title' => 'المتجر',
 
             'items' => [
 
                 [
-                    'label' => 'Store Dashboard',
+                    'label' => 'لوحة المتجر',
                     'icon' => 'chart-no-axes-combined',
                     'path' => 'admin/store-dashboard',
                     'ready' => true,
                 ],
                 [
-                    'label' => 'Product Categories',
+                    'label' => 'تصنيفات المنتجات',
                     'icon' => 'layers',
                     'path' => 'admin/product-categories',
                     'ready' => true,
                 ],
 
                 [
-                    'label' => 'Products',
+                    'label' => 'المنتجات',
                     'icon' => 'package',
                     'path' => 'admin/products',
                     'ready' => true,
                 ],
                 [
-                    'label' => 'orders',
+                    'label' => 'الطلبات',
                     'icon' => 'shopping-cart',
                     'path' => 'admin/orders',
                     'ready' => true,
                 ],
                 [
-                    'label' => 'Payments',
+                    'label' => 'المدفوعات',
                     'icon' => 'credit-card',
                     'path' => 'admin/payments',
                     'ready' => true,
@@ -118,7 +118,7 @@
 
 @endphp
 
-<aside id="admin-sidebar" class="admin-sidebar" aria-label="Admin navigation">
+<aside id="admin-sidebar" class="admin-sidebar" aria-label="قائمة تنقل الإدارة">
 
     {{-- Logo --}}
     <div class="sidebar-brand">
@@ -152,8 +152,8 @@
             <div class="sidebar-group mb-7">
 
                 <h2 class="sidebar-group-title mb-3 px-3
-                                   text-xs font-medium uppercase
-                                   tracking-wider text-muted">
+                                   text-xs font-medium
+                                   text-muted">
 
                     {{ $group['title'] }}
 
@@ -192,7 +192,7 @@
                             @else
 
                                 <span class="sidebar-link sidebar-link-disabled" aria-disabled="true"
-                                    title="Coming soon: {{ $item['label'] }}">
+                                    title="قريبًا: {{ $item['label'] }}">
 
                                     <i data-lucide="{{ $item['icon'] }}" class="h-5 w-5 shrink-0">
                                     </i>
@@ -229,7 +229,7 @@
             </p>
 
             <p class="text-xs text-muted">
-                Admin Panel
+                لوحة الإدارة
             </p>
 
         </div>

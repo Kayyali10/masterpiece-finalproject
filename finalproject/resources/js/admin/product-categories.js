@@ -7,6 +7,19 @@ import { createIcons, icons } from 'lucide';
 
 const $ = id => document.getElementById(id);
 const endpoint = '/product-categories';
+
+const responseMessages = new Map([
+    ['Please check the form fields.', 'يرجى التحقق من حقول النموذج.'],
+    ['Product category created successfully', 'تم إنشاء تصنيف المنتجات.'],
+    ['Product category updated successfully', 'تم تحديث تصنيف المنتجات.'],
+    ['Product category deleted successfully', 'تم حذف تصنيف المنتجات.'],
+    ['Product category status updated successfully', 'تم تحديث حالة تصنيف المنتجات.'],
+    ['Product category not found', 'تصنيف المنتجات غير موجود.'],
+    ['Unable to create product category', 'تعذّر إنشاء تصنيف المنتجات.'],
+    ['Unable to update product category', 'تعذّر تحديث تصنيف المنتجات.'],
+    ['Unable to delete product category', 'تعذّر حذف تصنيف المنتجات.'],
+    ['Cannot upload and remove an image at the same time', 'يتعذّر رفع صورة وإزالتها في الوقت نفسه.']
+]);
 const modal = $('categoryModal');
 const form = $('categoryForm');
 
@@ -48,7 +61,7 @@ async function loadStatistics() {
         };
 
         Object.entries(fields).forEach(([id, key]) => {
-            $(id).textContent = Number(stats[key] ?? 0).toLocaleString();
+            $(id).textContent = Number(stats[key] ?? 0).toLocaleString('ar-JO');
         });
 
         const items = stats.products_by_category ?? [];
@@ -57,24 +70,24 @@ async function loadStatistics() {
             renderBarChart(
                 'productsByCategoryChart',
                 items.map(item => item.name),
-                [{ name: 'Products', data: items.map(item => Number(item.products_count)) }]
+                [{ name: 'المنتجات', data: items.map(item => Number(item.products_count)) }]
             );
         } else {
-            showChartMessage('productsByCategoryChart', 'No products available');
+            showChartMessage('productsByCategoryChart', 'لا توجد منتجات متاحة');
         }
 
         if (Number(stats.total_categories) > 0) {
             renderDonutChart(
                 'categoryStatusChart',
-                ['Active', 'Inactive'],
+                ['نشط', 'غير نشط'],
                 [Number(stats.active_categories), Number(stats.inactive_categories)]
             );
         } else {
-            showChartMessage('categoryStatusChart', 'No categories available');
+            showChartMessage('categoryStatusChart', 'لا توجد تصنيفات متاحة');
         }
     } catch (error) {
-        showChartMessage('productsByCategoryChart', 'Unable to load statistics');
-        showChartMessage('categoryStatusChart', 'Unable to load statistics');
+        showChartMessage('productsByCategoryChart', 'تعذّر تحميل الإحصاءات');
+        showChartMessage('categoryStatusChart', 'تعذّر تحميل الإحصاءات');
     }
 }
 
@@ -91,7 +104,7 @@ function applyFilters() {
 
 async function loadCategories(page = 1) {
     const version = ++requestVersion;
-    setTableMessage('Loading categories...');
+    setTableMessage('جارٍ تحميل التصنيفات…');
     $('prevPageBtn').disabled = true;
     $('nextPageBtn').disabled = true;
 
@@ -116,10 +129,10 @@ async function loadCategories(page = 1) {
     } catch (error) {
         if (version !== requestVersion) return;
         categories = [];
-        setTableMessage('Unable to load categories.');
+        setTableMessage('تعذّر تحميل التصنيفات.');
         $('paginationInfo').textContent = '';
         $('currentPage').textContent = '-';
-        showError(error.response?.data?.message || 'Unable to load categories');
+        showError((responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) || 'تعذّر تحميل التصنيفات');
     }
 }
 
@@ -129,7 +142,7 @@ function renderCategories() {
     tbody.replaceChildren();
 
     if (!categories.length) {
-        setTableMessage('No categories found.');
+        setTableMessage('لا توجد تصنيفات مطابقة.');
         return;
     }
 
@@ -156,15 +169,15 @@ function renderCategories() {
             <td>
                 <div class="table-actions">
                     <button class="table-action table-action-edit" data-action="edit"
-                            title="Edit Category" aria-label="Edit Category">
+                            title="تعديل التصنيف" aria-label="تعديل التصنيف">
                         <i data-lucide="pencil"></i>
                     </button>
                     <button class="table-action table-action-toggle" data-action="toggle"
-                            title="Change Status" aria-label="Change Status">
+                            title="تغيير الحالة" aria-label="تغيير الحالة">
                         <i data-lucide="power"></i>
                     </button>
                     <button class="table-action table-action-delete" data-action="delete"
-                            title="Delete Category" aria-label="Delete Category">
+                            title="حذف التصنيف" aria-label="حذف التصنيف">
                         <i data-lucide="trash-2"></i>
                     </button>
                 </div>
@@ -174,13 +187,13 @@ function renderCategories() {
         row.dataset.id = category.id;
         row.querySelector('.category-name').textContent = category.name;
         row.querySelector('.category-description').textContent =
-            category.description?.slice(0, 65) || 'No description';
+            category.description?.slice(0, 65) || 'لا يوجد وصف';
         row.querySelector('.category-slug').textContent = category.slug;
         row.querySelector('.category-products').textContent = category.products_count;
         row.querySelector('.category-date').textContent = formatDate(category.created_at);
 
         const badge = row.querySelector('.status-badge');
-        badge.textContent = category.is_active ? 'Active' : 'Inactive';
+        badge.textContent = category.is_active ? 'نشط' : 'غير نشط';
         badge.classList.add(category.is_active ? 'status-success' : 'status-neutral');
 
         if (category.image) {
@@ -202,11 +215,11 @@ function renderCategories() {
         deleteBtn.disabled = Number(category.products_count) > 0;
 
         if (deleteBtn.disabled) {
-            deleteBtn.title = 'Category contains products';
+            deleteBtn.title = 'يضم التصنيف منتجات';
         }
 
         row.querySelector('[data-action="toggle"]').title =
-            category.is_active ? 'Deactivate Category' : 'Activate Category';
+            category.is_active ? 'إلغاء تنشيط التصنيف' : 'تنشيط التصنيف';
 
         tbody.appendChild(row);
     });
@@ -228,9 +241,9 @@ function setTableMessage(message) {
 
 function renderPagination(data) {
     $('paginationInfo').textContent =
-        `Showing ${data.from ?? 0} to ${data.to ?? 0} of ${data.total} categories`;
+        `عرض التصنيفات من ${Number(data.from ?? 0).toLocaleString('ar-JO')} إلى ${Number(data.to ?? 0).toLocaleString('ar-JO')} من أصل ${Number(data.total).toLocaleString('ar-JO')}`;
 
-    $('currentPage').textContent = `${currentPage} / ${lastPage}`;
+    $('currentPage').textContent = `${currentPage.toLocaleString('ar-JO')} / ${lastPage.toLocaleString('ar-JO')}`;
     $('prevPageBtn').disabled = currentPage <= 1;
     $('nextPageBtn').disabled = currentPage >= lastPage;
 }
@@ -239,7 +252,7 @@ function renderPagination(data) {
 function openCreateModal() {
     editVersion++;
     resetForm();
-    $('modalTitle').textContent = 'Add Category';
+    $('modalTitle').textContent = 'إضافة تصنيف';
     modal.showModal();
 }
 
@@ -253,7 +266,7 @@ async function openEditModal(id) {
         const category = data.data;
 
         resetForm();
-        $('modalTitle').textContent = 'Edit Category';
+        $('modalTitle').textContent = 'تعديل التصنيف';
         $('categoryId').value = category.id;
         $('categoryName').value = category.name;
         $('categoryDescription').value = category.description ?? '';
@@ -265,7 +278,7 @@ async function openEditModal(id) {
 
         modal.showModal();
     } catch (error) {
-        showError(error.response?.data?.message || 'Unable to load category');
+        showError((responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) || 'تعذّر تحميل التصنيف');
     }
 }
 
@@ -306,7 +319,7 @@ function handleImageChange() {
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)
         || file.size > 5 * 1024 * 1024) {
         $('categoryImage').value = '';
-        showError('Select a valid image up to 5 MB');
+        showError('اختر صورة صالحة بحجم أقصى ٥ ميغابايت');
         return;
     }
 
@@ -326,7 +339,7 @@ async function saveCategory(event) {
     const name = $('categoryName').value.trim();
 
     if (!name) {
-        showValidationErrors({ name: ['Category name is required.'] });
+        showValidationErrors({ name: ['اسم التصنيف مطلوب.'] });
         return;
     }
 
@@ -346,14 +359,14 @@ async function saveCategory(event) {
 
     isSaving = true;
     $('saveCategoryBtn').disabled = true;
-    $('saveCategoryBtn').textContent = 'Saving...';
+    $('saveCategoryBtn').textContent = 'جارٍ الحفظ…';
 
     try {
         const url = id ? `${endpoint}/${id}` : endpoint;
         const { data } = await api.post(url, payload);
 
         modal.close();
-        showSuccess(data.message);
+        showSuccess(responseMessages.get(data.message) ?? data.message);
         await refreshPage(id ? currentPage : 1);
     } catch (error) {
         const response = error.response?.data;
@@ -361,13 +374,13 @@ async function saveCategory(event) {
         if (error.response?.status === 422) {
             showValidationErrors(response?.errors ?? {}, response?.message);
         } else {
-            $('formError').textContent = response?.message || 'Unable to save category.';
+            $('formError').textContent = (responseMessages.get(response?.message) ?? response?.message) || 'تعذّر حفظ التصنيف.';
             $('formError').classList.remove('hidden');
         }
     } finally {
         isSaving = false;
         $('saveCategoryBtn').disabled = false;
-        $('saveCategoryBtn').textContent = 'Save Category';
+        $('saveCategoryBtn').textContent = 'حفظ التصنيف';
         if (!modal.open) resetForm();
     }
 }
@@ -377,11 +390,11 @@ async function toggleStatus(category) {
     const active = !category.is_active;
 
     const confirmed = await confirmAction(
-        active ? 'Activate Category?' : 'Deactivate Category?',
+        active ? 'تنشيط التصنيف؟' : 'إلغاء تنشيط التصنيف؟',
         active
-            ? `Activate "${category.name}"?`
-            : `Products in "${category.name}" will be hidden from the store.`,
-        active ? 'Activate' : 'Deactivate'
+            ? `هل تريد تنشيط «\u2068${category.name}\u2069»؟`
+            : `ستُخفى منتجات تصنيف «\u2068${category.name}\u2069» من المتجر.`,
+        active ? 'تنشيط' : 'إلغاء التنشيط'
     );
 
     if (!confirmed) return;
@@ -391,34 +404,34 @@ async function toggleStatus(category) {
             is_active: active,
         });
 
-        showSuccess(data.message);
+        showSuccess(responseMessages.get(data.message) ?? data.message);
         await refreshPage();
     } catch (error) {
-        showError(error.response?.data?.message || 'Unable to update status');
+        showError((responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) || 'تعذّر تحديث الحالة');
     }
 }
 
 // Delete Category
 async function deleteCategory(category) {
     if (Number(category.products_count) > 0) {
-        showError('Cannot delete a category that contains products');
+        showError('يتعذّر حذف تصنيف يضم منتجات');
         return;
     }
 
     const confirmed = await confirmAction(
-        'Delete Category?',
-        `Are you sure you want to delete "${category.name}"?`,
-        'Delete'
+        'حذف التصنيف؟',
+        `هل تريد حذف «\u2068${category.name}\u2069»؟`,
+        'حذف'
     );
 
     if (!confirmed) return;
 
     try {
         const { data } = await api.delete(`${endpoint}/${category.id}`);
-        showSuccess(data.message);
+        showSuccess(responseMessages.get(data.message) ?? data.message);
         await refreshPage();
     } catch (error) {
-        showError(error.response?.data?.message || 'Unable to delete category');
+        showError((responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) || 'تعذّر حذف التصنيف');
     }
 }
 
@@ -433,15 +446,16 @@ function showValidationErrors(errors, message = 'Please check the form fields.')
     clearErrors();
 
     document.querySelectorAll('[data-error]').forEach(el => {
-        el.textContent = errors[el.dataset.error]?.[0] ?? '';
+        const error = errors[el.dataset.error]?.[0];
+        el.textContent = responseMessages.get(error) ?? error ?? '';
     });
 
-    $('formError').textContent = message;
+    $('formError').textContent = responseMessages.get(message) ?? message;
     $('formError').classList.remove('hidden');
 }
 
 function formatDate(date) {
-    return date ? new Date(date).toLocaleDateString('en-GB') : '-';
+    return date ? new Date(date).toLocaleDateString('ar-JO') : '-';
 }
 
 async function refreshPage(page = currentPage) {

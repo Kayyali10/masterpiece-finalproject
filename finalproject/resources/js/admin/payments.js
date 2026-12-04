@@ -7,6 +7,15 @@ import { createIcons, icons } from 'lucide';
 
 const $ = id => document.getElementById(id);
 const endpoint = '/payments';
+
+const responseMessages = new Map([
+    ['Payment confirmed successfully', 'تم تأكيد الدفع.'],
+    ['Payment not found', 'الدفعة غير موجودة.'],
+    ['Only cash on delivery payments can be confirmed manually.', 'يمكن تأكيد الدفع عند الاستلام يدويًا فقط.'],
+    ['Only pending payments can be confirmed.', 'يمكن تأكيد المدفوعات قيد الانتظار فقط.'],
+    ['Payment can only be confirmed for shipped orders.', 'يمكن تأكيد الدفع للطلبات المشحونة فقط.'],
+    ['Payment amount does not match the order total.', 'مبلغ الدفعة لا يطابق إجمالي الطلب.']
+]);
 const filters = $('payment-filters');
 const modal = $('payment-details-modal');
 
@@ -22,13 +31,29 @@ const statusColors = {
     refunded: 'neutral',
 };
 
+const labels = new Map([
+    ['pending', 'قيد الانتظار'],
+    ['confirmed', 'مؤكد'],
+    ['processing', 'قيد التجهيز'],
+    ['shipped', 'تم الشحن'],
+    ['delivered', 'تم التسليم'],
+    ['cancelled', 'ملغى'],
+    ['paid', 'مدفوع'],
+    ['failed', 'فشل الدفع'],
+    ['refunded', 'مسترد'],
+    ['cash_on_delivery', 'الدفع عند الاستلام'],
+    ['online_payment', 'الدفع الإلكتروني'],
+    ['JOD', 'دينار أردني']
+]);
+
 const label = value => value
-    ? String(value).replaceAll('_', ' ').replace(/\b\w/g, char => char.toUpperCase())
+    ? labels.get(value) ?? String(value).replaceAll('_', ' ').replace(/\b\w/g, char => char.toUpperCase())
     : '—';
 
-const money = (value, currency = 'JOD') => `${Number(value ?? 0).toFixed(2)} ${currency}`;
-const formatDate = value => value ? new Date(value).toLocaleString('en-GB') : '—';
-const errorMessage = (error, fallback) => error.response?.data?.message || fallback;
+const money = (value, currency = 'JOD') => `${Number(value ?? 0).toLocaleString('ar-JO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${label(currency)}`;
+const monthFormatter = new Intl.DateTimeFormat('ar-JO', { month: 'long', timeZone: 'UTC' });
+const formatDate = value => value ? new Date(value).toLocaleString('ar-JO') : '—';
+const errorMessage = (error, fallback) => (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) || fallback;
 const refreshIcons = () => createIcons({ icons });
 
 // Initialization
@@ -54,10 +79,10 @@ async function loadStatistics() {
             const key = el.dataset.paymentStat;
             el.textContent = financialFields.includes(key)
                 ? money(stats[key], stats.currency)
-                : Number(stats[key] ?? 0).toLocaleString();
+                : Number(stats[key] ?? 0).toLocaleString('ar-JO');
         });
     } catch (error) {
-        showError(errorMessage(error, 'Unable to load payment statistics.'));
+        showError(errorMessage(error, 'تعذّر تحميل إحصاءات المدفوعات.'));
     }
 }
 
@@ -75,16 +100,16 @@ async function loadMonthlyRevenue() {
         const months = data.data.months ?? [];
 
         if (!months.some(item => Number(item.total_amount) > 0)) {
-            return showChartMessage('monthly-revenue-chart', 'No revenue available for this year');
+            return showChartMessage('monthly-revenue-chart', 'لا توجد إيرادات لهذه السنة');
         }
 
         renderBarChart('monthly-revenue-chart',
-            months.map(item => item.month_name),
-            [{ name: 'Revenue (JOD)', data: months.map(item => Number(item.total_amount)) }]
+            months.map(item => monthFormatter.format(new Date(Date.UTC(2000, item.month - 1, 1)))),
+            [{ name: 'الإيرادات (دينار أردني)', data: months.map(item => Number(item.total_amount)) }]
         );
     } catch {
         if (version === chartVersion) {
-            showChartMessage('monthly-revenue-chart', 'Unable to load monthly revenue');
+            showChartMessage('monthly-revenue-chart', 'تعذّر تحميل الإيرادات الشهرية');
         }
     }
 }
@@ -95,7 +120,7 @@ function applyFilters() {
 
     if ($('date-from').value && $('date-to').value
         && $('date-from').value > $('date-to').value) {
-        return showError('To date must be after or equal to from date.');
+        return showError('يجب أن يكون تاريخ الانتهاء في تاريخ البدء أو بعده.');
     }
 
     appliedParams = Object.fromEntries(
@@ -107,7 +132,7 @@ function applyFilters() {
 
 async function loadPayments(page = 1) {
     const version = ++requestVersion;
-    setTableMessage('Loading payments...');
+    setTableMessage('جارٍ تحميل المدفوعات…');
     $('prev-page').disabled = $('next-page').disabled = true;
 
     try {
@@ -127,19 +152,19 @@ async function loadPayments(page = 1) {
         renderPayments();
 
         $('payment-pagination-info').textContent =
-            `Showing ${result.from ?? 0} to ${result.to ?? 0} of ${result.total} payments`;
+            `عرض المدفوعات من ${Number(result.from ?? 0).toLocaleString('ar-JO')} إلى ${Number(result.to ?? 0).toLocaleString('ar-JO')} من أصل ${Number(result.total).toLocaleString('ar-JO')}`;
 
-        $('current-page').textContent = `${currentPage} / ${lastPage}`;
+        $('current-page').textContent = `${currentPage.toLocaleString('ar-JO')} / ${lastPage.toLocaleString('ar-JO')}`;
         $('prev-page').disabled = currentPage <= 1;
         $('next-page').disabled = currentPage >= lastPage;
     } catch (error) {
         if (version !== requestVersion) return;
 
         payments = [];
-        setTableMessage('Unable to load payments.');
+        setTableMessage('تعذّر تحميل المدفوعات.');
         $('payment-pagination-info').textContent = '';
         $('current-page').textContent = '—';
-        showError(errorMessage(error, 'Unable to load payments.'));
+        showError(errorMessage(error, 'تعذّر تحميل المدفوعات.'));
     }
 }
 
@@ -167,7 +192,7 @@ function renderPayments() {
     const tbody = $('payments-table-body');
     tbody.replaceChildren();
 
-    if (!payments.length) return setTableMessage('No payments found.');
+    if (!payments.length) return setTableMessage('لا توجد مدفوعات مطابقة.');
 
     payments.forEach(payment => {
         const row = document.createElement('tr');
@@ -187,11 +212,11 @@ function renderPayments() {
             <td>
                 <div class="table-actions">
                     <button class="table-action" data-action="view"
-                            title="View Details" aria-label="View Details">
+                            title="عرض التفاصيل" aria-label="عرض التفاصيل">
                         <i data-lucide="eye"></i>
                     </button>
                     <button class="table-action table-action-confirm" data-action="confirm"
-                            title="Confirm Payment" aria-label="Confirm Payment">
+                            title="تأكيد الدفع" aria-label="تأكيد الدفع">
                         <i data-lucide="check-circle"></i>
                     </button>
                 </div>
@@ -213,7 +238,7 @@ function renderPayments() {
         confirmBtn.disabled = !canConfirm(payment);
 
         if (confirmBtn.disabled) {
-            confirmBtn.title = 'Only pending cash payments for shipped orders can be confirmed';
+            confirmBtn.title = 'يمكن تأكيد المدفوعات النقدية قيد الانتظار للطلبات المشحونة فقط';
         }
 
         tbody.append(row);
@@ -235,31 +260,31 @@ function showPaymentDetails(payment) {
     const content = $('payment-details-content');
 
     content.replaceChildren(
-        detailsSection('Payment Information', {
-            'Payment ID': payment.id,
-            'Amount': money(payment.amount, payment.currency),
-            'Currency': payment.currency,
-            'Payment Method': label(payment.payment_method),
-            'Payment Status': label(payment.payment_status),
-            'Transaction Reference': payment.transaction_reference,
-            'Paid At': formatDate(payment.paid_at),
-            'Created At': formatDate(payment.created_at),
+        detailsSection('معلومات الدفع', {
+            'معرّف الدفعة': payment.id,
+            'المبلغ': money(payment.amount, payment.currency),
+            'العملة': label(payment.currency),
+            'طريقة الدفع': label(payment.payment_method),
+            'حالة الدفع': label(payment.payment_status),
+            'الرقم المرجعي للعملية': payment.transaction_reference,
+            'تاريخ الدفع': formatDate(payment.paid_at),
+            'تاريخ الإنشاء': formatDate(payment.created_at),
         }),
-        detailsSection('Order Information', {
-            'Order Number': order?.order_number,
-            'Order Status': label(order?.status),
-            'Order Total': order ? money(order.total_amount, payment.currency) : '—',
-            'Order Date': formatDate(order?.created_at),
+        detailsSection('معلومات الطلب', {
+            'رقم الطلب': order?.order_number,
+            'حالة الطلب': label(order?.status),
+            'إجمالي الطلب': order ? money(order.total_amount, payment.currency) : '—',
+            'تاريخ الطلب': formatDate(order?.created_at),
         }),
-        detailsSection('Customer Information', {
-            'Customer Name': order?.user?.name,
-            'Email': order?.user?.email,
-            'Recipient Name': order?.recipient_name,
-            'Phone': order?.phone,
+        detailsSection('معلومات العميل', {
+            'اسم العميل': order?.user?.name,
+            'البريد الإلكتروني': order?.user?.email,
+            'اسم المستلم': order?.recipient_name,
+            'الهاتف': order?.phone,
         })
     );
 
-    $('payment-details-title').textContent = `Payment #${payment.id}`;
+    $('payment-details-title').textContent = `الدفعة رقم ${Number(payment.id).toLocaleString('ar-JO', { useGrouping: false })}`;
     modal.showModal();
 }
 
@@ -283,20 +308,20 @@ function detailsSection(title, fields) {
 // Confirm Cash Payment
 async function confirmPayment(payment) {
     if (!canConfirm(payment)) {
-        return showError('This payment cannot be confirmed.');
+        return showError('يتعذّر تأكيد هذه الدفعة.');
     }
 
     const confirmed = await confirmAction(
-        'Confirm Payment?',
-        `Confirm that ${money(payment.amount, payment.currency)} has actually been collected for order ${payment.order?.order_number}?`,
-        'Confirm Payment'
+        'تأكيد الدفع؟',
+        `هل تؤكد استلام مبلغ ${money(payment.amount, payment.currency)} للطلب رقم \u2068${payment.order?.order_number}\u2069؟`,
+        'تأكيد الدفع'
     );
 
     if (!confirmed) return;
 
     const { data } = await api.patch(`${endpoint}/${payment.id}/confirm`);
 
-    showSuccess(data.message);
+    showSuccess(responseMessages.get(data.message) ?? data.message);
     await Promise.all([
         loadPayments(currentPage),
         loadStatistics(),
@@ -349,8 +374,8 @@ function bindEvents() {
             if (button.dataset.action === 'confirm') await confirmPayment(payment);
         } catch (error) {
             const errors = error.response?.data?.errors;
-            showError(Object.values(errors ?? {}).flat().join(' ')
-                || errorMessage(error, 'Unable to complete payment action.'));
+            showError(Object.values(errors ?? {}).flat().map(message => responseMessages.get(message) ?? message).join(' ')
+                || errorMessage(error, 'تعذّر إتمام إجراء الدفع.'));
         } finally {
             busy = false;
         }

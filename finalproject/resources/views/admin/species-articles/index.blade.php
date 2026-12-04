@@ -1,7 +1,7 @@
 
 @extends('admin.layouts.app')
 
-@section('title', 'Species Articles')
+@section('title', 'مقالات الأنواع')
 
 @section('content')
 
@@ -9,17 +9,17 @@
 <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
     <div>
         <h1 class="text-2xl font-semibold text-heading sm:text-3xl">
-            Species Articles
+            مقالات الأنواع
         </h1>
 
         <p class="mt-2 text-sm text-muted">
-            Manage educational wildlife articles and their content.
+            إدارة المقالات التثقيفية عن الحياة البرية ومحتواها.
         </p>
     </div>
 
     <button id="add-article" type="button" class="btn-primary">
         <i data-lucide="plus" class="h-5 w-5"></i>
-        Add Article
+        إضافة مقال
     </button>
 </div>
 
@@ -27,13 +27,13 @@
 {{-- Statistics --}}
 @php
     $cards = [
-        'total_articles' => ['Total Articles', 'book-open'],
-        'total_sections' => ['Total Sections', 'layers'],
-        'articles_with_sections' => ['With Sections', 'check-circle'],
-        'articles_without_sections' => ['Without Sections', 'alert-circle'],
-        'species_without_articles' => ['Species Without Articles', 'bug'],
-        'published_species_articles' => ['Published Species Articles', 'eye'],
-        'unpublished_species_articles' => ['Unpublished Species Articles', 'eye-off'],
+        'total_articles' => ['إجمالي المقالات', 'book-open'],
+        'total_sections' => ['إجمالي الأقسام', 'layers'],
+        'articles_with_sections' => ['بها أقسام', 'check-circle'],
+        'articles_without_sections' => ['بلا أقسام', 'alert-circle'],
+        'species_without_articles' => ['الأنواع التي لا مقالات لها', 'bug'],
+        'published_species_articles' => ['مقالات الأنواع المنشورة', 'eye'],
+        'unpublished_species_articles' => ['مقالات الأنواع غير المنشورة', 'eye-off'],
     ];
 @endphp
 
@@ -65,7 +65,7 @@
 
     <div class="dashboard-card">
         <h2 class="text-lg font-semibold text-heading">
-            Articles by Category
+            المقالات حسب التصنيف
         </h2>
 
         <div id="articles-category-chart"
@@ -74,7 +74,7 @@
 
     <div class="dashboard-card">
         <h2 class="text-lg font-semibold text-heading">
-            Article Coverage
+            تغطية المقالات للأنواع
         </h2>
 
         <div id="articles-coverage-chart"
@@ -88,14 +88,14 @@
 <section class="dashboard-card">
 
     <h2 class="mb-5 text-lg font-semibold text-heading">
-        Articles Directory
+        دليل المقالات
     </h2>
 
     <form id="article-filters" class="management-filters">
 
         <div>
             <label for="article-search" class="filter-label">
-                Search
+                بحث
             </label>
 
             <input id="article-search"
@@ -103,50 +103,50 @@
                    type="search"
                    maxlength="200"
                    class="form-input"
-                   placeholder="Title, species or category...">
+                   placeholder="ابحث بالعنوان أو النوع أو التصنيف…">
         </div>
 
         <div>
             <label for="article-category-filter" class="filter-label">
-                Category
+                التصنيف
             </label>
 
             <select id="article-category-filter"
                     name="category_id"
                     class="form-input">
-                <option value="">All Categories</option>
+                <option value="">جميع التصنيفات</option>
             </select>
         </div>
 
         <div>
             <label for="article-species-filter" class="filter-label">
-                Species
+                الأنواع
             </label>
 
             <select id="article-species-filter"
                     name="species_id"
                     class="form-input">
-                <option value="">All Species</option>
+                <option value="">جميع الأنواع</option>
             </select>
         </div>
 
         <div>
             <label for="article-published-filter" class="filter-label">
-                Species Publication
+                نشر الأنواع
             </label>
 
             <select id="article-published-filter"
                     name="is_published"
                     class="form-input">
-                <option value="">All Statuses</option>
-                <option value="1">Published</option>
-                <option value="0">Unpublished</option>
+                <option value="">جميع الحالات</option>
+                <option value="1">منشور</option>
+                <option value="0">غير منشور</option>
             </select>
         </div>
 
         <div>
             <label for="article-per-page" class="filter-label">
-                Per Page
+                عدد النتائج في الصفحة
             </label>
 
             <select id="article-per-page"
@@ -161,11 +161,11 @@
 
         <div class="flex items-end gap-2">
             <button type="submit" class="btn-primary">
-                Apply
+                تطبيق
             </button>
 
             <button type="reset" class="btn-secondary">
-                Reset
+                إعادة ضبط
             </button>
         </div>
 
@@ -176,21 +176,21 @@
 
             <thead>
                 <tr>
-                    <th scope="col">ID</th>
-                    <th scope="col">Article Title</th>
-                    <th scope="col">Species</th>
-                    <th scope="col">Category</th>
-                    <th scope="col">Sections</th>
-                    <th scope="col">Publication</th>
-                    <th scope="col">Last Updated</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">المعرّف</th>
+                    <th scope="col">عنوان المقال</th>
+                    <th scope="col">الأنواع</th>
+                    <th scope="col">التصنيف</th>
+                    <th scope="col">الأقسام</th>
+                    <th scope="col">النشر</th>
+                    <th scope="col">آخر تحديث</th>
+                    <th scope="col">الإجراءات</th>
                 </tr>
             </thead>
 
             <tbody id="articles-table-body">
                 <tr>
                     <td colspan="8" class="table-state">
-                        Loading articles...
+                        جارٍ تحميل المقالات…
                     </td>
                 </tr>
             </tbody>
@@ -202,12 +202,12 @@
 
         <p id="articles-pagination-info"
            class="text-sm text-muted">
-            Loading...
+            جارٍ التحميل…
         </p>
 
         <nav id="articles-pagination"
              class="pagination-buttons"
-             aria-label="Articles pagination"></nav>
+             aria-label="التنقل بين صفحات المقالات"></nav>
 
     </div>
 
@@ -224,18 +224,18 @@
         <div>
             <h2 id="article-form-title"
                 class="text-xl font-semibold text-heading">
-                Add Article
+                إضافة مقال
             </h2>
 
             <p class="mt-1 text-sm text-muted">
-                Write and manage educational article content.
+                كتابة محتوى المقالات التثقيفية وإدارته.
             </p>
         </div>
 
         <button type="button"
                 class="modal-close"
                 data-close-dialog="article-form-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
             <i data-lucide="x" class="h-5 w-5"></i>
         </button>
 
@@ -253,14 +253,14 @@
             {{-- Species --}}
             <div>
                 <label for="article-species" class="form-label">
-                    Species *
+                    الأنواع *
                 </label>
 
                 <select id="article-species"
                         name="species_id"
                         class="form-input"
                         required>
-                    <option value="">Select Species</option>
+                    <option value="">اختر النوع</option>
                 </select>
 
                 <p id="article-species-notice"
@@ -270,7 +270,7 @@
             {{-- Title --}}
             <div>
                 <label for="article-title" class="form-label">
-                    Article Title *
+                    عنوان المقال *
                 </label>
 
                 <input id="article-title"
@@ -278,14 +278,14 @@
                        type="text"
                        maxlength="200"
                        class="form-input"
-                       placeholder="Enter article title"
+                       placeholder="أدخل عنوان المقال"
                        required>
             </div>
 
             {{-- Description --}}
             <div>
                 <label for="article-description" class="form-label">
-                    Article Description
+                    وصف المقال
                 </label>
 
                 <textarea id="article-description"
@@ -293,11 +293,11 @@
                           class="form-input article-textarea"
                           rows="7"
                           maxlength="15000"
-                          placeholder="Write an article introduction..."></textarea>
+                          placeholder="اكتب مقدمة المقال…"></textarea>
 
                 <p id="description-counter"
                    class="article-counter">
-                    0 / 15,000 characters
+                    ٠ / ١٥٬٠٠٠ حرف
                 </p>
             </div>
 
@@ -309,12 +309,12 @@
 
                     <div>
                         <h3 class="font-semibold text-heading">
-                            Article Sections
+                            أقسام المقال
                         </h3>
 
                         <p id="draft-sections-counter"
                            class="mt-1 text-sm text-muted">
-                            0 / 50 sections
+                            ٠ / ٥٠ قسمًا
                         </p>
                     </div>
 
@@ -323,7 +323,7 @@
                             class="btn-secondary">
 
                         <i data-lucide="plus" class="h-4 w-4"></i>
-                        Add Section
+                        إضافة قسم
 
                     </button>
                 </div>
@@ -340,13 +340,13 @@
             <button type="button"
                     class="btn-secondary"
                     data-close-dialog="article-form-modal">
-                Cancel
+                إلغاء
             </button>
 
             <button id="save-article"
                     type="submit"
                     class="btn-primary">
-                Create Article
+                إنشاء المقال
             </button>
 
         </div>
@@ -366,7 +366,7 @@
         <div>
             <h2 id="sections-modal-title"
                 class="text-xl font-semibold text-heading">
-                Manage Sections
+                إدارة الأقسام
             </h2>
 
             <p id="sections-article-name"
@@ -376,7 +376,7 @@
         <button type="button"
                 class="modal-close"
                 data-close-dialog="sections-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
             <i data-lucide="x" class="h-5 w-5"></i>
         </button>
 
@@ -387,7 +387,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
 
             <p id="sections-counter" class="text-sm text-muted">
-                Loading sections...
+                جارٍ تحميل الأقسام…
             </p>
 
             <button id="add-section"
@@ -395,7 +395,7 @@
                     class="btn-primary"
                     disabled>
                 <i data-lucide="plus" class="h-4 w-4"></i>
-                Add Section
+                إضافة قسم
             </button>
 
         </div>
@@ -414,7 +414,7 @@
         <button type="button"
                 class="btn-secondary"
                 data-close-dialog="sections-modal">
-            Close
+            إغلاق
         </button>
     </div>
 
@@ -430,13 +430,13 @@
 
         <h2 id="section-form-title"
             class="text-xl font-semibold text-heading">
-            Add Section
+            إضافة قسم
         </h2>
 
         <button type="button"
                 class="modal-close"
                 data-close-dialog="section-form-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
             <i data-lucide="x" class="h-5 w-5"></i>
         </button>
 
@@ -453,7 +453,7 @@
 
             <div>
                 <label for="section-title" class="form-label">
-                    Section Title *
+                    عنوان القسم *
                 </label>
 
                 <input id="section-title"
@@ -466,7 +466,7 @@
 
             <div>
                 <label for="section-content" class="form-label">
-                    Section Content *
+                    محتوى القسم *
                 </label>
 
                 <textarea id="section-content"
@@ -478,7 +478,7 @@
 
                 <p id="section-content-counter"
                    class="article-counter">
-                    0 / 50,000 characters
+                    ٠ / ٥٠٬٠٠٠ حرف
                 </p>
             </div>
 
@@ -489,13 +489,13 @@
             <button type="button"
                     class="btn-secondary"
                     data-close-dialog="section-form-modal">
-                Cancel
+                إلغاء
             </button>
 
             <button id="save-section"
                     type="submit"
                     class="btn-primary">
-                Save Section
+                حفظ القسم
             </button>
 
         </div>
@@ -515,18 +515,18 @@
         <div>
             <h2 id="article-preview-title"
                 class="text-xl font-semibold text-heading">
-                Article Preview
+                معاينة المقال
             </h2>
 
             <p class="mt-1 text-sm text-muted">
-                Preview the complete educational article.
+                معاينة المقال التثقيفي كاملًا.
             </p>
         </div>
 
         <button type="button"
                 class="modal-close"
                 data-close-dialog="article-preview-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
             <i data-lucide="x" class="h-5 w-5"></i>
         </button>
 
@@ -539,7 +539,7 @@
         <button type="button"
                 class="btn-secondary"
                 data-close-dialog="article-preview-modal">
-            Close
+            إغلاق
         </button>
     </div>
 

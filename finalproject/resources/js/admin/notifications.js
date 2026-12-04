@@ -20,6 +20,15 @@ import {
 
 const POLLING_INTERVAL = 15000;
 
+const notificationTitles = new Map([
+    ['New Bite Report', 'بلاغ لدغة جديد'],
+    ['New Creature Report', 'بلاغ عن كائن جديد'],
+    ['New Contact Message', 'رسالة تواصل جديدة'],
+    ['New Order', 'طلب جديد'],
+    ['Order Cancelled', 'إلغاء طلب'],
+    ['Low Product Stock', 'انخفاض مخزون منتج']
+]);
+
 const notificationIcons = {
 
     new_user: 'users',
@@ -133,12 +142,12 @@ export function initializeNotifications() {
         const days = Math.floor(hours / 24);
 
         const formatter = new Intl.RelativeTimeFormat(
-            'en',
+            'ar-JO',
             { numeric: 'auto' }
         );
 
         if (seconds < 60) {
-            return 'Just now';
+            return 'الآن';
         }
 
         if (minutes < 60) {
@@ -153,7 +162,7 @@ export function initializeNotifications() {
             return formatter.format(-days, 'day');
         }
 
-        return date.toLocaleDateString('en-US', {
+        return date.toLocaleDateString('ar-JO', {
             month: 'short',
             day: 'numeric',
             year: 'numeric'
@@ -184,17 +193,13 @@ export function initializeNotifications() {
 
         unreadText.textContent = unreadCount === 0
 
-            ? "You're all caught up!"
+            ? 'لا توجد إشعارات غير مقروءة.'
 
-            : `You have ${unreadCount} unread notification${
-
-                unreadCount === 1 ? '' : 's'
-
-            }`;
+            : `عدد الإشعارات غير المقروءة: ${unreadCount.toLocaleString('ar-JO')}`;
 
         toggle.setAttribute(
             'aria-label',
-            `Notifications, ${unreadCount} unread`
+            `الإشعارات، عدد غير المقروءة: ${unreadCount}`
         );
 
         markAllButton.disabled =
@@ -276,7 +281,7 @@ export function initializeNotifications() {
         title.className = 'notification-title';
 
         title.textContent =
-            notification.title || 'Notification';
+            (notificationTitles.get(notification.title) ?? notification.title) || 'إشعار';
 
 
         // Message
@@ -284,8 +289,24 @@ export function initializeNotifications() {
 
         message.className = 'notification-message';
 
-        message.textContent =
-            notification.message || '';
+        const order = notification.message?.match(/^A new order (.+) has been placed\.$/);
+        const cancellation = notification.message?.match(/^Order (.+) has been cancelled by the customer\.$/);
+        const lowStock = notification.message?.match(/^([\s\S]+) has only (\d+) units remaining\.$/);
+        const submission = notification.message?.match(/^A new (bite report|creature report|contact message) #(\d+) has been submitted by ([\s\S]+)\.$/);
+
+        message.textContent = notification.message || '';
+        message.dir = 'auto';
+
+        if (order && notification.title === 'New Order') {
+            message.textContent = `تم تقديم طلب جديد برقم \u2068${order[1]}\u2069.`;
+        } else if (cancellation && notification.title === 'Order Cancelled') {
+            message.textContent = `ألغى العميل الطلب رقم \u2068${cancellation[1]}\u2069.`;
+        } else if (lowStock && notification.title === 'Low Product Stock') {
+            message.textContent = `الكمية المتبقية من \u2068${lowStock[1]}\u2069: ${lowStock[2]}.`;
+        } else if (submission && notificationTitles.has(notification.title)) {
+            const [, , id, name] = submission;
+            message.textContent = `${notificationTitles.get(notification.title)} برقم \u2068${id}\u2069، مقدّم من \u2068${name}\u2069.`;
+        }
 
 
         // Time
@@ -310,7 +331,7 @@ export function initializeNotifications() {
 
             dot.className = 'notification-dot';
 
-            dot.setAttribute('aria-label', 'Unread');
+            dot.setAttribute('aria-label', 'غير مقروء');
 
             item.appendChild(dot);
 
@@ -443,7 +464,7 @@ export function initializeNotifications() {
                 if (!body.success) {
 
                     throw new Error(
-                        'Unable to load notifications.'
+                        'تعذّر تحميل الإشعارات.'
                     );
 
                 }
@@ -537,7 +558,7 @@ export function initializeNotifications() {
                 showState('error');
 
                 unreadText.textContent =
-                    'Unable to load notifications.';
+                    'تعذّر تحميل الإشعارات.';
 
             }
 
@@ -592,7 +613,7 @@ export function initializeNotifications() {
 
                 throw new Error(
                     response.data.message ||
-                    'Unable to mark notification as read.'
+                    'تعذّر تحديد الإشعار كمقروء.'
                 );
 
             }
@@ -617,7 +638,7 @@ export function initializeNotifications() {
 
                     error.response?.data?.message ||
 
-                    'Unable to mark notification as read.'
+                    'تعذّر تحديد الإشعار كمقروء.'
 
                 );
 
@@ -666,7 +687,7 @@ export function initializeNotifications() {
 
                 throw new Error(
                     response.data.message ||
-                    'Unable to mark notifications as read.'
+                    'تعذّر تحديد الإشعارات كمقروءة.'
                 );
 
             }
@@ -695,7 +716,7 @@ export function initializeNotifications() {
 
                     error.response?.data?.message ||
 
-                    'Unable to update notifications.'
+                    'تعذّر تحديث الإشعارات.'
 
                 );
 

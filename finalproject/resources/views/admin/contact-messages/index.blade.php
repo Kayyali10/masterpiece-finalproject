@@ -1,7 +1,7 @@
 
 @extends('admin.layouts.app')
 
-@section('title', 'Contact Messages')
+@section('title', 'رسائل التواصل')
 
 @section('content')
 
@@ -9,11 +9,11 @@
 <div class="mb-6">
 
     <h1 class="text-2xl font-semibold text-heading sm:text-3xl">
-        Contact Messages
+        رسائل التواصل
     </h1>
 
     <p class="mt-2 text-sm text-muted">
-        Manage user inquiries and administration replies.
+        إدارة استفسارات المستخدمين وردود الإدارة.
     </p>
 
 </div>
@@ -22,15 +22,15 @@
 {{-- Statistics Cards --}}
 @php
     $cards = [
-        'total_messages' => ['Total Messages', 'mail'],
-        'unread_messages' => ['Unread Messages', 'mail'],
-        'read_messages' => ['Read Messages', 'mail-open'],
-        'replied_messages' => ['Replied Messages', 'reply'],
-        'unanswered_messages' => ['Unanswered Messages', 'message-square'],
-        'today_messages' => ['Today Messages', 'calendar-days'],
-        'this_month_messages' => ['This Month', 'calendar-days'],
-        'total_senders' => ['Total Senders', 'users'],
-        'reply_rate' => ['Reply Rate', 'percent'],
+        'total_messages' => ['إجمالي الرسائل', 'mail'],
+        'unread_messages' => ['الرسائل غير المقروءة', 'mail'],
+        'read_messages' => ['الرسائل المقروءة', 'mail-open'],
+        'replied_messages' => ['الرسائل التي تم الرد عليها', 'reply'],
+        'unanswered_messages' => ['الرسائل التي تنتظر ردًا', 'message-square'],
+        'today_messages' => ['رسائل اليوم', 'calendar-days'],
+        'this_month_messages' => ['هذا الشهر', 'calendar-days'],
+        'total_senders' => ['إجمالي المرسلين', 'users'],
+        'reply_rate' => ['معدل الرد', 'percent'],
     ];
 @endphp
 
@@ -70,7 +70,7 @@
     <div class="dashboard-card">
 
         <h2 class="text-lg font-semibold text-heading">
-            Messages by Status
+            الرسائل حسب الحالة
         </h2>
 
         <div id="message-status-chart"
@@ -81,7 +81,7 @@
     <div class="dashboard-card">
 
         <h2 class="text-lg font-semibold text-heading">
-            Reply Performance
+            أداء الرد على الرسائل
         </h2>
 
         <div id="message-reply-chart"
@@ -96,7 +96,7 @@
 <section class="dashboard-card">
 
     <h2 class="mb-5 text-lg font-semibold text-heading">
-        Messages Inbox
+        صندوق الرسائل الواردة
     </h2>
 
     <form id="message-filters" class="management-filters">
@@ -104,7 +104,7 @@
         <div>
 
             <label for="message-search" class="filter-label">
-                Search
+                بحث
             </label>
 
             <input id="message-search"
@@ -112,24 +112,24 @@
                    type="search"
                    maxlength="255"
                    class="form-input"
-                   placeholder="Name, email or message...">
+                   placeholder="ابحث بالاسم أو البريد الإلكتروني أو نص الرسالة…">
 
         </div>
 
         <div>
 
             <label for="message-status" class="filter-label">
-                Status
+                الحالة
             </label>
 
             <select id="message-status"
                     name="status"
                     class="form-input">
 
-                <option value="">All Statuses</option>
-                <option value="unread">Unread</option>
-                <option value="read">Read</option>
-                <option value="replied">Replied</option>
+                <option value="">جميع الحالات</option>
+                <option value="unread">غير مقروء</option>
+                <option value="read">مقروء</option>
+                <option value="replied">تم الرد</option>
 
             </select>
 
@@ -138,7 +138,7 @@
         <div>
 
             <label for="message-user" class="filter-label">
-                User ID
+                معرّف المستخدم
             </label>
 
             <input id="message-user"
@@ -146,14 +146,14 @@
                    type="number"
                    min="1"
                    class="form-input"
-                   placeholder="User ID">
+                   placeholder="معرّف المستخدم">
 
         </div>
 
         <div>
 
             <label for="message-date-from" class="filter-label">
-                Date From
+                من تاريخ
             </label>
 
             <input id="message-date-from"
@@ -166,7 +166,7 @@
         <div>
 
             <label for="message-date-to" class="filter-label">
-                Date To
+                إلى تاريخ
             </label>
 
             <input id="message-date-to"
@@ -179,18 +179,18 @@
         <div>
 
             <label for="message-sort-by" class="filter-label">
-                Sort By
+                الترتيب حسب
             </label>
 
             <select id="message-sort-by"
                     name="sort_by"
                     class="form-input">
 
-                <option value="created_at">Created Date</option>
-                <option value="updated_at">Last Updated</option>
-                <option value="replied_at">Reply Date</option>
-                <option value="name">Sender Name</option>
-                <option value="id">ID</option>
+                <option value="created_at">تاريخ الإنشاء</option>
+                <option value="updated_at">آخر تحديث</option>
+                <option value="replied_at">تاريخ الرد</option>
+                <option value="name">اسم المرسل</option>
+                <option value="id">المعرّف</option>
 
             </select>
 
@@ -199,15 +199,15 @@
         <div>
 
             <label for="message-sort-order" class="filter-label">
-                Sort Order
+                اتجاه الترتيب
             </label>
 
             <select id="message-sort-order"
                     name="sort_order"
                     class="form-input">
 
-                <option value="desc">Descending</option>
-                <option value="asc">Ascending</option>
+                <option value="desc">تنازلي</option>
+                <option value="asc">تصاعدي</option>
 
             </select>
 
@@ -216,7 +216,7 @@
         <div>
 
             <label for="message-per-page" class="filter-label">
-                Per Page
+                عدد النتائج في الصفحة
             </label>
 
             <select id="message-per-page"
@@ -235,11 +235,11 @@
         <div class="flex items-end gap-2">
 
             <button type="submit" class="btn-primary">
-                Apply
+                تطبيق
             </button>
 
             <button type="reset" class="btn-secondary">
-                Reset
+                إعادة ضبط
             </button>
 
         </div>
@@ -255,13 +255,13 @@
             <thead>
 
                 <tr>
-                    <th>ID</th>
-                    <th>Sender</th>
-                    <th>Message</th>
-                    <th>Status</th>
-                    <th>Received Date</th>
-                    <th>Reply Date</th>
-                    <th>Actions</th>
+                    <th>المعرّف</th>
+                    <th>المرسل</th>
+                    <th>الرسالة</th>
+                    <th>الحالة</th>
+                    <th>تاريخ الاستلام</th>
+                    <th>تاريخ الرد</th>
+                    <th>الإجراءات</th>
                 </tr>
 
             </thead>
@@ -270,7 +270,7 @@
 
                 <tr>
                     <td colspan="7" class="table-state">
-                        Loading messages...
+                        جارٍ تحميل الرسائل…
                     </td>
                 </tr>
 
@@ -286,12 +286,12 @@
 
         <p id="messages-pagination-info"
            class="text-sm text-muted">
-            Loading...
+            جارٍ التحميل…
         </p>
 
         <nav id="messages-pagination"
              class="pagination-buttons"
-             aria-label="Messages pagination"></nav>
+             aria-label="التنقل بين صفحات الرسائل"></nav>
 
     </div>
 
@@ -307,13 +307,13 @@
 
         <h2 id="message-details-title"
             class="text-xl font-semibold text-heading">
-            Message Details
+            تفاصيل الرسالة
         </h2>
 
         <button type="button"
                 class="modal-close"
                 data-close-dialog="message-details-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
 
             <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -333,14 +333,14 @@
 
             <i data-lucide="reply" class="h-4 w-4"></i>
 
-            <span id="details-reply-label">Reply</span>
+            <span id="details-reply-label">الرد</span>
 
         </button>
 
         <button type="button"
                 class="btn-secondary"
                 data-close-dialog="message-details-modal">
-            Close
+            إغلاق
         </button>
 
     </div>
@@ -359,7 +359,7 @@
 
             <h2 id="reply-modal-title"
                 class="text-xl font-semibold text-heading">
-                Reply to Message
+                الرد على الرسالة
             </h2>
 
             <p id="reply-recipient"
@@ -370,7 +370,7 @@
         <button type="button"
                 class="modal-close"
                 data-close-dialog="reply-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
 
             <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -391,7 +391,7 @@
             <div>
 
                 <h3 class="mb-3 font-semibold text-heading">
-                    Original Message
+                    الرسالة الأصلية
                 </h3>
 
                 <div id="reply-original-message"
@@ -403,7 +403,7 @@
             <div>
 
                 <label for="admin-reply" class="form-label">
-                    Your Reply *
+                    ردّك *
                 </label>
 
                 <textarea id="admin-reply"
@@ -411,19 +411,18 @@
                           class="form-input article-textarea"
                           rows="10"
                           maxlength="10000"
-                          placeholder="Write your reply..."
+                          placeholder="اكتب ردّك…"
                           required></textarea>
 
                 <p id="reply-counter" class="article-counter">
-                    0 / 10,000 characters
+                    ٠ / ١٠٬٠٠٠ حرف
                 </p>
 
             </div>
 
             <div class="form-warning-box">
 
-                The user will receive a notification when you send
-                a new reply or change an existing reply.
+                سيتلقى المستخدم إشعارًا عند إرسال رد جديد أو تعديل رد حالي.
 
             </div>
 
@@ -434,13 +433,13 @@
             <button type="button"
                     class="btn-secondary"
                     data-close-dialog="reply-modal">
-                Cancel
+                إلغاء
             </button>
 
             <button type="submit"
                     id="save-reply"
                     class="btn-primary">
-                Send Reply
+                إرسال الرد
             </button>
 
         </div>

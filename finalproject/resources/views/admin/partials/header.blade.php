@@ -8,7 +8,7 @@
         <button id="sidebar-toggle"
                 type="button"
                 class="header-button"
-                aria-label="Toggle sidebar"
+                aria-label="فتح أو إغلاق القائمة الجانبية"
                 aria-controls="admin-sidebar"
                 aria-expanded="false">
 
@@ -20,17 +20,17 @@
         <div class="relative hidden w-full max-w-md md:block">
 
             <i data-lucide="search"
-               class="pointer-events-none absolute left-3
+               class="pointer-events-none absolute start-3
                       top-1/2 h-5 w-5 -translate-y-1/2
                       text-muted">
             </i>
 
             <input type="search"
                    id="menu-search"
-                   placeholder="Search menu..."
-                   aria-label="Search navigation menu"
+                   placeholder="ابحث في القائمة…"
+                   aria-label="البحث في قائمة التنقل"
                    autocomplete="off"
-                   class="form-input pl-11">
+                   class="form-input ps-11">
 
         </div>
 
@@ -43,7 +43,7 @@
         <button id="theme-toggle"
                 type="button"
                 class="header-button"
-                aria-label="Toggle dark mode"
+                aria-label="تبديل الوضع الداكن"
                 aria-pressed="false">
 
             <i data-lucide="moon"
@@ -71,7 +71,7 @@
                             justify-center rounded-full bg-accent
                             font-semibold text-primary">
 
-                    A
+                    م
 
                 </div>
 
@@ -81,7 +81,7 @@
                              text-sm font-medium text-heading
                              lg:block">
 
-                    Admin
+                    مدير النظام
 
                 </span>
 
@@ -99,16 +99,16 @@
                     <p id="dropdown-admin-name"
                        class="truncate font-semibold text-heading">
 
-                        Admin
+                        مدير النظام
 
                     </p>
 
-                    <p id="dropdown-admin-email"
-                       class="mt-1 truncate text-xs text-muted">
+                    <p id="dropdown-admin-email" dir="ltr"
+                       class="mt-1 truncate text-right text-xs text-muted">
                     </p>
 
                     <p class="mt-2 text-xs font-medium text-secondary">
-                        Administrator
+                        مدير النظام
                     </p>
 
                 </div>
@@ -122,9 +122,9 @@
                                    font-medium text-danger
                                    hover:bg-red-50 dark:hover:bg-red-950">
 
-                        <i data-lucide="log-out" class="h-5 w-5"></i>
+                        <i data-lucide="log-out" class="h-5 w-5 -scale-x-100"></i>
 
-                        Logout
+                        تسجيل الخروج
 
                     </button>
 

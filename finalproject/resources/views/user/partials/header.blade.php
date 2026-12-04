@@ -1,0 +1,95 @@
+
+@php
+    $isHome = request()->routeIs('user.home');
+    $links = [
+        ['label' => 'الرئيسية', 'url' => route('user.home')],
+        ['label' => 'الموسوعة', 'url' => route('user.home').'#wildlife'],
+        ['label' => 'التعرف الذكي', 'url' => route('user.home').'#ai'],
+        ['label' => 'البلاغات', 'url' => route('user.home').'#services'],
+        ['label' => 'المتجر', 'url' => route('user.home').'#products'],
+        ['label' => 'ادعم المبادرة', 'url' => route('user.home').'#support'],
+        ['label' => 'تواصل معنا', 'url' => route('user.home').'#contact'],
+    ];
+@endphp
+
+<header id="site-header" class="site-header {{ $isHome ? 'header-transparent' : 'header-solid' }}">
+    <div class="site-container flex h-20 items-center justify-between gap-5">
+        <a href="{{ route('user.home') }}" class="flex shrink-0 items-center gap-2">
+            <i data-lucide="shield-check" class="size-9"></i>
+            <span class="font-english text-2xl font-bold">WildGuard</span>
+        </a>
+
+        <nav class="hidden items-center gap-5 xl:flex" aria-label="القائمة الرئيسية">
+            @foreach($links as $link)
+                <a href="{{ $link['url'] }}" class="nav-link">{{ $link['label'] }}</a>
+            @endforeach
+        </nav>
+
+        <div class="flex items-center gap-3">
+            <button id="theme-toggle" type="button" class="header-icon" aria-label="تغيير المظهر">
+                <i data-lucide="moon" class="size-5 dark:hidden"></i>
+                <i data-lucide="sun" class="hidden size-5 dark:block"></i>
+            </button>
+
+            <button type="button" class="header-icon" aria-label="سلة التسوق" disabled>
+                <i data-lucide="shopping-bag" class="size-5"></i>
+            </button>
+
+            <div id="guest-actions">
+                <a href="{{ route('user.login') }}" class="btn-accent hidden sm:inline-flex">
+                    تسجيل الدخول
+                </a>
+            </div>
+
+            <div id="user-actions" class="relative" hidden>
+                <button id="account-toggle" type="button" class="flex items-center gap-2"
+                    aria-expanded="false" aria-controls="account-menu">
+                    <span class="account-avatar">
+                        <i data-lucide="user-round" class="size-5"></i>
+                    </span>
+                    <span id="header-user-name" class="hidden max-w-28 truncate text-sm font-semibold sm:block"></span>
+                    <i data-lucide="chevron-down" class="size-4"></i>
+                </button>
+
+                <div id="account-menu" class="header-dropdown" hidden>
+                    <p id="account-email" dir="ltr" class="break-all border-b border-border px-4 py-3 text-xs text-muted"></p>
+
+                    <button type="button" class="dropdown-link" disabled>
+                        <i data-lucide="user-round" class="size-4"></i>
+                        الملف الشخصي
+                    </button>
+
+                    <button type="button" class="dropdown-link" disabled>
+                        <i data-lucide="package" class="size-4"></i>
+                        طلباتي
+                    </button>
+
+                    <button type="button" class="dropdown-link" disabled>
+                        <i data-lucide="bell" class="size-4"></i>
+                        الإشعارات
+                    </button>
+
+                    <button id="logout-button" type="button" class="dropdown-link text-danger">
+                        <i data-lucide="log-out" class="size-4"></i>
+                        تسجيل الخروج
+                    </button>
+                </div>
+            </div>
+
+            <button id="mobile-menu-toggle" type="button" class="header-icon xl:hidden"
+                aria-label="القائمة" aria-expanded="false" aria-controls="mobile-menu">
+                <i data-lucide="menu" class="size-6"></i>
+            </button>
+        </div>
+    </div>
+
+    <nav id="mobile-menu" class="mobile-navigation xl:hidden" aria-label="قائمة الموبايل" hidden>
+        @foreach($links as $link)
+            <a href="{{ $link['url'] }}" class="mobile-nav-link">{{ $link['label'] }}</a>
+        @endforeach
+
+        <a id="mobile-login" href="{{ route('user.login') }}" class="btn-primary mt-4">
+            تسجيل الدخول
+        </a>
+    </nav>
+</header>

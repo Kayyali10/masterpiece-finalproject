@@ -35,6 +35,11 @@ import {
 
 const endpoint = '/bite-reports';
 
+const responseMessages = new Map([
+    ['Bite report status updated successfully', 'تم تحديث حالة بلاغ اللدغة.']
+]);
+
+
 const statuses = [
     'pending',
     'under_review',
@@ -97,9 +102,16 @@ function element(tag, className = '', text = '') {
 
 }
 
+const labels = new Map([
+    ['pending', 'قيد الانتظار'],
+    ['under_review', 'قيد المراجعة'],
+    ['reviewed', 'تمت المراجعة'],
+    ['closed', 'مغلق']
+]);
+
 function label(value) {
 
-    return String(value ?? 'Unknown')
+    return labels.get(value) ?? String(value ?? 'غير معروف')
         .replace(/[_-]/g, ' ')
         .replace(/\b\w/g, char => char.toUpperCase());
 
@@ -109,7 +121,7 @@ function number(value) {
 
     return value == null
         ? '—'
-        : Number(value).toLocaleString('en-US');
+        : Number(value).toLocaleString('ar-JO');
 
 }
 
@@ -123,7 +135,7 @@ function date(value) {
 
         ? '—'
 
-        : parsed.toLocaleDateString('en-US', {
+        : parsed.toLocaleDateString('ar-JO', {
             year: 'numeric',
             month: 'short',
             day: 'numeric'
@@ -136,7 +148,7 @@ function responseData(response) {
     if (!response.data.success) {
 
         throw new Error(
-            response.data.message || 'Request failed.'
+            response.data.message || 'تعذّر إتمام الطلب.'
         );
 
     }
@@ -193,7 +205,7 @@ function medicalBadge(value) {
     if ([true, 1, '1'].includes(value)) {
 
         return badge(
-            'Received',
+            'تلقّى الرعاية',
             'success'
         );
 
@@ -202,14 +214,14 @@ function medicalBadge(value) {
     if ([false, 0, '0'].includes(value)) {
 
         return badge(
-            'Not Received',
+            'لم تُتلقَّ الرعاية',
             'danger'
         );
 
     }
 
     return badge(
-        'Unknown',
+        'غير معروف',
         'neutral'
     );
 
@@ -275,7 +287,7 @@ function reportImage(path) {
     const fallback = element(
         'div',
         'image-placeholder',
-        'No image available'
+        'لا توجد صورة متاحة'
     );
 
     if (!path) return fallback;
@@ -297,7 +309,7 @@ function reportImage(path) {
     image.src = '/storage/' +
         segments.map(encodeURIComponent).join('/');
 
-    image.alt = 'Bite report image';
+    image.alt = 'صورة بلاغ اللدغة';
 
     image.loading = 'lazy';
 
@@ -401,14 +413,14 @@ async function loadStatistics() {
             'report-creature',
             data.by_creature_type,
             'creature_type',
-            'All Types'
+            'جميع الأنواع'
         );
 
         fillFilter(
             'report-governorate',
             data.by_governorate,
             'governorate',
-            'All Governorates'
+            'جميع المحافظات'
         );
 
 
@@ -439,7 +451,7 @@ async function loadStatistics() {
                 ),
 
                 [{
-                    name: 'Bite Reports',
+                    name: 'بلاغات اللدغات',
 
                     data: data.by_governorate.map(
                         item => Number(item.total)
@@ -459,12 +471,12 @@ async function loadStatistics() {
 
         showChartMessage(
             'report-types-chart',
-            'Unable to load statistics.'
+            'تعذّر تحميل الإحصاءات.'
         );
 
         showChartMessage(
             'report-governorates-chart',
-            'Unable to load statistics.'
+            'تعذّر تحميل الإحصاءات.'
         );
 
     }
@@ -532,12 +544,12 @@ async function loadReports(page = 1) {
 
     reports.clear();
 
-    tableState('Loading reports...');
+    tableState('جارٍ تحميل البلاغات…');
 
     $('reports-pagination').replaceChildren();
 
     $('reports-pagination-info').textContent =
-        'Loading...';
+        'جارٍ التحميل…';
 
     try {
 
@@ -580,19 +592,19 @@ async function loadReports(page = 1) {
 
         tableState(
 
-            error.response?.data?.message ||
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
 
-            'Unable to load reports.'
+            'تعذّر تحميل البلاغات.'
 
         );
 
         $('reports-pagination-info').textContent =
-            'Request failed';
+            'تعذّر إتمام الطلب';
 
         const retry = element(
             'button',
             'btn-secondary',
-            'Try Again'
+            'إعادة المحاولة'
         );
 
         retry.type = 'button';
@@ -620,7 +632,7 @@ function renderTable(items) {
 
     if (!items.length) {
 
-        tableState('No reports found.');
+        tableState('لا توجد بلاغات مطابقة.');
 
         return;
 
@@ -641,7 +653,7 @@ function renderTable(items) {
         const reporter = element(
             'div',
             '',
-            report.user?.name || 'Unknown user'
+            report.user?.name || 'مستخدم غير معروف'
         );
 
         if (report.user?.deleted_at) {
@@ -651,7 +663,7 @@ function renderTable(items) {
                 element(
                     'span',
                     'table-subtitle text-danger',
-                    'Deleted account'
+                    'حساب محذوف'
                 )
 
             );
@@ -722,14 +734,14 @@ function renderTable(items) {
             actionButton(
                 'view',
                 'eye',
-                'View report',
+                'عرض البلاغ',
                 report.id
             ),
 
             actionButton(
                 'edit',
                 'pencil',
-                'Update status',
+                'تحديث الحالة',
                 report.id
             )
 
@@ -758,9 +770,9 @@ function renderPagination(data) {
 
     $('reports-pagination-info').textContent =
 
-        `Showing ${data.from ?? 0}–${data.to ?? 0} ` +
+        `عرض البلاغات من ${number(data.from ?? 0)} إلى ${number(data.to ?? 0)} ` +
 
-        `of ${data.total} reports`;
+        `من أصل ${number(data.total)}`;
 
     if (!data.total) return;
 
@@ -801,7 +813,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Previous',
+        'السابق',
         currentPage - 1,
         currentPage <= 1
     );
@@ -828,7 +840,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Next',
+        'التالي',
         currentPage + 1,
         currentPage >= data.last_page
     );
@@ -925,7 +937,7 @@ function addDescription(container, title, value) {
         element(
             'p',
             'report-description',
-            value || 'Not provided.'
+            value || 'لم تُقدَّم هذه المعلومات.'
         )
 
     );
@@ -953,29 +965,29 @@ function renderDetails(report) {
 
     // Report Information
 
-    addDetailsSection(container, 'Report Information', [
+    addDetailsSection(container, 'معلومات البلاغ', [
 
-        ['Report ID', `#${report.id}`],
+        ['معرّف البلاغ', `#${report.id}`],
 
-        ['Creature Type', label(report.creature_type)],
+        ['نوع الكائن', label(report.creature_type)],
 
-        ['Status', statusBadge(report.status)],
+        ['الحالة', statusBadge(report.status)],
 
-        ['Incident Date', date(report.incident_date)],
+        ['تاريخ الحادثة', date(report.incident_date)],
 
-        ['Submitted Date', date(report.created_at)],
+        ['تاريخ التقديم', date(report.created_at)],
 
-        ['Last Updated', date(report.updated_at)]
+        ['آخر تحديث', date(report.updated_at)]
 
     ]);
 
 
     // Medical Information
 
-    addDetailsSection(container, 'Medical Information', [
+    addDetailsSection(container, 'المعلومات الطبية', [
 
         [
-            'Medical Care',
+            'الرعاية الطبية',
             medicalBadge(report.received_medical_care)
         ]
 
@@ -986,20 +998,20 @@ function renderDetails(report) {
 
     addDescription(
         container,
-        'Symptoms',
+        'الأعراض',
         report.symptoms
     );
 
 
     // Location
 
-    addDetailsSection(container, 'Location', [
+    addDetailsSection(container, 'الموقع', [
 
-        ['Governorate', report.governorate],
+        ['المحافظة', report.governorate],
 
-        ['Area', report.area],
+        ['المنطقة', report.area],
 
-        ['Landmark', report.landmark || 'Not provided']
+        ['أقرب معلم', report.landmark || 'لم يُذكر']
 
     ]);
 
@@ -1008,26 +1020,26 @@ function renderDetails(report) {
 
     addDescription(
         container,
-        'Description',
+        'الوصف',
         report.description
     );
 
 
     // Reporter Information
 
-    addDetailsSection(container, 'Reporter Information', [
+    addDetailsSection(container, 'معلومات مقدّم البلاغ', [
 
-        ['Name', report.user?.name],
+        ['الاسم', report.user?.name],
 
-        ['Email', report.user?.email],
+        ['البريد الإلكتروني', report.user?.email],
 
-        ['Phone', report.user?.phone],
+        ['الهاتف', report.user?.phone],
 
-        ['Account Status', report.user
+        ['حالة الحساب', report.user
 
-            ? (report.user.deleted_at ? 'Deleted' : 'Active')
+            ? (report.user.deleted_at ? 'محذوف' : 'نشط')
 
-            : 'Unknown'
+            : 'غير معروف'
 
         ]
 
@@ -1045,7 +1057,7 @@ async function viewReport(id) {
     const version = ++detailsVersion;
 
     $('report-details-content').textContent =
-        'Loading report details...';
+        'جارٍ تحميل تفاصيل البلاغ…';
 
     detailsModal.showModal();
 
@@ -1080,7 +1092,7 @@ async function viewReport(id) {
         }
 
         $('report-details-content').textContent =
-            'Unable to load report details.';
+            'تعذّر تحميل تفاصيل البلاغ.';
 
     }
 
@@ -1097,9 +1109,9 @@ function openStatusModal(report) {
 
     $('report-current-status').textContent =
 
-        `Report #${report.id} — ` +
+        `بلاغ رقم ${number(report.id)} — ` +
 
-        `Current status: ${label(report.status)}`;
+        `الحالة الحالية: ${label(report.status)}`;
 
     const select = $('new-report-status');
 
@@ -1152,7 +1164,7 @@ async function updateStatus(event) {
 
     button.disabled = true;
 
-    button.textContent = 'Saving...';
+    button.textContent = 'جارٍ الحفظ…';
 
     errorBox.hidden = true;
 
@@ -1170,7 +1182,7 @@ async function updateStatus(event) {
 
         statusModal.close();
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await Promise.allSettled([
 
@@ -1184,9 +1196,9 @@ async function updateStatus(event) {
 
         errorBox.textContent =
 
-            error.response?.data?.message ||
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
 
-            'Unable to update report status.';
+            'تعذّر تحديث حالة البلاغ.';
 
         errorBox.hidden = false;
 
@@ -1196,7 +1208,7 @@ async function updateStatus(event) {
 
         button.disabled = false;
 
-        button.textContent = 'Save Changes';
+        button.textContent = 'حفظ التغييرات';
 
     }
 
@@ -1224,7 +1236,7 @@ function registerEvents() {
         if (from && to && to < from) {
 
             showError(
-                'End date must be after the start date.'
+                'يجب أن يكون تاريخ الانتهاء بعد تاريخ البدء.'
             );
 
             return;

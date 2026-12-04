@@ -38,6 +38,17 @@ import {
 
 const endpoint = '/species-articles';
 
+const responseMessages = new Map([
+    ['Article created successfully', 'تم إنشاء المقال.'],
+    ['Article updated successfully', 'تم تحديث المقال.'],
+    ['Article and its sections deleted successfully', 'تم حذف المقال وأقسامه.'],
+    ['Section created successfully', 'تم إنشاء القسم.'],
+    ['Section updated successfully', 'تم تحديث القسم.'],
+    ['Section deleted successfully', 'تم حذف القسم.'],
+    ['Sections reordered successfully', 'تم تغيير ترتيب الأقسام.']
+]);
+
+
 const $ = id => document.getElementById(id);
 
 const filters = $('article-filters');
@@ -84,7 +95,7 @@ function element(tag, className = '', text = '') {
 function responseData(response) {
     if (!response.data.success) {
         throw new Error(
-            response.data.message || 'Request failed.'
+            response.data.message || 'تعذّر إتمام الطلب.'
         );
     }
 
@@ -98,7 +109,7 @@ function boolean(value) {
 function number(value) {
     return value == null
         ? '—'
-        : Number(value).toLocaleString('en-US');
+        : Number(value).toLocaleString('ar-JO');
 }
 
 function date(value) {
@@ -108,7 +119,7 @@ function date(value) {
 
     return Number.isNaN(parsed.getTime())
         ? '—'
-        : parsed.toLocaleDateString('en-US', {
+        : parsed.toLocaleDateString('ar-JO', {
             year: 'numeric',
             month: 'short',
             day: 'numeric'
@@ -124,9 +135,9 @@ function errorMessage(error) {
             .join(' ');
     }
 
-    return body?.message ||
+    return (responseMessages.get(body?.message) ?? body?.message) ||
         error.message ||
-        'An unexpected error occurred.';
+        'حدث خطأ غير متوقع.';
 }
 
 function setError(id, error = null) {
@@ -191,7 +202,7 @@ function actionButton(action, icon, title, id) {
 function updateCounter(input, output, max) {
     output.textContent =
         `${number(input.value.length)} / ` +
-        `${number(max)} characters`;
+        `${number(max)} حرفًا`;
 }
 
 function fillSelect(select, items, placeholder, getLabel) {
@@ -245,12 +256,12 @@ async function loadStatistics() {
 
         showChartMessage(
             'articles-category-chart',
-            'Unable to load statistics.'
+            'تعذّر تحميل الإحصاءات.'
         );
 
         showChartMessage(
             'articles-coverage-chart',
-            'Unable to load statistics.'
+            'تعذّر تحميل الإحصاءات.'
         );
 
         console.error(error);
@@ -267,7 +278,7 @@ async function loadStatistics() {
                 data.by_category.map(item => item.category),
 
                 [{
-                    name: 'Articles',
+                    name: 'المقالات',
                     data: data.by_category.map(
                         item => Number(item.total)
                     )
@@ -278,7 +289,7 @@ async function loadStatistics() {
             'articles-coverage-chart',
             () => renderDonutChart(
                 'articles-coverage-chart',
-                ['With Articles', 'Without Articles'],
+                ['لها مقالات', 'بلا مقالات'],
                 [
                     Number(data.total_articles),
                     Number(data.species_without_articles)
@@ -292,7 +303,7 @@ async function loadStatistics() {
             try {
                 await render();
             } catch (error) {
-                showChartMessage(id, 'Unable to render chart.');
+                showChartMessage(id, 'تعذّر عرض الرسم البياني.');
                 console.error(error);
             }
         })
@@ -329,20 +340,20 @@ async function loadFilterOptions() {
         fillSelect(
             $('article-category-filter'),
             categories,
-            'All Categories',
+            'جميع التصنيفات',
             item => item.name
         );
 
         fillSelect(
             $('article-species-filter'),
             species,
-            'All Species',
+            'جميع الأنواع',
             item => item.name
         );
 
     } catch (error) {
         showError(
-            'Unable to load article filter options.'
+            'تعذّر تحميل خيارات تصفية المقالات.'
         );
 
         console.error(error);
@@ -385,12 +396,12 @@ async function loadArticles(page = 1) {
 
     articles.clear();
 
-    tableState('Loading articles...');
+    tableState('جارٍ تحميل المقالات…');
 
     $('articles-pagination').replaceChildren();
 
     $('articles-pagination-info').textContent =
-        'Loading...';
+        'جارٍ التحميل…';
 
     try {
         const response = await api.get(endpoint, {
@@ -425,10 +436,10 @@ async function loadArticles(page = 1) {
         tableState(errorMessage(error));
 
         $('articles-pagination-info').textContent =
-            'Request failed';
+            'تعذّر إتمام الطلب';
 
         const retry = element(
-            'button', 'btn-secondary', 'Try Again'
+            'button', 'btn-secondary', 'إعادة المحاولة'
         );
 
         retry.type = 'button';
@@ -450,7 +461,7 @@ function renderTable(items) {
     tableBody.replaceChildren();
 
     if (!items.length) {
-        tableState('No articles found.');
+        tableState('لا توجد مقالات مطابقة.');
         return;
     }
 
@@ -471,7 +482,7 @@ function renderTable(items) {
         const species = element(
             'div',
             '',
-            item.species?.name || 'Unknown'
+            item.species?.name || 'غير معروف'
         );
 
         species.appendChild(
@@ -486,7 +497,7 @@ function renderTable(items) {
 
         cell(
             row,
-            item.species?.category?.name || 'Unknown'
+            item.species?.category?.name || 'غير معروف'
         );
 
         cell(row, number(item.sections_count));
@@ -495,8 +506,8 @@ function renderTable(items) {
             row,
 
             boolean(item.species?.is_published)
-                ? badge('Published', 'success')
-                : badge('Unpublished', 'neutral')
+                ? badge('منشور', 'success')
+                : badge('غير منشور', 'neutral')
         );
 
         cell(row, date(item.updated_at));
@@ -507,28 +518,28 @@ function renderTable(items) {
             actionButton(
                 'preview',
                 'eye',
-                'Preview article',
+                'معاينة المقال',
                 item.id
             ),
 
             actionButton(
                 'edit',
                 'pencil',
-                'Edit article',
+                'تعديل المقال',
                 item.id
             ),
 
             actionButton(
                 'sections',
                 'layers',
-                'Manage sections',
+                'إدارة الأقسام',
                 item.id
             ),
 
             actionButton(
                 'delete',
                 'trash-2',
-                'Delete article',
+                'حذف المقال',
                 item.id
             )
         );
@@ -552,8 +563,8 @@ function renderPagination(data) {
     container.replaceChildren();
 
     $('articles-pagination-info').textContent =
-        `Showing ${data.from ?? 0}–${data.to ?? 0} ` +
-        `of ${data.total} articles`;
+        `عرض المقالات من ${number(data.from ?? 0)} إلى ${number(data.to ?? 0)} ` +
+        `من أصل ${number(data.total)}`;
 
     if (!data.total) return;
 
@@ -579,7 +590,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Previous',
+        'السابق',
         currentPage - 1,
         currentPage <= 1
     );
@@ -601,7 +612,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Next',
+        'التالي',
         currentPage + 1,
         currentPage >= data.last_page
     );
@@ -618,7 +629,7 @@ function renderDraftSections() {
     container.replaceChildren();
 
     $('draft-sections-counter').textContent =
-        `${draftSections.length} / 50 sections`;
+        `${number(draftSections.length)} / ٥٠ قسمًا`;
 
     $('add-draft-section').disabled =
         draftSections.length >= 50 || busy;
@@ -628,7 +639,7 @@ function renderDraftSections() {
             element(
                 'div',
                 'article-empty-state',
-                'No sections added yet.'
+                'لم تُضف أقسام بعد.'
             )
         );
 
@@ -649,7 +660,7 @@ function renderDraftSections() {
         const heading = element(
             'h3',
             'font-semibold text-heading',
-            `Section ${index + 1}`
+            `القسم ${number(index + 1)}`
         );
 
         const actions = element('div', 'table-actions');
@@ -657,21 +668,21 @@ function renderDraftSections() {
         const up = actionButton(
             'draft-up',
             'chevron-up',
-            'Move section up',
+            'نقل القسم لأعلى',
             index
         );
 
         const down = actionButton(
             'draft-down',
             'chevron-down',
-            'Move section down',
+            'نقل القسم لأسفل',
             index
         );
 
         const remove = actionButton(
             'draft-delete',
             'trash-2',
-            'Remove section',
+            'إزالة القسم',
             index
         );
 
@@ -685,14 +696,14 @@ function renderDraftSections() {
 
         title.type = 'text';
         title.className = 'form-input';
-        title.placeholder = 'Section title';
+        title.placeholder = 'عنوان القسم';
         title.maxLength = 200;
         title.required = true;
         title.value = section.title;
 
         title.setAttribute(
             'aria-label',
-            `Section ${index + 1} title`
+            `عنوان القسم ${number(index + 1)}`
         );
 
         title.addEventListener('input', () => {
@@ -702,7 +713,7 @@ function renderDraftSections() {
         const content = document.createElement('textarea');
 
         content.className = 'form-input article-textarea';
-        content.placeholder = 'Write section content...';
+        content.placeholder = 'اكتب محتوى القسم…';
         content.rows = 8;
         content.maxLength = 50000;
         content.required = true;
@@ -710,7 +721,7 @@ function renderDraftSections() {
 
         content.setAttribute(
             'aria-label',
-            `Section ${index + 1} content`
+            `محتوى القسم ${number(index + 1)}`
         );
 
         const counter = element('p', 'article-counter');
@@ -788,7 +799,7 @@ function handleDraftAction(event) {
             if (
                 (draftSections[index].title ||
                  draftSections[index].content) &&
-                !window.confirm('Remove this unsaved section?')
+                !window.confirm('إزالة هذا القسم غير المحفوظ؟')
             ) return;
 
             draftSections.splice(index, 1);
@@ -822,10 +833,10 @@ async function openArticleForm(item = null) {
         const select = $('article-species');
 
         $('article-form-title').textContent =
-            item ? 'Edit Article' : 'Add Article';
+            item ? 'تعديل المقال' : 'إضافة مقال';
 
         $('save-article').textContent =
-            item ? 'Save Changes' : 'Create Article';
+            item ? 'حفظ التغييرات' : 'إنشاء المقال';
 
         $('article-create-sections').hidden = Boolean(item);
 
@@ -853,7 +864,7 @@ async function openArticleForm(item = null) {
                 article.description ?? '';
 
             $('article-species-notice').textContent =
-                'The associated species cannot be changed.';
+                'يتعذّر تغيير النوع المرتبط بالمقال.';
 
             $('save-article').disabled = false;
 
@@ -874,7 +885,7 @@ async function openArticleForm(item = null) {
             fillSelect(
                 select,
                 availableSpecies,
-                'Select Species',
+                'اختر النوع',
 
                 species =>
                     `${species.name} — ${species.scientific_name}`
@@ -882,8 +893,8 @@ async function openArticleForm(item = null) {
 
             $('article-species-notice').textContent =
                 availableSpecies.length
-                    ? 'Only species without articles are available.'
-                    : 'No available species. Add a species first.';
+                    ? 'تتوفر فقط الأنواع التي لا مقالات لها.'
+                    : 'لا توجد أنواع متاحة. أضف نوعًا أولًا.';
 
             $('save-article').disabled =
                 availableSpecies.length === 0;
@@ -941,7 +952,7 @@ async function saveArticle(event) {
             setError(
                 'article-form-error',
                 new Error(
-                    'Every section must have a title and content.'
+                    'يجب إدخال عنوان ومحتوى لكل قسم.'
                 )
             );
 
@@ -952,7 +963,7 @@ async function saveArticle(event) {
     if (!payload.title) {
         setError(
             'article-form-error',
-            new Error('Article title is required.')
+            new Error('عنوان المقال مطلوب.')
         );
         return;
     }
@@ -962,7 +973,7 @@ async function saveArticle(event) {
     const button = $('save-article');
 
     button.disabled = true;
-    button.textContent = 'Saving...';
+    button.textContent = 'جارٍ الحفظ…';
 
     setError('article-form-error');
 
@@ -981,7 +992,7 @@ async function saveArticle(event) {
 
         draftSections = [];
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshPage(
             creating ? 1 : currentPage
@@ -995,8 +1006,8 @@ async function saveArticle(event) {
         button.disabled = false;
 
         button.textContent = creating
-            ? 'Create Article'
-            : 'Save Changes';
+            ? 'إنشاء المقال'
+            : 'حفظ التغييرات';
     }
 }
 
@@ -1024,7 +1035,7 @@ async function openSections(item) {
         item.title;
 
     $('sections-counter').textContent =
-        'Loading sections...';
+        'جارٍ تحميل الأقسام…';
 
     $('article-sections-list').replaceChildren();
 
@@ -1054,7 +1065,7 @@ function renderSections() {
 
     if (!currentArticle) {
         $('sections-counter').textContent =
-            'Sections unavailable';
+            'الأقسام غير متاحة';
 
         $('add-section').disabled = true;
         return;
@@ -1063,7 +1074,7 @@ function renderSections() {
     const sections = currentArticle.sections || [];
 
     $('sections-counter').textContent =
-        `${sections.length} / 50 sections`;
+        `${number(sections.length)} / ٥٠ قسمًا`;
 
     $('add-section').disabled =
         busy || sections.length >= 50;
@@ -1073,7 +1084,7 @@ function renderSections() {
             element(
                 'div',
                 'article-empty-state',
-                'This article has no sections yet.'
+                'لا توجد أقسام لهذا المقال بعد.'
             )
         );
 
@@ -1118,14 +1129,14 @@ function renderSections() {
         const up = actionButton(
             'up',
             'chevron-up',
-            'Move up',
+            'نقل لأعلى',
             section.id
         );
 
         const down = actionButton(
             'down',
             'chevron-down',
-            'Move down',
+            'نقل لأسفل',
             section.id
         );
 
@@ -1139,14 +1150,14 @@ function renderSections() {
             actionButton(
                 'edit',
                 'pencil',
-                'Edit section',
+                'تعديل القسم',
                 section.id
             ),
 
             actionButton(
                 'delete',
                 'trash-2',
-                'Delete section',
+                'حذف القسم',
                 section.id
             )
         );
@@ -1162,7 +1173,7 @@ function renderSections() {
         const counter = element(
             'p',
             'article-counter',
-            `${number(section.content?.length || 0)} characters`
+            `${number(section.content?.length || 0)} حرفًا`
         );
 
         card.append(header, excerpt, counter);
@@ -1182,7 +1193,7 @@ function openSectionForm(section = null) {
     if (busy || !currentArticle) return;
 
     if (!section && currentArticle.sections.length >= 50) {
-        showError('Maximum 50 sections per article.');
+        showError('الحد الأقصى ٥٠ قسمًا لكل مقال.');
         return;
     }
 
@@ -1193,7 +1204,7 @@ function openSectionForm(section = null) {
     editingSectionId = section?.id ?? null;
 
     $('section-form-title').textContent =
-        section ? 'Edit Section' : 'Add Section';
+        section ? 'تعديل القسم' : 'إضافة قسم';
 
     $('section-title').value =
         section?.title ?? '';
@@ -1223,7 +1234,7 @@ async function saveSection(event) {
     if (!payload.title || !payload.content) {
         setError(
             'section-form-error',
-            new Error('Title and content are required.')
+            new Error('العنوان والمحتوى مطلوبان.')
         );
 
         return;
@@ -1234,7 +1245,7 @@ async function saveSection(event) {
     const button = $('save-section');
 
     button.disabled = true;
-    button.textContent = 'Saving...';
+    button.textContent = 'جارٍ الحفظ…';
 
     setError('section-form-error');
 
@@ -1268,7 +1279,7 @@ async function saveSection(event) {
 
         sectionModal.close();
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshSections(articleId);
 
@@ -1279,7 +1290,7 @@ async function saveSection(event) {
         busy = false;
 
         button.disabled = false;
-        button.textContent = 'Save Section';
+        button.textContent = 'حفظ القسم';
 
         renderSections();
     }
@@ -1326,7 +1337,7 @@ async function moveSection(sectionId, direction) {
 
         currentArticle.sections = responseData(response);
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await loadArticles(currentPage);
 
@@ -1356,7 +1367,7 @@ async function deleteSection(section) {
         // Native confirmation remains accessible over
         // the currently open native dialog.
         const confirmed = window.confirm(
-            `Permanently delete section "${section.title}"?`
+            `هل تريد حذف القسم «\u2068${section.title}\u2069» نهائيًا؟`
         );
 
         if (!confirmed) return;
@@ -1377,7 +1388,7 @@ async function deleteSection(section) {
                     sort_order: index + 1
                 }));
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshSections(articleId);
 
@@ -1401,7 +1412,7 @@ async function refreshSections(articleId) {
         setError(
             'sections-error',
             new Error(
-                'Changes were saved, but sections could not be refreshed.'
+                'حُفظت التغييرات وتعذّر تحديث قائمة الأقسام.'
             )
         );
     }
@@ -1419,9 +1430,9 @@ async function deleteArticle(item) {
 
     try {
         const confirmed = await confirmAction(
-            'Delete Article?',
-            `Permanently delete "${item.title}" and all its sections?`,
-            'Yes, delete'
+            'حذف المقال؟',
+            `هل تريد حذف «\u2068${item.title}\u2069» وجميع أقسامه نهائيًا؟`,
+            'نعم، احذف'
         );
 
         if (!confirmed) return;
@@ -1432,7 +1443,7 @@ async function deleteArticle(item) {
 
         responseData(response);
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshPage();
 
@@ -1468,7 +1479,7 @@ function coverImage(path) {
         segments.map(encodeURIComponent).join('/');
 
     image.className = 'article-cover-image';
-    image.alt = 'Species illustration';
+    image.alt = 'صورة توضيحية للنوع';
 
     image.addEventListener('error', () => {
         image.remove();
@@ -1500,18 +1511,18 @@ function renderPreview(article) {
 
     metadata.append(
         badge(
-            article.species?.category?.name || 'Unknown',
+            article.species?.category?.name || 'غير معروف',
             'success'
         ),
 
         badge(
-            `${article.sections.length} Sections`,
+            `عدد الأقسام: ${number(article.sections.length)}`,
             'info'
         ),
 
         boolean(article.species?.is_published)
-            ? badge('Published Species', 'success')
-            : badge('Unpublished Species', 'neutral')
+            ? badge('الأنواع المنشورة', 'success')
+            : badge('الأنواع غير المنشورة', 'neutral')
     );
 
     container.appendChild(metadata);
@@ -1547,7 +1558,7 @@ function renderPreview(article) {
             element(
                 'div',
                 'article-empty-state mt-5',
-                'This article has no sections yet.'
+                'لا توجد أقسام لهذا المقال بعد.'
             )
         );
 
@@ -1560,14 +1571,14 @@ function renderPreview(article) {
 
     toc.setAttribute(
         'aria-label',
-        'Article table of contents'
+        'جدول محتويات المقال'
     );
 
     toc.appendChild(
         element(
             'h3',
             'mb-3 text-lg font-semibold text-heading',
-            'Table of Contents'
+            'جدول المحتويات'
         )
     );
 
@@ -1587,7 +1598,7 @@ function renderPreview(article) {
             element(
                 'h3',
                 '',
-                `${index + 1}. ${section.title}`
+                `${number(index + 1)}. \u2068${section.title}\u2069`
             ),
 
             element(
@@ -1600,7 +1611,7 @@ function renderPreview(article) {
         const link = element(
             'button',
             'article-toc-link',
-            `${index + 1}. ${section.title}`
+            `${number(index + 1)}. \u2068${section.title}\u2069`
         );
 
         link.type = 'button';
@@ -1626,7 +1637,7 @@ async function previewArticle(id) {
     const version = ++previewVersion;
 
     $('article-preview-content').textContent =
-        'Loading article preview...';
+        'جارٍ تحميل معاينة المقال…';
 
     previewModal.showModal();
 

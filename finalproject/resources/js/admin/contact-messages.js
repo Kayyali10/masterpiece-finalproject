@@ -35,6 +35,17 @@ import {
 
 const endpoint = '/contact-messages';
 
+const responseMessages = new Map([
+    ['Contact message status updated successfully', 'تم تحديث حالة الرسالة.'],
+    ['Reply saved successfully', 'تم حفظ الرد.'],
+    ['Reply updated successfully', 'تم تحديث الرد.'],
+    ['Contact message deleted successfully', 'تم حذف الرسالة.'],
+    ['Cannot change the status of a replied message', 'يتعذّر تغيير حالة رسالة تم الرد عليها.'],
+    ['This message has already been replied to', 'تم الرد على هذه الرسالة مسبقًا.'],
+    ['This message has not been replied to yet', 'لم يُرسل رد على هذه الرسالة بعد.']
+]);
+
+
 const $ = id => document.getElementById(id);
 
 const filters = $('message-filters');
@@ -80,7 +91,7 @@ function element(tag, className = '', text = '') {
 function responseData(response) {
     if (!response.data.success) {
         throw new Error(
-            response.data.message || 'Request failed.'
+            response.data.message || 'تعذّر إتمام الطلب.'
         );
     }
 
@@ -96,13 +107,19 @@ function errorMessage(error) {
             .join(' ');
     }
 
-    return body?.message ||
+    return (responseMessages.get(body?.message) ?? body?.message) ||
         error.message ||
-        'An unexpected error occurred.';
+        'حدث خطأ غير متوقع.';
 }
 
+const labels = new Map([
+    ['unread', 'غير مقروء'],
+    ['read', 'مقروء'],
+    ['replied', 'تم الرد']
+]);
+
 function label(value) {
-    return String(value ?? 'Unknown')
+    return labels.get(value) ?? String(value ?? 'غير معروف')
         .replace(/[_-]/g, ' ')
         .replace(/\b\w/g, char => char.toUpperCase());
 }
@@ -110,7 +127,7 @@ function label(value) {
 function number(value) {
     return value == null
         ? '—'
-        : Number(value).toLocaleString('en-US');
+        : Number(value).toLocaleString('ar-JO');
 }
 
 function date(value) {
@@ -120,7 +137,7 @@ function date(value) {
 
     return Number.isNaN(parsed.getTime())
         ? '—'
-        : parsed.toLocaleString('en-US', {
+        : parsed.toLocaleString('ar-JO', {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
@@ -217,12 +234,12 @@ async function loadStatistics() {
 
         showChartMessage(
             'message-status-chart',
-            'Unable to load message statistics.'
+            'تعذّر تحميل إحصاءات الرسائل.'
         );
 
         showChartMessage(
             'message-reply-chart',
-            'Unable to load reply statistics.'
+            'تعذّر تحميل إحصاءات الردود.'
         );
 
         console.error(error);
@@ -234,9 +251,9 @@ async function loadStatistics() {
             id: 'message-status-chart',
 
             labels: [
-                'Unread',
-                'Read',
-                'Replied'
+                'غير مقروء',
+                'مقروء',
+                'تم الرد'
             ],
 
             values: [
@@ -249,8 +266,8 @@ async function loadStatistics() {
             id: 'message-reply-chart',
 
             labels: [
-                'Replied',
-                'Unanswered'
+                'تم الرد',
+                'بانتظار الرد'
             ],
 
             values: [
@@ -271,7 +288,7 @@ async function loadStatistics() {
             } catch (error) {
                 showChartMessage(
                     chart.id,
-                    'Unable to render chart.'
+                    'تعذّر عرض الرسم البياني.'
                 );
 
                 console.error(error);
@@ -305,7 +322,7 @@ function validateFilters() {
 
     if (from && to && to < from) {
         showError(
-            'End date must be after or equal to start date.'
+            'يجب أن يكون تاريخ الانتهاء في تاريخ البدء أو بعده.'
         );
 
         return false;
@@ -335,12 +352,12 @@ async function loadMessages(page = 1) {
 
     messages.clear();
 
-    tableState('Loading messages...');
+    tableState('جارٍ تحميل الرسائل…');
 
     $('messages-pagination').replaceChildren();
 
     $('messages-pagination-info').textContent =
-        'Loading...';
+        'جارٍ التحميل…';
 
     try {
         const response = await api.get(endpoint, {
@@ -375,12 +392,12 @@ async function loadMessages(page = 1) {
         tableState(errorMessage(error));
 
         $('messages-pagination-info').textContent =
-            'Request failed';
+            'تعذّر إتمام الطلب';
 
         const retry = element(
             'button',
             'btn-secondary',
-            'Try Again'
+            'إعادة المحاولة'
         );
 
         retry.type = 'button';
@@ -402,7 +419,7 @@ function renderTable(items) {
     tableBody.replaceChildren();
 
     if (!items.length) {
-        tableState('No messages found.');
+        tableState('لا توجد رسائل مطابقة.');
         return;
     }
 
@@ -436,7 +453,7 @@ function renderTable(items) {
                 element(
                     'span',
                     'table-subtitle text-danger',
-                    'Deleted account'
+                    'حساب محذوف'
                 )
             );
         }
@@ -468,7 +485,7 @@ function renderTable(items) {
             actionButton(
                 'view',
                 'eye',
-                'View message',
+                'عرض الرسالة',
                 item.id
             )
         );
@@ -485,8 +502,8 @@ function renderTable(items) {
                         : 'mail',
 
                     item.status === 'unread'
-                        ? 'Mark as read'
-                        : 'Mark as unread',
+                        ? 'تحديد كمقروء'
+                        : 'تحديد كغير مقروء',
 
                     item.id
                 )
@@ -504,8 +521,8 @@ function renderTable(items) {
                     : 'reply',
 
                 hasReply(item)
-                    ? 'Edit reply'
-                    : 'Reply to message',
+                    ? 'تعديل الرد'
+                    : 'الرد على الرسالة',
 
                 item.id
             )
@@ -515,7 +532,7 @@ function renderTable(items) {
             actionButton(
                 'delete',
                 'trash-2',
-                'Delete message',
+                'حذف الرسالة',
                 item.id
             )
         );
@@ -539,8 +556,8 @@ function renderPagination(data) {
     container.replaceChildren();
 
     $('messages-pagination-info').textContent =
-        `Showing ${data.from ?? 0}–${data.to ?? 0} ` +
-        `of ${data.total} messages`;
+        `عرض الرسائل من ${number(data.from ?? 0)} إلى ${number(data.to ?? 0)} ` +
+        `من أصل ${number(data.total)}`;
 
     if (!data.total) return;
 
@@ -566,7 +583,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Previous',
+        'السابق',
         currentPage - 1,
         currentPage <= 1
     );
@@ -588,7 +605,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Next',
+        'التالي',
         currentPage + 1,
         currentPage >= data.last_page
     );
@@ -623,22 +640,22 @@ function renderMessageDetails(item) {
     const grid = element('div', 'details-grid');
 
     const fields = [
-        ['Message ID', `#${item.id}`],
-        ['User ID', item.user_id],
-        ['Sender Name', item.name],
-        ['Email Address', item.email],
-        ['Status', statusBadge(item.status)],
-        ['Received Date', date(item.created_at)],
-        ['Last Updated', date(item.updated_at)],
-        ['Reply Date', date(item.replied_at)],
+        ['معرّف الرسالة', `#${item.id}`],
+        ['معرّف المستخدم', item.user_id],
+        ['اسم المرسل', item.name],
+        ['عنوان البريد الإلكتروني', item.email],
+        ['الحالة', statusBadge(item.status)],
+        ['تاريخ الاستلام', date(item.created_at)],
+        ['آخر تحديث', date(item.updated_at)],
+        ['تاريخ الرد', date(item.replied_at)],
 
         [
-            'Account Status',
+            'حالة الحساب',
             item.user
                 ? item.user.deleted_at
-                    ? 'Deleted'
-                    : 'Active'
-                : 'Unavailable'
+                    ? 'محذوف'
+                    : 'نشط'
+                : 'غير متاح'
         ]
     ];
 
@@ -656,7 +673,7 @@ function renderMessageDetails(item) {
         element(
             'h3',
             'mb-3 mt-5 font-semibold text-heading',
-            'User Message'
+            'رسالة المستخدم'
         ),
 
         element(
@@ -672,7 +689,7 @@ function renderMessageDetails(item) {
         element(
             'h3',
             'mb-3 mt-5 font-semibold text-heading',
-            'Administration Reply'
+            'رد الإدارة'
         )
     );
 
@@ -689,13 +706,13 @@ function renderMessageDetails(item) {
             element(
                 'div',
                 'article-empty-state',
-                'No reply has been sent yet.'
+                'لم يُرسل رد بعد.'
             )
         );
     }
 
     $('details-reply-label').textContent =
-        hasReply(item) ? 'Edit Reply' : 'Reply';
+        hasReply(item) ? 'تعديل الرد' : 'الرد';
 
     $('reply-from-details').disabled = false;
 }
@@ -710,7 +727,7 @@ async function viewMessage(id) {
     const content = $('message-details-content');
 
     content.textContent =
-        'Loading message details...';
+        'جارٍ تحميل تفاصيل الرسالة…';
 
     detailsModal.showModal();
 
@@ -761,7 +778,7 @@ async function toggleStatus(item) {
 
         responseData(response);
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshPage();
 
@@ -784,7 +801,7 @@ async function toggleStatus(item) {
 function updateReplyCounter() {
     $('reply-counter').textContent =
         `${number($('admin-reply').value.length)} ` +
-        '/ 10,000 characters';
+        '/ ١٠٬٠٠٠ حرف';
 }
 
 function setReplyError(error = null) {
@@ -822,16 +839,16 @@ async function openReply(id) {
 
         $('reply-modal-title').textContent =
             hasReply(item)
-                ? 'Edit Reply'
-                : 'Reply to Message';
+                ? 'تعديل الرد'
+                : 'الرد على الرسالة';
 
         $('save-reply').textContent =
             hasReply(item)
-                ? 'Save Changes'
-                : 'Send Reply';
+                ? 'حفظ التغييرات'
+                : 'إرسال الرد';
 
         $('reply-recipient').textContent =
-            `${item.name} — ${item.email}`;
+            `\u2068${item.name}\u2069 — \u2068${item.email}\u2069`;
 
         $('reply-original-message').textContent =
             item.message;
@@ -870,7 +887,7 @@ async function saveReply(event) {
 
     if (!adminReply) {
         setReplyError(
-            new Error('Reply content is required.')
+            new Error('محتوى الرد مطلوب.')
         );
 
         return;
@@ -879,7 +896,7 @@ async function saveReply(event) {
     if (adminReply.length > 10000) {
         setReplyError(
             new Error(
-                'Reply cannot exceed 10,000 characters.'
+                'يجب ألا يتجاوز الرد ١٠٬٠٠٠ حرف.'
             )
         );
 
@@ -901,7 +918,7 @@ async function saveReply(event) {
     busy = true;
 
     button.disabled = true;
-    button.textContent = 'Saving...';
+    button.textContent = 'جارٍ الحفظ…';
 
     setReplyError();
 
@@ -926,7 +943,7 @@ async function saveReply(event) {
 
         replyModal.close();
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshPage();
 
@@ -939,8 +956,8 @@ async function saveReply(event) {
         button.disabled = false;
 
         button.textContent = editing
-            ? 'Save Changes'
-            : 'Send Reply';
+            ? 'حفظ التغييرات'
+            : 'إرسال الرد';
     }
 }
 
@@ -957,11 +974,11 @@ async function deleteMessage(item) {
     try {
         const confirmed = await confirmAction(
 
-            'Delete Contact Message?',
+            'حذف رسالة التواصل؟',
 
-            `Delete message #${item.id} from ${item.name}, including its reply?`,
+            `هل تريد حذف الرسالة رقم ${item.id} من \u2068${item.name}\u2069 مع ردّها؟`,
 
-            'Yes, delete'
+            'نعم، احذف'
         );
 
         if (!confirmed) return;
@@ -972,7 +989,7 @@ async function deleteMessage(item) {
 
         responseData(response);
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshPage();
 

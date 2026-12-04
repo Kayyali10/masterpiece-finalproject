@@ -8,7 +8,7 @@ import 'toastify-js/src/toastify.css';
 // Success Toast
 export function showSuccess(message) {
 
-    Toastify({
+    const toast = Toastify({
         text: message,
         duration: 3000,
         close: true,
@@ -21,12 +21,14 @@ export function showSuccess(message) {
         }
     }).showToast();
 
+    toast.toastElement.querySelector('.toast-close')?.setAttribute('aria-label', 'إغلاق التنبيه');
+
 }
 
 // Error Toast
 export function showError(message) {
 
-    Toastify({
+    const toast = Toastify({
         text: message,
         duration: 4000,
         close: true,
@@ -39,13 +41,15 @@ export function showError(message) {
         }
     }).showToast();
 
+    toast.toastElement.querySelector('.toast-close')?.setAttribute('aria-label', 'إغلاق التنبيه');
+
 }
 
 // Confirmation Dialog
 export async function confirmAction(
-    title = 'Are you sure?',
-    message = 'Do you want to continue?',
-    confirmText = 'Yes, continue!'
+    title = 'هل أنت متأكد؟',
+    message = 'هل تريد المتابعة؟',
+    confirmText = 'متابعة'
 ) {
 
     const result = await Swal.fire({
@@ -60,7 +64,7 @@ export async function confirmAction(
         cancelButtonColor: '#64748B',
 
         confirmButtonText: confirmText,
-        cancelButtonText: 'Cancel',
+        cancelButtonText: 'إلغاء',
 
         reverseButtons: true
 

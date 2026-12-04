@@ -1,7 +1,7 @@
 
 @extends('admin.layouts.app')
 
-@section('title', 'Creature Reports')
+@section('title', 'بلاغات الكائنات')
 
 @section('content')
 
@@ -9,11 +9,11 @@
 <div class="mb-6">
 
     <h1 class="text-2xl font-semibold text-heading sm:text-3xl">
-        Creature Reports
+        بلاغات الكائنات
     </h1>
 
     <p class="mt-2 text-sm text-muted">
-        Monitor and manage reported wildlife sightings.
+        متابعة مشاهدات الكائنات البرية المبلّغ عنها وإدارتها.
     </p>
 
 </div>
@@ -26,12 +26,12 @@
 @php
 
     $cards = [
-        'total_reports' => ['Total Reports', 'clipboard-list'],
-        'pending' => ['Pending', 'clock'],
-        'under_review' => ['Under Review', 'search'],
-        'confirmed' => ['Confirmed', 'check-circle'],
-        'rejected' => ['Rejected', 'x-circle'],
-        'resolved' => ['Resolved', 'check-check'],
+        'total_reports' => ['إجمالي البلاغات', 'clipboard-list'],
+        'pending' => ['قيد الانتظار', 'clock'],
+        'under_review' => ['قيد المراجعة', 'search'],
+        'confirmed' => ['مؤكد', 'check-circle'],
+        'rejected' => ['مرفوض', 'x-circle'],
+        'resolved' => ['تمت المعالجة', 'check-check'],
     ];
 
 @endphp
@@ -75,7 +75,7 @@
     <div class="dashboard-card">
 
         <h2 class="text-lg font-semibold text-heading">
-            Reports by Creature Type
+            البلاغات حسب نوع الكائن
         </h2>
 
         <div id="report-types-chart"
@@ -86,7 +86,7 @@
     <div class="dashboard-card">
 
         <h2 class="text-lg font-semibold text-heading">
-            Reports by Governorate
+            البلاغات حسب المحافظة
         </h2>
 
         <div id="report-governorates-chart"
@@ -104,7 +104,7 @@
 <section class="dashboard-card">
 
     <h2 class="mb-5 text-lg font-semibold text-heading">
-        All Creature Reports
+        جميع بلاغات الكائنات
     </h2>
 
 
@@ -116,7 +116,7 @@
         <div>
 
             <label for="report-search" class="filter-label">
-                Search
+                بحث
             </label>
 
             <input id="report-search"
@@ -124,7 +124,7 @@
                    type="search"
                    maxlength="255"
                    class="form-input"
-                   placeholder="Search reports...">
+                   placeholder="ابحث في البلاغات…">
 
         </div>
 
@@ -133,19 +133,19 @@
         <div>
 
             <label for="report-status" class="filter-label">
-                Status
+                الحالة
             </label>
 
             <select id="report-status"
                     name="status"
                     class="form-input">
 
-                <option value="">All Statuses</option>
-                <option value="pending">Pending</option>
-                <option value="under_review">Under Review</option>
-                <option value="confirmed">Confirmed</option>
-                <option value="rejected">Rejected</option>
-                <option value="resolved">Resolved</option>
+                <option value="">جميع الحالات</option>
+                <option value="pending">قيد الانتظار</option>
+                <option value="under_review">قيد المراجعة</option>
+                <option value="confirmed">مؤكد</option>
+                <option value="rejected">مرفوض</option>
+                <option value="resolved">تمت المعالجة</option>
 
             </select>
 
@@ -156,14 +156,14 @@
         <div>
 
             <label for="report-creature" class="filter-label">
-                Creature Type
+                نوع الكائن
             </label>
 
             <select id="report-creature"
                     name="creature_type"
                     class="form-input">
 
-                <option value="">All Types</option>
+                <option value="">جميع الأنواع</option>
 
             </select>
 
@@ -174,14 +174,14 @@
         <div>
 
             <label for="report-governorate" class="filter-label">
-                Governorate
+                المحافظة
             </label>
 
             <select id="report-governorate"
                     name="governorate"
                     class="form-input">
 
-                <option value="">All Governorates</option>
+                <option value="">جميع المحافظات</option>
 
             </select>
 
@@ -192,7 +192,7 @@
         <div>
 
             <label for="report-from" class="filter-label">
-                Submitted From
+                التقديم من تاريخ
             </label>
 
             <input id="report-from"
@@ -207,7 +207,7 @@
         <div>
 
             <label for="report-to" class="filter-label">
-                Submitted To
+                التقديم إلى تاريخ
             </label>
 
             <input id="report-to"
@@ -222,7 +222,7 @@
         <div>
 
             <label for="reports-per-page" class="filter-label">
-                Per Page
+                عدد النتائج في الصفحة
             </label>
 
             <select id="reports-per-page"
@@ -243,11 +243,11 @@
         <div class="flex items-end gap-2">
 
             <button type="submit" class="btn-primary">
-                Apply
+                تطبيق
             </button>
 
             <button type="reset" class="btn-secondary">
-                Reset
+                إعادة ضبط
             </button>
 
         </div>
@@ -264,15 +264,15 @@
             <thead>
 
                 <tr>
-                    <th scope="col">ID</th>
-                    <th scope="col">Image</th>
-                    <th scope="col">Reported By</th>
-                    <th scope="col">Creature Type</th>
-                    <th scope="col">Location</th>
-                    <th scope="col">Quantity</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Submitted Date</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">المعرّف</th>
+                    <th scope="col">الصورة</th>
+                    <th scope="col">مقدّم البلاغ</th>
+                    <th scope="col">نوع الكائن</th>
+                    <th scope="col">الموقع</th>
+                    <th scope="col">العدد</th>
+                    <th scope="col">الحالة</th>
+                    <th scope="col">تاريخ التقديم</th>
+                    <th scope="col">الإجراءات</th>
                 </tr>
 
             </thead>
@@ -282,7 +282,7 @@
                 <tr>
 
                     <td colspan="9" class="table-state">
-                        Loading reports...
+                        جارٍ تحميل البلاغات…
                     </td>
 
                 </tr>
@@ -300,12 +300,12 @@
 
         <p id="reports-pagination-info"
            class="text-sm text-muted">
-            Loading...
+            جارٍ التحميل…
         </p>
 
         <nav id="reports-pagination"
              class="pagination-buttons"
-             aria-label="Reports pagination"></nav>
+             aria-label="التنقل بين صفحات البلاغات"></nav>
 
     </div>
 
@@ -324,13 +324,13 @@
 
         <h2 id="report-details-title"
             class="text-xl font-semibold text-heading">
-            Creature Report Details
+            تفاصيل بلاغ الكائن
         </h2>
 
         <button type="button"
                 class="modal-close"
                 data-close-dialog="report-details-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
 
             <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -347,7 +347,7 @@
                 class="btn-secondary"
                 data-close-dialog="report-details-modal">
 
-            Close
+            إغلاق
 
         </button>
 
@@ -368,13 +368,13 @@
 
         <h2 id="report-status-title"
             class="text-xl font-semibold text-heading">
-            Update Report Status
+            تحديث حالة البلاغ
         </h2>
 
         <button type="button"
                 class="modal-close"
                 data-close-dialog="report-status-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
 
             <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -392,7 +392,7 @@
             <div>
 
                 <label for="new-report-status" class="form-label">
-                    New Status
+                    الحالة الجديدة
                 </label>
 
                 <select id="new-report-status"
@@ -403,8 +403,7 @@
 
             <div class="form-warning-box">
 
-                The user will receive a notification when
-                the report status changes.
+                سيتلقى المستخدم إشعارًا عند تغيير حالة البلاغ.
 
             </div>
 
@@ -421,7 +420,7 @@
                     class="btn-secondary"
                     data-close-dialog="report-status-modal">
 
-                Cancel
+                إلغاء
 
             </button>
 
@@ -429,7 +428,7 @@
                     id="save-report-status"
                     class="btn-primary">
 
-                Save Changes
+                حفظ التغييرات
 
             </button>
 

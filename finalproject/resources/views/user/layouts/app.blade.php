@@ -1,0 +1,35 @@
+
+<!DOCTYPE html>
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="@yield('description', 'WildGuard منصة للتوعية بالحياة البرية والوقاية والسلامة في الأردن.')">
+    <meta name="theme-color" content="#063B30">
+
+    <title>@yield('title', 'الرئيسية') | WildGuard</title>
+
+    <script>
+        try {
+            document.documentElement.classList.toggle(
+                'dark', localStorage.getItem('user_theme') === 'dark'
+            );
+        } catch {}
+    </script>
+
+    @vite(['resources/css/user/app.css', 'resources/js/user/layout.js'])
+    @stack('styles')
+</head>
+<body class="flex min-h-screen flex-col">
+    @include('user.partials.header')
+
+    <main id="main-content" class="flex-1">
+        @yield('content')
+    </main>
+
+    @include('user.partials.footer')
+
+    @stack('scripts')
+</body>
+</html>

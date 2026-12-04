@@ -28,6 +28,14 @@ import {
    DOM Elements
 ========================================= */
 
+const responseMessages = new Map([
+    ['User created successfully', 'تم إنشاء المستخدم.'],
+    ['User updated successfully', 'تم تحديث المستخدم.'],
+    ['User deleted successfully', 'تم حذف المستخدم.'],
+    ['User restored successfully', 'تمت استعادة المستخدم.'],
+    ['Cannot change the email of a Google-linked account', 'يتعذّر تغيير البريد الإلكتروني لحساب مرتبط بـ Google.']
+]);
+
 const tableBody = document.getElementById('users-table-body');
 
 const searchInput = document.getElementById('users-search');
@@ -174,7 +182,7 @@ function formatNumber(value) {
     const number = Number(value);
 
     return Number.isFinite(number)
-        ? number.toLocaleString('en-US')
+        ? number.toLocaleString('ar-JO')
         : '—';
 
 }
@@ -192,7 +200,7 @@ function formatDate(value) {
         return '—';
     }
 
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString('ar-JO', {
         month: 'short',
         day: 'numeric',
         year: 'numeric'
@@ -208,7 +216,7 @@ function accountType(user) {
     }
 
     if (user.account_type === 'email') {
-        return 'Email';
+        return 'البريد الإلكتروني';
     }
 
     return '—';
@@ -221,7 +229,7 @@ function ensureSuccess(response) {
     if (!response.data.success) {
 
         throw new Error(
-            response.data.message || 'Request failed.'
+            response.data.message || 'تعذّر إتمام الطلب.'
         );
 
     }
@@ -357,11 +365,11 @@ async function loadUsers(page = 1) {
 
     currentUsers.clear();
 
-    showTableState('Loading users...');
+    showTableState('جارٍ تحميل المستخدمين…');
 
     pagination.replaceChildren();
 
-    paginationInfo.textContent = 'Loading...';
+    paginationInfo.textContent = 'جارٍ التحميل…';
 
     try {
 
@@ -386,7 +394,7 @@ async function loadUsers(page = 1) {
 
         if (!Array.isArray(data.data)) {
 
-            throw new Error('Invalid pagination response.');
+            throw new Error('استجابة ترقيم الصفحات غير صالحة.');
 
         }
 
@@ -422,14 +430,14 @@ async function loadUsers(page = 1) {
             return;
         }
 
-        showTableState('Unable to load users.');
+        showTableState('تعذّر تحميل المستخدمين.');
 
-        paginationInfo.textContent = 'Request failed';
+        paginationInfo.textContent = 'تعذّر إتمام الطلب';
 
         const retry = createElement(
             'button',
             'btn-secondary',
-            'Try Again'
+            'إعادة المحاولة'
         );
 
         retry.type = 'button';
@@ -497,7 +505,7 @@ function createUserIdentity(user) {
 
         'table-user-avatar',
 
-        (user.name || 'U').charAt(0).toUpperCase()
+        (user.name || 'م').charAt(0).toUpperCase()
 
     );
 
@@ -509,7 +517,7 @@ function createUserIdentity(user) {
 
         'table-user-name',
 
-        user.name || 'Unknown User'
+        user.name || 'مستخدم غير معروف'
 
     );
 
@@ -522,6 +530,10 @@ function createUserIdentity(user) {
         user.email || '—'
 
     );
+
+    name.dir = 'auto';
+    email.dir = 'ltr';
+    email.classList.add('text-right');
 
     information.append(name, email);
 
@@ -573,9 +585,9 @@ function renderUsers(users) {
 
             currentTab === 'deleted'
 
-                ? 'No deleted users found.'
+                ? 'لا يوجد مستخدمون محذوفون مطابقون.'
 
-                : 'No users found.'
+                : 'لا يوجد مستخدمون مطابقون.'
 
         );
 
@@ -633,7 +645,7 @@ function renderUsers(users) {
 
             createBadge(
 
-                verified ? 'Verified' : 'Unverified',
+                verified ? 'تم التحقق' : 'غير متحقق منه',
 
                 verified ? 'success' : 'warning'
 
@@ -698,7 +710,7 @@ function renderUsers(users) {
                 createActionButton(
                     'restore',
                     'rotate-ccw',
-                    'Restore user',
+                    'استعادة المستخدم',
                     user.id
                 )
 
@@ -711,21 +723,21 @@ function renderUsers(users) {
                 createActionButton(
                     'view',
                     'eye',
-                    'View user',
+                    'عرض المستخدم',
                     user.id
                 ),
 
                 createActionButton(
                     'edit',
                     'pencil',
-                    'Edit user',
+                    'تعديل المستخدم',
                     user.id
                 ),
 
                 createActionButton(
                     'delete',
                     'trash-2',
-                    'Delete user',
+                    'حذف المستخدم',
                     user.id
                 )
 
@@ -803,7 +815,7 @@ function renderPagination(data) {
 
     if (data.total === 0) {
 
-        paginationInfo.textContent = 'Showing 0 users';
+        paginationInfo.textContent = 'لا يوجد مستخدمون للعرض';
 
         return;
 
@@ -811,11 +823,11 @@ function renderPagination(data) {
 
     paginationInfo.textContent =
 
-        `Showing ${formatNumber(data.from)}–` +
+        `عرض المستخدمين من ${formatNumber(data.from)} ` +
 
-        `${formatNumber(data.to)} of ` +
+        `إلى ${formatNumber(data.to)} ` +
 
-        `${formatNumber(data.total)} users`;
+        `من أصل ${formatNumber(data.total)}`;
 
     const page = data.current_page;
 
@@ -827,11 +839,11 @@ function renderPagination(data) {
     pagination.appendChild(
 
         createPaginationButton(
-            'Previous page',
+            'الصفحة السابقة',
             page - 1,
             page <= 1,
             false,
-            'chevron-left'
+            'chevron-right'
         )
 
     );
@@ -924,11 +936,11 @@ function renderPagination(data) {
     pagination.appendChild(
 
         createPaginationButton(
-            'Next page',
+            'الصفحة التالية',
             page + 1,
             page >= lastPage,
             false,
-            'chevron-right'
+            'chevron-left'
         )
 
     );
@@ -990,7 +1002,7 @@ function switchTab(tab) {
 
         'user-date-column',
 
-        deleted ? 'Deleted Date' : 'Joined Date'
+        deleted ? 'تاريخ الحذف' : 'تاريخ الانضمام'
 
     );
 
@@ -1052,11 +1064,11 @@ function displayFormErrors(error) {
 
     errorBox.textContent =
 
-        response?.message ||
+        (responseMessages.get(response?.message) ?? response?.message) ||
 
         error.message ||
 
-        'Unable to save user.';
+        'تعذّر حفظ المستخدم.';
 
     errorBox.hidden = false;
 
@@ -1138,17 +1150,17 @@ function openCreateModal() {
 
     emailWarning.hidden = true;
 
-    setText('user-form-title', 'Add New User');
+    setText('user-form-title', 'إضافة مستخدم جديد');
 
     setText(
 
         'user-form-description',
 
-        'Create a new WildGuard account.'
+        'إنشاء حساب جديد في WildGuard.'
 
     );
 
-    saveButton.textContent = 'Create User';
+    saveButton.textContent = 'إنشاء المستخدم';
 
     formModal.showModal();
 
@@ -1198,17 +1210,17 @@ function openEditModal(user) {
 
     passwordConfirmation.disabled = true;
 
-    setText('user-form-title', 'Edit User');
+    setText('user-form-title', 'تعديل المستخدم');
 
     setText(
 
         'user-form-description',
 
-        'Update account information.'
+        'تحديث معلومات الحساب.'
 
     );
 
-    saveButton.textContent = 'Save Changes';
+    saveButton.textContent = 'حفظ التغييرات';
 
     formModal.showModal();
 
@@ -1263,7 +1275,7 @@ async function saveUser(event) {
             );
 
             errorElement.textContent =
-                'Passwords do not match.';
+                'كلمتا المرور غير متطابقتين.';
 
             errorElement.hidden = false;
 
@@ -1289,7 +1301,7 @@ async function saveUser(event) {
 
     saveButton.disabled = true;
 
-    saveButton.textContent = 'Saving...';
+    saveButton.textContent = 'جارٍ الحفظ…';
 
     const creating = formMode === 'create';
 
@@ -1313,7 +1325,7 @@ async function saveUser(event) {
 
         userForm.reset();
 
-        showSuccess(body.message);
+        showSuccess(responseMessages.get(body.message) ?? body.message);
 
         if (creating && currentTab === 'deleted') {
 
@@ -1347,9 +1359,9 @@ async function saveUser(event) {
 
         saveButton.textContent = creating
 
-            ? 'Create User'
+            ? 'إنشاء المستخدم'
 
-            : 'Save Changes';
+            : 'حفظ التغييرات';
 
     }
 
@@ -1392,7 +1404,7 @@ function renderUserDetails(user) {
 
         'details-avatar',
 
-        (user.name || 'U').charAt(0).toUpperCase()
+        (user.name || 'م').charAt(0).toUpperCase()
 
     );
 
@@ -1423,8 +1435,8 @@ function renderUserDetails(user) {
         createBadge(
 
             user.email_verified_at
-                ? 'Verified'
-                : 'Unverified',
+                ? 'تم التحقق'
+                : 'غير متحقق منه',
 
             user.email_verified_at
                 ? 'success'
@@ -1447,7 +1459,7 @@ function renderUserDetails(user) {
 
         'mb-3 font-semibold text-heading',
 
-        'Account Information'
+        'معلومات الحساب'
 
     );
 
@@ -1458,17 +1470,17 @@ function renderUserDetails(user) {
 
     const accountFields = [
 
-        ['User ID', `#${user.id}`],
+        ['معرّف المستخدم', `#${user.id}`],
 
-        ['Phone Number', user.phone || 'Not provided'],
+        ['رقم الهاتف', user.phone || 'لم يُذكر'],
 
-        ['Account Type', accountType(user)],
+        ['نوع الحساب', accountType(user)],
 
-        ['Joined Date', formatDate(user.created_at)],
+        ['تاريخ الانضمام', formatDate(user.created_at)],
 
-        ['Last Updated', formatDate(user.updated_at)],
+        ['آخر تحديث', formatDate(user.updated_at)],
 
-        ['Verified At', formatDate(user.email_verified_at)]
+        ['تاريخ التحقق', formatDate(user.email_verified_at)]
 
     ];
 
@@ -1494,7 +1506,7 @@ function renderUserDetails(user) {
 
         'mb-3 mt-6 font-semibold text-heading',
 
-        'User Activity'
+        'نشاط المستخدم'
 
     );
 
@@ -1505,17 +1517,17 @@ function renderUserDetails(user) {
 
     const activityFields = [
 
-        ['Creature Reports', user.creature_reports_count],
+        ['بلاغات الكائنات', user.creature_reports_count],
 
-        ['Bite Reports', user.bite_reports_count],
+        ['بلاغات اللدغات', user.bite_reports_count],
 
-        ['Addresses', user.addresses_count],
+        ['العناوين', user.addresses_count],
 
-        ['Orders', user.orders_count],
+        ['الطلبات', user.orders_count],
 
-        ['Donations', user.donations_count],
+        ['التبرعات', user.donations_count],
 
-        ['Contact Messages', user.contact_messages_count]
+        ['رسائل التواصل', user.contact_messages_count]
 
     ];
 
@@ -1547,7 +1559,7 @@ async function viewUser(id) {
 
     const version = ++detailsVersion;
 
-    detailsContent.textContent = 'Loading user details...';
+    detailsContent.textContent = 'جارٍ تحميل تفاصيل المستخدم…';
 
     detailsModal.showModal();
 
@@ -1577,9 +1589,9 @@ async function viewUser(id) {
 
         detailsContent.textContent =
 
-            error.response?.data?.message ||
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
 
-            'Unable to load user details.';
+            'تعذّر تحميل تفاصيل المستخدم.';
 
     }
 
@@ -1602,13 +1614,13 @@ async function deleteUser(user) {
 
         const confirmed = await confirmAction(
 
-            'Delete User?',
+            'حذف المستخدم؟',
 
-            `Delete ${user.name}? The account will be ` +
-            `disabled and its existing login tokens revoked. ` +
-            `You can restore the account later.`,
+            `هل تريد حذف حساب \u2068${user.name}\u2069؟ سيُعطّل الحساب ` +
+            `وتُلغى رموز تسجيل الدخول الحالية. ` +
+            `يمكنك استعادة الحساب لاحقًا.`,
 
-            'Yes, delete'
+            'نعم، احذف'
 
         );
 
@@ -1624,7 +1636,7 @@ async function deleteUser(user) {
 
         const body = ensureSuccess(response);
 
-        showSuccess(body.message);
+        showSuccess(responseMessages.get(body.message) ?? body.message);
 
         await Promise.allSettled([
 
@@ -1638,9 +1650,9 @@ async function deleteUser(user) {
 
         showError(
 
-            error.response?.data?.message ||
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
 
-            'Unable to delete user.'
+            'تعذّر حذف المستخدم.'
 
         );
 
@@ -1669,11 +1681,11 @@ async function restoreUser(user) {
 
         const confirmed = await confirmAction(
 
-            'Restore User?',
+            'استعادة المستخدم؟',
 
-            `Restore the account of ${user.name}?`,
+            `هل تريد استعادة حساب \u2068${user.name}\u2069؟`,
 
-            'Yes, restore'
+            'نعم، استعد'
 
         );
 
@@ -1689,7 +1701,7 @@ async function restoreUser(user) {
 
         const body = ensureSuccess(response);
 
-        showSuccess(body.message);
+        showSuccess(responseMessages.get(body.message) ?? body.message);
 
         await Promise.allSettled([
 
@@ -1703,9 +1715,9 @@ async function restoreUser(user) {
 
         showError(
 
-            error.response?.data?.message ||
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
 
-            'Unable to restore user.'
+            'تعذّر استعادة المستخدم.'
 
         );
 

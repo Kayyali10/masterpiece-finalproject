@@ -35,6 +35,16 @@ import {
 
 const endpoint = '/species-categories';
 
+const responseMessages = new Map([
+    ['Species category created successfully', 'تم إنشاء تصنيف الأنواع.'],
+    ['Species category updated successfully', 'تم تحديث تصنيف الأنواع.'],
+    ['Species category deleted successfully', 'تم حذف تصنيف الأنواع.'],
+    ['Species category activated successfully', 'تم تنشيط تصنيف الأنواع.'],
+    ['Species category deactivated successfully', 'تم إلغاء تنشيط تصنيف الأنواع.'],
+    ['Cannot delete a category with associated species', 'يتعذّر حذف تصنيف مرتبط بأنواع.']
+]);
+
+
 const $ = id => document.getElementById(id);
 
 const filters = $('category-filters');
@@ -78,7 +88,7 @@ function boolean(value) {
 function number(value) {
     return value == null
         ? '—'
-        : Number(value).toLocaleString('en-US');
+        : Number(value).toLocaleString('ar-JO');
 }
 
 function date(value) {
@@ -88,7 +98,7 @@ function date(value) {
 
     return Number.isNaN(parsed.getTime())
         ? '—'
-        : parsed.toLocaleDateString('en-US', {
+        : parsed.toLocaleDateString('ar-JO', {
             year: 'numeric',
             month: 'short',
             day: 'numeric'
@@ -98,7 +108,7 @@ function date(value) {
 function responseData(response) {
     if (!response.data.success) {
         throw new Error(
-            response.data.message || 'Request failed.'
+            response.data.message || 'تعذّر إتمام الطلب.'
         );
     }
 
@@ -121,7 +131,7 @@ function statusBadge(value) {
     return element(
         'span',
         `status-badge status-${active ? 'success' : 'danger'}`,
-        active ? 'Active' : 'Inactive'
+        active ? 'نشط' : 'غير نشط'
     );
 }
 
@@ -184,7 +194,7 @@ async function loadStatistics() {
             'categories-chart',
             items.map(item => item.name),
             [{
-                name: 'Species',
+                name: 'الأنواع',
                 data: items.map(
                     item => Number(item.species_count)
                 )
@@ -197,7 +207,7 @@ async function loadStatistics() {
 
         showChartMessage(
             'categories-chart',
-            'Unable to load statistics.'
+            'تعذّر تحميل الإحصاءات.'
         );
 
         console.error(error);
@@ -243,10 +253,10 @@ async function loadCategories(page = 1) {
 
     categories.clear();
 
-    tableState('Loading categories...');
+    tableState('جارٍ تحميل التصنيفات…');
 
     $('categories-pagination').replaceChildren();
-    $('categories-pagination-info').textContent = 'Loading...';
+    $('categories-pagination-info').textContent = 'جارٍ التحميل…';
 
     try {
         const response = await api.get(endpoint, {
@@ -279,15 +289,15 @@ async function loadCategories(page = 1) {
         if (version !== requestVersion) return;
 
         tableState(
-            error.response?.data?.message ||
-            'Unable to load categories.'
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
+            'تعذّر تحميل التصنيفات.'
         );
 
         $('categories-pagination-info').textContent =
-            'Request failed';
+            'تعذّر إتمام الطلب';
 
         const retry = element(
-            'button', 'btn-secondary', 'Try Again'
+            'button', 'btn-secondary', 'إعادة المحاولة'
         );
 
         retry.type = 'button';
@@ -308,7 +318,7 @@ function renderTable(items) {
     tableBody.replaceChildren();
 
     if (!items.length) {
-        tableState('No categories found.');
+        tableState('لا توجد تصنيفات مطابقة.');
         return;
     }
 
@@ -331,32 +341,32 @@ function renderTable(items) {
 
         actions.append(
             actionButton(
-                'view', 'eye', 'View category', item.id
+                'view', 'eye', 'عرض التصنيف', item.id
             ),
 
             actionButton(
-                'edit', 'pencil', 'Edit category', item.id
+                'edit', 'pencil', 'تعديل التصنيف', item.id
             ),
 
             actionButton(
                 'toggle',
                 'power',
                 boolean(item.is_active)
-                    ? 'Deactivate category'
-                    : 'Activate category',
+                    ? 'إلغاء تنشيط التصنيف'
+                    : 'تنشيط التصنيف',
                 item.id
             )
         );
 
         const deleteButton = actionButton(
-            'delete', 'trash-2', 'Delete category', item.id
+            'delete', 'trash-2', 'حذف التصنيف', item.id
         );
 
         if (Number(item.species_count) > 0) {
             deleteButton.disabled = true;
 
             deleteButton.title =
-                'Cannot delete a category with associated species';
+                'يتعذّر حذف تصنيف مرتبط بأنواع';
         }
 
         actions.appendChild(deleteButton);
@@ -379,8 +389,8 @@ function renderPagination(data) {
     container.replaceChildren();
 
     $('categories-pagination-info').textContent =
-        `Showing ${data.from ?? 0}–${data.to ?? 0} ` +
-        `of ${data.total} categories`;
+        `عرض التصنيفات من ${number(data.from ?? 0)} إلى ${number(data.to ?? 0)} ` +
+        `من أصل ${number(data.total)}`;
 
     if (!data.total) return;
 
@@ -406,7 +416,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Previous',
+        'السابق',
         currentPage - 1,
         currentPage <= 1
     );
@@ -427,7 +437,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Next',
+        'التالي',
         currentPage + 1,
         currentPage >= data.last_page
     );
@@ -449,9 +459,9 @@ function displayErrors(error) {
     const body = error.response?.data;
 
     $('category-form-error').textContent =
-        body?.message ||
+        (responseMessages.get(body?.message) ?? body?.message) ||
         error.message ||
-        'Unable to save category.';
+        'تعذّر حفظ التصنيف.';
 
     $('category-form-error').hidden = false;
 
@@ -479,10 +489,10 @@ function openForm(item = null) {
     editingId = item?.id ?? null;
 
     $('category-form-title').textContent =
-        item ? 'Edit Category' : 'Add Category';
+        item ? 'تعديل التصنيف' : 'إضافة تصنيف';
 
     $('save-category').textContent =
-        item ? 'Save Changes' : 'Create Category';
+        item ? 'حفظ التغييرات' : 'إنشاء التصنيف';
 
     $('category-slug-wrapper').hidden = !item;
 
@@ -514,7 +524,7 @@ async function saveCategory(event) {
     mutating = true;
 
     button.disabled = true;
-    button.textContent = 'Saving...';
+    button.textContent = 'جارٍ الحفظ…';
 
     try {
         const response = creating
@@ -528,7 +538,7 @@ async function saveCategory(event) {
 
         formModal.close();
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshPage(creating ? 1 : currentPage);
 
@@ -541,8 +551,8 @@ async function saveCategory(event) {
 
         button.disabled = false;
         button.textContent = creating
-            ? 'Create Category'
-            : 'Save Changes';
+            ? 'إنشاء التصنيف'
+            : 'حفظ التغييرات';
     }
 }
 
@@ -574,7 +584,7 @@ async function viewCategory(id) {
 
     const content = $('category-details-content');
 
-    content.textContent = 'Loading category details...';
+    content.textContent = 'جارٍ تحميل تفاصيل التصنيف…';
 
     detailsModal.showModal();
 
@@ -601,15 +611,15 @@ async function viewCategory(id) {
         const grid = element('div', 'details-grid');
 
         const fields = [
-            ['Category ID', `#${item.id}`],
-            ['Name', item.name],
-            ['Slug', item.slug],
-            ['Status', statusBadge(item.is_active)],
-            ['Total Species', number(item.species_count)],
-            ['Published Species', number(item.published_species_count)],
-            ['Unpublished Species', number(item.unpublished_species_count)],
-            ['Created Date', date(item.created_at)],
-            ['Last Updated', date(item.updated_at)]
+            ['معرّف التصنيف', `#${item.id}`],
+            ['الاسم', item.name],
+            ['معرّف الرابط', item.slug],
+            ['الحالة', statusBadge(item.is_active)],
+            ['إجمالي الأنواع', number(item.species_count)],
+            ['الأنواع المنشورة', number(item.published_species_count)],
+            ['الأنواع غير المنشورة', number(item.unpublished_species_count)],
+            ['تاريخ الإنشاء', date(item.created_at)],
+            ['آخر تحديث', date(item.updated_at)]
         ];
 
         fields.forEach(([title, value]) => {
@@ -625,7 +635,7 @@ async function viewCategory(id) {
         ) return;
 
         content.textContent =
-            'Unable to load category details.';
+            'تعذّر تحميل تفاصيل التصنيف.';
     }
 }
 
@@ -640,13 +650,13 @@ async function toggleStatus(item) {
     mutating = true;
 
     const active = !boolean(item.is_active);
-    const action = active ? 'Activate' : 'Deactivate';
+    const action = active ? 'تنشيط' : 'إلغاء تنشيط';
 
     try {
         const confirmed = await confirmAction(
-            `${action} Category?`,
-            `${action} ${item.name}? Existing species will not be removed or unpublished.`,
-            `Yes, ${action.toLowerCase()}`
+            `${action} التصنيف؟`,
+            `هل تريد ${action} \u2068${item.name}\u2069؟ ستبقى الأنواع الحالية وحالة نشرها كما هي.`,
+            `${action}`
         );
 
         if (!confirmed) return;
@@ -658,14 +668,14 @@ async function toggleStatus(item) {
 
         responseData(response);
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshPage();
 
     } catch (error) {
         showError(
-            error.response?.data?.message ||
-            'Unable to update category status.'
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
+            'تعذّر تحديث حالة التصنيف.'
         );
 
     } finally {
@@ -683,7 +693,7 @@ async function deleteCategory(item) {
 
     if (Number(item.species_count) > 0) {
         showError(
-            'Cannot delete a category with associated species.'
+            'يتعذّر حذف تصنيف مرتبط بأنواع.'
         );
 
         return;
@@ -693,9 +703,9 @@ async function deleteCategory(item) {
 
     try {
         const confirmed = await confirmAction(
-            'Delete Category?',
-            `Permanently delete ${item.name}?`,
-            'Yes, delete'
+            'حذف التصنيف؟',
+            `هل تريد حذف \u2068${item.name}\u2069 نهائيًا؟`,
+            'نعم، احذف'
         );
 
         if (!confirmed) return;
@@ -706,14 +716,14 @@ async function deleteCategory(item) {
 
         responseData(response);
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshPage();
 
     } catch (error) {
         showError(
-            error.response?.data?.message ||
-            'Unable to delete category.'
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
+            'تعذّر حذف التصنيف.'
         );
 
     } finally {

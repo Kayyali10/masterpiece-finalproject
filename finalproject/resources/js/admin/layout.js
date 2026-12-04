@@ -1,7 +1,7 @@
 
 import { initializeNotifications } from './notifications';
 
-import '@fontsource-variable/outfit';
+import '@fontsource-variable/cairo';
 
 import api from './api';
 
@@ -371,7 +371,7 @@ document.addEventListener('keydown', function (event) {
 
 function renderAdminInformation(admin) {
 
-    const name = admin.name || 'Admin';
+    const name = admin.name || 'مدير النظام';
 
     const email = admin.email || '';
 
@@ -447,7 +447,7 @@ async function initializeLayout() {
             return null;
         }
 
-        loadingMessage.textContent = 'Unable to connect to the server.';
+        loadingMessage.textContent = 'تعذّر الاتصال بالخادم.';
 
         const spinner = adminLoading.querySelector('.animate-spin');
         if (spinner) spinner.hidden = true;
@@ -470,11 +470,11 @@ logoutButton.addEventListener('click', async function () {
 
         const confirmed = await confirmAction(
 
-            'Logout?',
+            'تسجيل الخروج؟',
 
-            'Are you sure you want to log out?',
+            'هل تريد تسجيل الخروج؟',
 
-            'Yes, logout'
+            'تسجيل الخروج'
 
         );
 
@@ -492,7 +492,7 @@ logoutButton.addEventListener('click', async function () {
 
         } else {
 
-            showError('Unable to log out.');
+            showError('تعذّر تسجيل الخروج.');
 
         }
 
@@ -509,7 +509,7 @@ logoutButton.addEventListener('click', async function () {
 
             showError(
                 error.response?.data?.message ||
-                'Logout failed. Please try again.'
+                'تعذّر تسجيل الخروج. يرجى إعادة المحاولة.'
             );
 
         }

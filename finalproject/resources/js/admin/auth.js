@@ -1,5 +1,6 @@
 
 import axios from 'axios';
+import '@fontsource-variable/cairo';
 
 const loginForm = document.getElementById('login-form');
 const loginButton = document.getElementById('login-button');
@@ -16,7 +17,7 @@ loginForm.addEventListener('submit', async function (event) {
     errorMessage.style.display = 'none';
 
     loginButton.disabled = true;
-    loginButton.textContent = 'Logging in...';
+    loginButton.textContent = 'جارٍ تسجيل الدخول…';
 
     try {
 
@@ -48,23 +49,29 @@ loginForm.addEventListener('submit', async function (event) {
 
         } else {
 
-            errorMessage.textContent = 'Login failed.';
+            errorMessage.textContent = 'تعذّر تسجيل الدخول.';
             errorMessage.style.display = 'block';
 
         }
 
     } catch (error) {
 
+        const message = error.response?.data?.message;
+        const messages = new Map([
+            ['Invalid email or password', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'],
+            ['Validation failed', 'يرجى التحقق من بيانات تسجيل الدخول.']
+        ]);
+
         errorMessage.textContent =
-            error.response?.data?.message ||
-            'Unable to connect to the server.';
+            (messages.get(message) ?? message) ||
+            'تعذّر الاتصال بالخادم.';
 
         errorMessage.style.display = 'block';
 
     } finally {
 
         loginButton.disabled = false;
-        loginButton.textContent = 'Login';
+        loginButton.textContent = 'تسجيل الدخول';
 
     }
 

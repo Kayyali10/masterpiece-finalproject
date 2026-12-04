@@ -34,6 +34,17 @@ import {
 
 const endpoint = '/species';
 
+const responseMessages = new Map([
+    ['Species created successfully', 'تم إنشاء النوع.'],
+    ['Species updated successfully', 'تم تحديث النوع.'],
+    ['Species published successfully', 'تم نشر النوع.'],
+    ['Species unpublished successfully', 'تم إلغاء نشر النوع.'],
+    ['Species deleted successfully', 'تم حذف النوع.'],
+    ['Cannot assign species to an inactive category', 'يتعذّر إسناد النوع إلى تصنيف غير نشط.'],
+    ['Cannot delete species with an associated article', 'يتعذّر حذف نوع مرتبط بمقال.']
+]);
+
+
 const categoriesEndpoint =
     '/species-categories/options';
 
@@ -83,8 +94,15 @@ function element(tag, className = '', text = '') {
     return node;
 }
 
+const labels = new Map([
+    ['low', 'منخفض'],
+    ['medium', 'متوسط'],
+    ['high', 'مرتفع'],
+    ['critical', 'حرج']
+]);
+
 function label(value) {
-    return String(value ?? 'Unknown')
+    return labels.get(value) ?? String(value ?? 'غير معروف')
         .replace(/[_-]/g, ' ')
         .replace(/\b\w/g, char => char.toUpperCase());
 }
@@ -96,7 +114,7 @@ function boolean(value) {
 function number(value) {
     return value == null
         ? '—'
-        : Number(value).toLocaleString('en-US');
+        : Number(value).toLocaleString('ar-JO');
 }
 
 function date(value) {
@@ -106,7 +124,7 @@ function date(value) {
 
     return Number.isNaN(parsed.getTime())
         ? '—'
-        : parsed.toLocaleDateString('en-US', {
+        : parsed.toLocaleDateString('ar-JO', {
             year: 'numeric',
             month: 'short',
             day: 'numeric'
@@ -116,7 +134,7 @@ function date(value) {
 function responseData(response) {
     if (!response.data.success) {
         throw new Error(
-            response.data.message || 'Request failed.'
+            response.data.message || 'تعذّر إتمام الطلب.'
         );
     }
 
@@ -142,8 +160,8 @@ function badge(text, color = 'neutral') {
 
 function publishedBadge(value) {
     return boolean(value)
-        ? badge('Published', 'success')
-        : badge('Unpublished', 'neutral');
+        ? badge('منشور', 'success')
+        : badge('غير منشور', 'neutral');
 }
 
 function dangerBadge(level) {
@@ -203,7 +221,7 @@ function imageElement(path, thumbnail = false) {
     const fallback = element(
         'div',
         'image-placeholder',
-        'No image'
+        'لا توجد صورة'
     );
 
     if (!path) return fallback;
@@ -223,7 +241,7 @@ function imageElement(path, thumbnail = false) {
     image.src = '/storage/' +
         segments.map(encodeURIComponent).join('/');
 
-    image.alt = 'Species image';
+    image.alt = 'صورة النوع';
     image.loading = 'lazy';
 
     image.className = thumbnail
@@ -255,7 +273,7 @@ async function loadCategories() {
     const data = responseData(response);
 
     if (!Array.isArray(data)) {
-        throw new Error('Invalid categories response.');
+        throw new Error('استجابة التصنيفات غير صالحة.');
     }
 
     allCategories = data;
@@ -276,7 +294,7 @@ function populateCategoryFilter() {
     const previous = select.value;
 
     select.replaceChildren(
-        new Option('All Categories', '')
+        new Option('جميع التصنيفات', '')
     );
 
     allCategories.forEach(category => {
@@ -284,7 +302,7 @@ function populateCategoryFilter() {
 
         const name = active
             ? category.name
-            : `${category.name} (Inactive)`;
+            : `${category.name} (غير نشط)`;
 
         select.add(
             new Option(name, String(category.id))
@@ -311,7 +329,7 @@ function populateCategoryOptions(item = null) {
         : null;
 
     select.replaceChildren(
-        new Option('Select Category', '')
+        new Option('اختر التصنيف', '')
     );
 
     const allowedCategories = allCategories.filter(
@@ -323,7 +341,7 @@ function populateCategoryOptions(item = null) {
     allowedCategories.forEach(category => {
         const name = boolean(category.is_active)
             ? category.name
-            : `${category.name} (Current — Inactive)`;
+            : `${category.name} (الحالي، غير نشط)`;
 
         select.add(
             new Option(name, String(category.id))
@@ -340,7 +358,7 @@ function populateCategoryOptions(item = null) {
     ) {
         select.add(
             new Option(
-                `${item.category.name} (Current)`,
+                `${item.category.name} (الحالي)`,
                 currentCategoryId
             )
         );
@@ -412,7 +430,7 @@ async function loadStatistics() {
                 ),
 
                 [{
-                    name: 'Species',
+                    name: 'الأنواع',
 
                     data: levels.map(
                         ([, value]) => Number(value)
@@ -428,12 +446,12 @@ async function loadStatistics() {
 
         showChartMessage(
             'species-category-chart',
-            'Unable to load statistics.'
+            'تعذّر تحميل الإحصاءات.'
         );
 
         showChartMessage(
             'species-danger-chart',
-            'Unable to load statistics.'
+            'تعذّر تحميل الإحصاءات.'
         );
 
         console.error('Species statistics error:', error);
@@ -481,12 +499,12 @@ async function loadSpecies(page = 1) {
 
     speciesItems.clear();
 
-    tableState('Loading species...');
+    tableState('جارٍ تحميل الأنواع…');
 
     $('species-pagination').replaceChildren();
 
     $('species-pagination-info').textContent =
-        'Loading...';
+        'جارٍ التحميل…';
 
     try {
         const response = await api.get(endpoint, {
@@ -519,15 +537,15 @@ async function loadSpecies(page = 1) {
         if (version !== requestVersion) return;
 
         tableState(
-            error.response?.data?.message ||
-            'Unable to load species.'
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
+            'تعذّر تحميل الأنواع.'
         );
 
         $('species-pagination-info').textContent =
-            'Request failed';
+            'تعذّر إتمام الطلب';
 
         const retry = element(
-            'button', 'btn-secondary', 'Try Again'
+            'button', 'btn-secondary', 'إعادة المحاولة'
         );
 
         retry.type = 'button';
@@ -549,7 +567,7 @@ function renderTable(items) {
     tableBody.replaceChildren();
 
     if (!items.length) {
-        tableState('No species found.');
+        tableState('لا توجد أنواع مطابقة.');
         return;
     }
 
@@ -583,7 +601,7 @@ function renderTable(items) {
         const category = element(
             'div',
             '',
-            item.category?.name ?? 'Unknown'
+            item.category?.name ?? 'غير معروف'
         );
 
         if (
@@ -594,7 +612,7 @@ function renderTable(items) {
                 element(
                     'span',
                     'table-subtitle text-warning',
-                    'Inactive Category'
+                    'تصنيف غير نشط'
                 )
             );
         }
@@ -608,8 +626,8 @@ function renderTable(items) {
         cell(
             row,
             boolean(item.article_exists)
-                ? badge('Available', 'success')
-                : badge('No Article', 'neutral')
+                ? badge('متاح', 'success')
+                : badge('بلا مقال', 'neutral')
         );
 
         // Published Status
@@ -622,14 +640,14 @@ function renderTable(items) {
             actionButton(
                 'view',
                 'eye',
-                'View species',
+                'عرض النوع',
                 item.id
             ),
 
             actionButton(
                 'edit',
                 'pencil',
-                'Edit species',
+                'تعديل النوع',
                 item.id
             ),
 
@@ -640,8 +658,8 @@ function renderTable(items) {
                     : 'eye',
 
                 boolean(item.is_published)
-                    ? 'Unpublish species'
-                    : 'Publish species',
+                    ? 'إلغاء نشر النوع'
+                    : 'نشر النوع',
 
                 item.id
             )
@@ -650,7 +668,7 @@ function renderTable(items) {
         const deleteButton = actionButton(
             'delete',
             'trash-2',
-            'Delete species',
+            'حذف النوع',
             item.id
         );
 
@@ -658,7 +676,7 @@ function renderTable(items) {
             deleteButton.disabled = true;
 
             deleteButton.title =
-                'Cannot delete species with an associated article';
+                'يتعذّر حذف نوع مرتبط بمقال';
         }
 
         actions.appendChild(deleteButton);
@@ -682,8 +700,8 @@ function renderPagination(data) {
     container.replaceChildren();
 
     $('species-pagination-info').textContent =
-        `Showing ${data.from ?? 0}–${data.to ?? 0} ` +
-        `of ${data.total} species`;
+        `عرض الأنواع من ${number(data.from ?? 0)} إلى ${number(data.to ?? 0)} ` +
+        `من أصل ${number(data.total)}`;
 
     if (!data.total) return;
 
@@ -709,7 +727,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Previous',
+        'السابق',
         currentPage - 1,
         currentPage <= 1
     );
@@ -731,7 +749,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Next',
+        'التالي',
         currentPage + 1,
         currentPage >= data.last_page
     );
@@ -763,9 +781,9 @@ function displayErrors(error) {
     const body = error.response?.data;
 
     $('species-form-error').textContent =
-        body?.message ||
+        (responseMessages.get(body?.message) ?? body?.message) ||
         error.message ||
-        'Unable to save species.';
+        'تعذّر حفظ النوع.';
 
     $('species-form-error').hidden = false;
 
@@ -838,7 +856,7 @@ function previewImage() {
     if (!validImage(file)) {
         displayErrors(
             new Error(
-                'Choose a JPG, PNG or WEBP image up to 5 MB.'
+                'اختر صورة بصيغة JPG أو PNG أو WEBP بحجم لا يتجاوز ٥ ميغابايت.'
             )
         );
 
@@ -852,7 +870,7 @@ function previewImage() {
     const image = document.createElement('img');
 
     image.src = previewUrl;
-    image.alt = 'Selected species image';
+    image.alt = 'صورة النوع المختارة';
     image.className = 'report-image';
 
     imagePreview.replaceChildren(image);
@@ -880,10 +898,10 @@ async function openForm(item = null) {
         existingImage = item?.image ?? null;
 
         $('species-form-title').textContent =
-            item ? 'Edit Species' : 'Add Species';
+            item ? 'تعديل النوع' : 'إضافة نوع';
 
         $('save-species').textContent =
-            item ? 'Save Changes' : 'Create Species';
+            item ? 'حفظ التغييرات' : 'إنشاء النوع';
 
         $('species-slug-wrapper').hidden = !item;
 
@@ -910,8 +928,8 @@ async function openForm(item = null) {
 
     } catch (error) {
         showError(
-            error.response?.data?.message ||
-            'Unable to load species categories.'
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
+            'تعذّر تحميل تصنيفات الأنواع.'
         );
 
     } finally {
@@ -935,7 +953,7 @@ async function saveSpecies(event) {
 
     if (!categoryId) {
         displayErrors(
-            new Error('Please select a category.')
+            new Error('يرجى اختيار تصنيف.')
         );
         return;
     }
@@ -944,7 +962,7 @@ async function saveSpecies(event) {
 
     if (file && !validImage(file)) {
         displayErrors(
-            new Error('Invalid image type or size.')
+            new Error('صيغة الصورة أو حجمها غير مدعوم.')
         );
         return;
     }
@@ -957,7 +975,7 @@ async function saveSpecies(event) {
     mutating = true;
 
     button.disabled = true;
-    button.textContent = 'Saving...';
+    button.textContent = 'جارٍ الحفظ…';
 
     // Multipart payload
     const payload = new FormData();
@@ -1014,7 +1032,7 @@ async function saveSpecies(event) {
 
         formModal.close();
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshPage(creating ? 1 : currentPage);
 
@@ -1028,8 +1046,8 @@ async function saveSpecies(event) {
         button.disabled = false;
 
         button.textContent = creating
-            ? 'Create Species'
-            : 'Save Changes';
+            ? 'إنشاء النوع'
+            : 'حفظ التغييرات';
     }
 }
 
@@ -1062,7 +1080,7 @@ async function viewSpecies(id) {
     const content = $('species-details-content');
 
     content.textContent =
-        'Loading species details...';
+        'جارٍ تحميل تفاصيل النوع…';
 
     detailsModal.showModal();
 
@@ -1106,39 +1124,39 @@ async function viewSpecies(id) {
         );
 
         const fields = [
-            ['Species ID', `#${item.id}`],
+            ['معرّف النوع', `#${item.id}`],
 
-            ['Category', item.category?.name],
+            ['التصنيف', item.category?.name],
 
             [
-                'Category Status',
+                'حالة التصنيف',
                 item.category
                     ? badge(
                         boolean(item.category.is_active)
-                            ? 'Active'
-                            : 'Inactive',
+                            ? 'نشط'
+                            : 'غير نشط',
 
                         boolean(item.category.is_active)
                             ? 'success'
                             : 'danger'
                     )
-                    : 'Unknown'
+                    : 'غير معروف'
             ],
 
-            ['Danger Level', dangerBadge(item.danger_level)],
+            ['مستوى الخطورة', dangerBadge(item.danger_level)],
 
-            ['Published Status', publishedBadge(item.is_published)],
+            ['حالة النشر', publishedBadge(item.is_published)],
 
-            ['Slug', item.slug],
+            ['معرّف الرابط', item.slug],
 
             [
-                'Associated Article',
-                item.article?.title || 'No article available'
+                'المقال المرتبط',
+                item.article?.title || 'لا يوجد مقال متاح'
             ],
 
-            ['Created Date', date(item.created_at)],
+            ['تاريخ الإنشاء', date(item.created_at)],
 
-            ['Last Updated', date(item.updated_at)]
+            ['آخر تحديث', date(item.updated_at)]
         ];
 
         fields.forEach(([title, value]) => {
@@ -1154,7 +1172,7 @@ async function viewSpecies(id) {
                 element(
                     'h3',
                     'mb-3 mt-5 font-semibold text-heading',
-                    'Article Description'
+                    'وصف المقال'
                 )
             );
 
@@ -1174,7 +1192,7 @@ async function viewSpecies(id) {
         ) return;
 
         content.textContent =
-            'Unable to load species details.';
+            'تعذّر تحميل تفاصيل النوع.';
     }
 }
 
@@ -1190,13 +1208,13 @@ async function togglePublished(item) {
 
     const publish = !boolean(item.is_published);
 
-    const action = publish ? 'Publish' : 'Unpublish';
+    const action = publish ? 'نشر' : 'إلغاء النشر';
 
     try {
         const confirmed = await confirmAction(
-            `${action} Species?`,
-            `${action} ${item.name}?`,
-            `Yes, ${action.toLowerCase()}`
+            `${action} النوع؟`,
+            `هل تريد ${action} \u2068${item.name}\u2069؟`,
+            `${action}`
         );
 
         if (!confirmed) return;
@@ -1208,14 +1226,14 @@ async function togglePublished(item) {
 
         responseData(response);
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshPage();
 
     } catch (error) {
         showError(
-            error.response?.data?.message ||
-            'Unable to change publish status.'
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
+            'تعذّر تغيير حالة النشر.'
         );
 
     } finally {
@@ -1233,7 +1251,7 @@ async function deleteSpecies(item) {
 
     if (boolean(item.article_exists)) {
         showError(
-            'Cannot delete species with an associated article.'
+            'يتعذّر حذف نوع مرتبط بمقال.'
         );
         return;
     }
@@ -1242,9 +1260,9 @@ async function deleteSpecies(item) {
 
     try {
         const confirmed = await confirmAction(
-            'Delete Species?',
-            `Permanently delete ${item.name}? This action cannot be undone.`,
-            'Yes, delete'
+            'حذف النوع؟',
+            `هل تريد حذف \u2068${item.name}\u2069 نهائيًا؟ لا يمكن التراجع عن هذا الإجراء.`,
+            'نعم، احذف'
         );
 
         if (!confirmed) return;
@@ -1255,14 +1273,14 @@ async function deleteSpecies(item) {
 
         responseData(response);
 
-        showSuccess(response.data.message);
+        showSuccess(responseMessages.get(response.data.message) ?? response.data.message);
 
         await refreshPage();
 
     } catch (error) {
         showError(
-            error.response?.data?.message ||
-            'Unable to delete species.'
+            (responseMessages.get(error.response?.data?.message) ?? error.response?.data?.message) ||
+            'تعذّر حذف النوع.'
         );
 
     } finally {
@@ -1406,7 +1424,7 @@ async function initializeSpecies() {
 
         loadCategories().catch(error => {
             showError(
-                'Unable to load category filters.'
+                'تعذّر تحميل عوامل تصفية التصنيفات.'
             );
 
             console.error(error);

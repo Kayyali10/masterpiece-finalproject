@@ -155,13 +155,11 @@ class AuthController extends Controller
             // Generate API token
             $token = $user->createToken('wildguard-user-token')->plainTextToken;
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Google login successful',
-                'user' => $user,
+            return response()->view('user.auth.google-callback', [
+                'user' => $user->only(['id', 'name', 'email', 'phone']),
                 'token' => $token,
-            ], 200);
-
+            ])->header('Cache-Control', 'no-store');
+            
         } catch (\Exception $e) {
 
             return response()->json([

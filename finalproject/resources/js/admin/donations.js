@@ -66,7 +66,7 @@ function element(tag, className = '', text = '') {
 function responseData(response) {
     if (!response.data.success) {
         throw new Error(
-            response.data.message || 'Request failed.'
+            response.data.message || 'تعذّر إتمام الطلب.'
         );
     }
 
@@ -78,11 +78,24 @@ function errorMessage(error) {
 
     return body?.errors
         ? Object.values(body.errors).flat().join(' ')
-        : body?.message || error.message || 'Request failed.';
+        : body?.message || error.message || 'تعذّر إتمام الطلب.';
 }
 
+const labels = new Map([
+    ['paid', 'مدفوع'],
+    ['failed', 'فشل الدفع'],
+    ['cancelled', 'ملغى'],
+    ['refunded', 'مسترد'],
+    ['pending', 'قيد الانتظار'],
+    ['JOD', 'دينار أردني'],
+    ['card', 'بطاقة دفع'],
+    ['credit_card', 'بطاقة ائتمان'],
+    ['bank_transfer', 'تحويل مصرفي'],
+    ['cash', 'نقدًا']
+]);
+
 function label(value) {
-    return String(value ?? 'Unknown')
+    return labels.get(value) ?? String(value ?? 'غير معروف')
         .replace(/[_-]/g, ' ')
         .replace(/\b\w/g, char => char.toUpperCase());
 }
@@ -90,21 +103,21 @@ function label(value) {
 function number(value) {
     return value == null
         ? '—'
-        : Number(value).toLocaleString('en-US');
+        : Number(value).toLocaleString('ar-JO');
 }
 
 function money(amount, currency) {
     if (amount == null) return '—';
 
     const formatted = Number(amount).toLocaleString(
-        'en-US',
+        'ar-JO',
         {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
         }
     );
 
-    return `${formatted} ${currency ?? ''}`.trim();
+    return `${formatted} ${currency ? label(currency) : ''}`.trim();
 }
 
 function date(value) {
@@ -114,7 +127,7 @@ function date(value) {
 
     return Number.isNaN(parsed.getTime())
         ? '—'
-        : parsed.toLocaleString('en-US', {
+        : parsed.toLocaleString('ar-JO', {
             year: 'numeric',
             month: 'short',
             day: 'numeric',
@@ -167,7 +180,7 @@ function renderAmounts(id, items, received = false) {
             element(
                 'div',
                 'financial-empty',
-                'No transactions recorded.'
+                'لا توجد عمليات مسجّلة.'
             )
         );
 
@@ -193,7 +206,7 @@ function renderAmounts(id, items, received = false) {
             element(
                 'p',
                 'mt-2 text-sm text-muted',
-                `${number(item.donations_count)} donations`
+                `عدد التبرعات: ${number(item.donations_count)}`
             )
         );
 
@@ -204,8 +217,8 @@ function renderAmounts(id, items, received = false) {
             );
 
             [
-                ['Average', item.average_amount],
-                ['Highest', item.highest_amount]
+                ['المتوسط', item.average_amount],
+                ['الأعلى', item.highest_amount]
             ].forEach(([title, amount]) => {
                 const row = element(
                     'div',
@@ -287,14 +300,14 @@ async function loadStatistics() {
     } catch (error) {
         showChartMessage(
             'donation-status-chart',
-            'Unable to load donation statistics.'
+            'تعذّر تحميل إحصاءات التبرعات.'
         );
 
         ['received-amounts', 'refunded-amounts']
             .forEach(id => {
-                if ($(id).textContent === 'Loading...') {
+                if ($(id).textContent === 'جارٍ التحميل…') {
                     $(id).textContent =
-                        'Unable to load financial data.';
+                        'تعذّر تحميل البيانات المالية.';
                 }
             });
 
@@ -358,13 +371,13 @@ async function loadPaymentMethods() {
         fillSelect(
             'donation-method',
             [...methods.keys()].sort(),
-            'All Methods'
+            'جميع طرق الدفع'
         );
 
         fillSelect(
             'donation-currency',
             [...currencies].sort(),
-            'All Currencies'
+            'جميع العملات'
         );
 
         fillSelect(
@@ -383,7 +396,7 @@ async function loadPaymentMethods() {
     } catch (error) {
         showChartMessage(
             'payment-methods-chart',
-            'Unable to load payment methods.'
+            'تعذّر تحميل طرق الدفع.'
         );
 
         console.error(error);
@@ -407,7 +420,7 @@ async function loadMonthlyStatistics() {
         year > 2100 ||
         !currency
     ) {
-        showError('Please select a valid year and currency.');
+        showError('يرجى اختيار سنة وعملة صالحتين.');
         return;
     }
 
@@ -427,11 +440,12 @@ async function loadMonthlyStatistics() {
             'monthly-donations-chart',
 
             data.months.map(
-                item => item.month_name
+                item => new Intl.DateTimeFormat('ar-JO', { month: 'long', timeZone: 'UTC' })
+                    .format(new Date(Date.UTC(year, item.month - 1, 1)))
             ),
 
             [{
-                name: `Received (${data.currency})`,
+                name: `المبالغ المستلمة (${label(data.currency)})`,
 
                 data: data.months.map(
                     item => Number(item.total_amount)
@@ -444,7 +458,7 @@ async function loadMonthlyStatistics() {
 
         showChartMessage(
             'monthly-donations-chart',
-            'Unable to load monthly donations.'
+            'تعذّر تحميل التبرعات الشهرية.'
         );
 
         console.error(error);
@@ -476,7 +490,7 @@ function validateFilters() {
 
     if (from && to && to < from) {
         showError(
-            'End date must be after or equal to start date.'
+            'يجب أن يكون تاريخ الانتهاء في تاريخ البدء أو بعده.'
         );
 
         return false;
@@ -491,7 +505,7 @@ function validateFilters() {
         Number(max) < Number(min)
     ) {
         showError(
-            'Maximum amount must be greater than or equal to minimum amount.'
+            'يجب أن يكون الحد الأقصى للمبلغ مساويًا للحد الأدنى أو أكبر منه.'
         );
 
         return false;
@@ -519,12 +533,12 @@ function tableState(message) {
 async function loadDonations(page = 1) {
     const version = ++requestVersion;
 
-    tableState('Loading donations...');
+    tableState('جارٍ تحميل التبرعات…');
 
     $('donations-pagination').replaceChildren();
 
     $('donations-pagination-info').textContent =
-        'Loading...';
+        'جارٍ التحميل…';
 
     try {
         const response = await api.get(endpoint, {
@@ -555,12 +569,12 @@ async function loadDonations(page = 1) {
         tableState(errorMessage(error));
 
         $('donations-pagination-info').textContent =
-            'Request failed';
+            'تعذّر إتمام الطلب';
 
         const retry = element(
             'button',
             'btn-secondary',
-            'Try Again'
+            'إعادة المحاولة'
         );
 
         retry.type = 'button';
@@ -582,7 +596,7 @@ function renderTable(items) {
     tableBody.replaceChildren();
 
     if (!items.length) {
-        tableState('No donations found.');
+        tableState('لا توجد تبرعات مطابقة.');
         return;
     }
 
@@ -598,14 +612,14 @@ function renderTable(items) {
             'table-user-name',
 
             item.user?.name ||
-            `User #${item.user_id ?? '—'}`
+            `المستخدم رقم ${number(item.user_id)}`
         );
 
         donor.appendChild(
             element(
                 'span',
                 'table-subtitle',
-                item.user?.email || 'Account unavailable'
+                item.user?.email || 'الحساب غير متاح'
             )
         );
 
@@ -614,7 +628,7 @@ function renderTable(items) {
                 element(
                     'span',
                     'table-subtitle text-danger',
-                    'Deleted account'
+                    'حساب محذوف'
                 )
             );
         }
@@ -659,8 +673,8 @@ function renderTable(items) {
         view.type = 'button';
         view.dataset.id = String(item.id);
 
-        view.title = 'View donation';
-        view.setAttribute('aria-label', 'View donation');
+        view.title = 'عرض التبرع';
+        view.setAttribute('aria-label', 'عرض التبرع');
 
         const icon = element('i', 'h-4 w-4');
 
@@ -688,8 +702,8 @@ function renderPagination(data) {
     container.replaceChildren();
 
     $('donations-pagination-info').textContent =
-        `Showing ${data.from ?? 0}–${data.to ?? 0} ` +
-        `of ${data.total} donations`;
+        `عرض التبرعات من ${number(data.from ?? 0)} إلى ${number(data.to ?? 0)} ` +
+        `من أصل ${number(data.total)}`;
 
     if (!data.total) return;
 
@@ -715,7 +729,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Previous',
+        'السابق',
         currentPage - 1,
         currentPage <= 1
     );
@@ -737,7 +751,7 @@ function renderPagination(data) {
     }
 
     addButton(
-        'Next',
+        'التالي',
         currentPage + 1,
         currentPage >= data.last_page
     );
@@ -787,7 +801,7 @@ async function viewDonation(id) {
 
     const content = $('donation-details-content');
 
-    content.textContent = 'Loading donation details...';
+    content.textContent = 'جارٍ تحميل تفاصيل التبرع…';
 
     detailsModal.showModal();
 
@@ -814,7 +828,7 @@ async function viewDonation(id) {
             element(
                 'p',
                 'text-sm text-muted',
-                'Donation Amount'
+                'مبلغ التبرع'
             ),
 
             element(
@@ -828,29 +842,29 @@ async function viewDonation(id) {
 
         content.appendChild(amountCard);
 
-        detailsSection(content, 'Transaction Information', [
-            ['Donation ID', `#${item.id}`],
-            ['Currency', item.currency],
-            ['Payment Method', label(item.payment_method)],
-            ['Payment Status', statusBadge(item.payment_status)],
-            ['Transaction Reference', item.transaction_reference],
-            ['Created Date', date(item.created_at)],
-            ['Last Updated', date(item.updated_at)]
+        detailsSection(content, 'معلومات العملية', [
+            ['معرّف التبرع', `#${item.id}`],
+            ['العملة', item.currency ? label(item.currency) : item.currency],
+            ['طريقة الدفع', label(item.payment_method)],
+            ['حالة الدفع', statusBadge(item.payment_status)],
+            ['الرقم المرجعي للعملية', item.transaction_reference],
+            ['تاريخ الإنشاء', date(item.created_at)],
+            ['آخر تحديث', date(item.updated_at)]
         ]);
 
-        detailsSection(content, 'Donor Information', [
-            ['User ID', item.user_id],
-            ['Name', item.user?.name],
-            ['Email', item.user?.email],
-            ['Phone', item.user?.phone],
+        detailsSection(content, 'معلومات المتبرع', [
+            ['معرّف المستخدم', item.user_id],
+            ['الاسم', item.user?.name],
+            ['البريد الإلكتروني', item.user?.email],
+            ['الهاتف', item.user?.phone],
 
             [
-                'Account Status',
+                'حالة الحساب',
                 item.user
                     ? item.user.deleted_at
-                        ? 'Deleted'
-                        : 'Active'
-                    : 'Unavailable'
+                        ? 'محذوف'
+                        : 'نشط'
+                    : 'غير متاح'
             ]
         ]);
 

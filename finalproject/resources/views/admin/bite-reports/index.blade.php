@@ -1,7 +1,7 @@
 
 @extends('admin.layouts.app')
 
-@section('title', 'Bite Reports')
+@section('title', 'بلاغات اللدغات')
 
 @section('content')
 
@@ -9,11 +9,11 @@
 <div class="mb-6">
 
     <h1 class="text-2xl font-semibold text-heading sm:text-3xl">
-        Bite Reports
+        بلاغات اللدغات
     </h1>
 
     <p class="mt-2 text-sm text-muted">
-        Monitor and manage reported bite incidents.
+        متابعة حوادث اللدغات المبلّغ عنها وإدارتها.
     </p>
 
 </div>
@@ -26,14 +26,14 @@
 @php
 
     $cards = [
-        'total_reports' => ['Total Reports', 'heart-pulse'],
-        'pending' => ['Pending', 'clock'],
-        'under_review' => ['Under Review', 'search'],
-        'reviewed' => ['Reviewed', 'check-circle'],
-        'closed' => ['Closed', 'check-check'],
-        'medical_received' => ['Received Medical Care', 'heart-pulse'],
-        'medical_not_received' => ['No Medical Care', 'alert-circle'],
-        'medical_unknown' => ['Unknown Medical Care', 'help-circle'],
+        'total_reports' => ['إجمالي البلاغات', 'heart-pulse'],
+        'pending' => ['قيد الانتظار', 'clock'],
+        'under_review' => ['قيد المراجعة', 'search'],
+        'reviewed' => ['تمت المراجعة', 'check-circle'],
+        'closed' => ['مغلق', 'check-check'],
+        'medical_received' => ['تلقّوا رعاية طبية', 'heart-pulse'],
+        'medical_not_received' => ['لم يتلقوا رعاية طبية', 'alert-circle'],
+        'medical_unknown' => ['الرعاية الطبية غير معروفة', 'help-circle'],
     ];
 
 @endphp
@@ -77,7 +77,7 @@
     <div class="dashboard-card">
 
         <h2 class="text-lg font-semibold text-heading">
-            Reports by Creature Type
+            البلاغات حسب نوع الكائن
         </h2>
 
         <div id="report-types-chart"
@@ -88,7 +88,7 @@
     <div class="dashboard-card">
 
         <h2 class="text-lg font-semibold text-heading">
-            Reports by Governorate
+            البلاغات حسب المحافظة
         </h2>
 
         <div id="report-governorates-chart"
@@ -106,7 +106,7 @@
 <section class="dashboard-card">
 
     <h2 class="mb-5 text-lg font-semibold text-heading">
-        All Bite Reports
+        جميع بلاغات اللدغات
     </h2>
 
 
@@ -118,7 +118,7 @@
         <div>
 
             <label for="report-search" class="filter-label">
-                Search
+                بحث
             </label>
 
             <input id="report-search"
@@ -126,7 +126,7 @@
                    type="search"
                    maxlength="255"
                    class="form-input"
-                   placeholder="Search reports...">
+                   placeholder="ابحث في البلاغات…">
 
         </div>
 
@@ -135,18 +135,18 @@
         <div>
 
             <label for="report-status" class="filter-label">
-                Status
+                الحالة
             </label>
 
             <select id="report-status"
                     name="status"
                     class="form-input">
 
-                <option value="">All Statuses</option>
-                <option value="pending">Pending</option>
-                <option value="under_review">Under Review</option>
-                <option value="reviewed">Reviewed</option>
-                <option value="closed">Closed</option>
+                <option value="">جميع الحالات</option>
+                <option value="pending">قيد الانتظار</option>
+                <option value="under_review">قيد المراجعة</option>
+                <option value="reviewed">تمت المراجعة</option>
+                <option value="closed">مغلق</option>
 
             </select>
 
@@ -157,14 +157,14 @@
         <div>
 
             <label for="report-creature" class="filter-label">
-                Creature Type
+                نوع الكائن
             </label>
 
             <select id="report-creature"
                     name="creature_type"
                     class="form-input">
 
-                <option value="">All Types</option>
+                <option value="">جميع الأنواع</option>
 
             </select>
 
@@ -175,14 +175,14 @@
         <div>
 
             <label for="report-governorate" class="filter-label">
-                Governorate
+                المحافظة
             </label>
 
             <select id="report-governorate"
                     name="governorate"
                     class="form-input">
 
-                <option value="">All Governorates</option>
+                <option value="">جميع المحافظات</option>
 
             </select>
 
@@ -193,16 +193,16 @@
         <div>
 
             <label for="medical-care" class="filter-label">
-                Medical Care
+                الرعاية الطبية
             </label>
 
             <select id="medical-care"
                     name="received_medical_care"
                     class="form-input">
 
-                <option value="">All</option>
-                <option value="1">Received</option>
-                <option value="0">Not Received</option>
+                <option value="">الكل</option>
+                <option value="1">تلقّى الرعاية</option>
+                <option value="0">لم تُتلقَّ الرعاية</option>
 
             </select>
 
@@ -213,7 +213,7 @@
         <div>
 
             <label for="report-from" class="filter-label">
-                Incident From
+                الحادثة من تاريخ
             </label>
 
             <input id="report-from"
@@ -228,7 +228,7 @@
         <div>
 
             <label for="report-to" class="filter-label">
-                Incident To
+                الحادثة إلى تاريخ
             </label>
 
             <input id="report-to"
@@ -243,7 +243,7 @@
         <div>
 
             <label for="reports-per-page" class="filter-label">
-                Per Page
+                عدد النتائج في الصفحة
             </label>
 
             <select id="reports-per-page"
@@ -264,11 +264,11 @@
         <div class="flex items-end gap-2">
 
             <button type="submit" class="btn-primary">
-                Apply
+                تطبيق
             </button>
 
             <button type="reset" class="btn-secondary">
-                Reset
+                إعادة ضبط
             </button>
 
         </div>
@@ -285,15 +285,15 @@
             <thead>
 
                 <tr>
-                    <th scope="col">ID</th>
-                    <th scope="col">Reported By</th>
-                    <th scope="col">Creature Type</th>
-                    <th scope="col">Location</th>
-                    <th scope="col">Incident Date</th>
-                    <th scope="col">Medical Care</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Submitted Date</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">المعرّف</th>
+                    <th scope="col">مقدّم البلاغ</th>
+                    <th scope="col">نوع الكائن</th>
+                    <th scope="col">الموقع</th>
+                    <th scope="col">تاريخ الحادثة</th>
+                    <th scope="col">الرعاية الطبية</th>
+                    <th scope="col">الحالة</th>
+                    <th scope="col">تاريخ التقديم</th>
+                    <th scope="col">الإجراءات</th>
                 </tr>
 
             </thead>
@@ -303,7 +303,7 @@
                 <tr>
 
                     <td colspan="9" class="table-state">
-                        Loading reports...
+                        جارٍ تحميل البلاغات…
                     </td>
 
                 </tr>
@@ -321,12 +321,12 @@
 
         <p id="reports-pagination-info"
            class="text-sm text-muted">
-            Loading...
+            جارٍ التحميل…
         </p>
 
         <nav id="reports-pagination"
              class="pagination-buttons"
-             aria-label="Reports pagination"></nav>
+             aria-label="التنقل بين صفحات البلاغات"></nav>
 
     </div>
 
@@ -345,13 +345,13 @@
 
         <h2 id="report-details-title"
             class="text-xl font-semibold text-heading">
-            Bite Report Details
+            تفاصيل بلاغ اللدغة
         </h2>
 
         <button type="button"
                 class="modal-close"
                 data-close-dialog="report-details-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
 
             <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -368,7 +368,7 @@
                 class="btn-secondary"
                 data-close-dialog="report-details-modal">
 
-            Close
+            إغلاق
 
         </button>
 
@@ -389,13 +389,13 @@
 
         <h2 id="report-status-title"
             class="text-xl font-semibold text-heading">
-            Update Report Status
+            تحديث حالة البلاغ
         </h2>
 
         <button type="button"
                 class="modal-close"
                 data-close-dialog="report-status-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
 
             <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -413,7 +413,7 @@
             <div>
 
                 <label for="new-report-status" class="form-label">
-                    New Status
+                    الحالة الجديدة
                 </label>
 
                 <select id="new-report-status"
@@ -424,8 +424,7 @@
 
             <div class="form-warning-box">
 
-                The user will receive a notification when
-                the report status changes.
+                سيتلقى المستخدم إشعارًا عند تغيير حالة البلاغ.
 
             </div>
 
@@ -442,7 +441,7 @@
                     class="btn-secondary"
                     data-close-dialog="report-status-modal">
 
-                Cancel
+                إلغاء
 
             </button>
 
@@ -450,7 +449,7 @@
                     id="save-report-status"
                     class="btn-primary">
 
-                Save Changes
+                حفظ التغييرات
 
             </button>
 

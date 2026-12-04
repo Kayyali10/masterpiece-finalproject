@@ -1,6 +1,6 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 
 <head>
 
@@ -9,7 +9,7 @@
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
 
-    <title>@yield('title', 'Dashboard') | WildGuard</title>
+    <title>@yield('title', 'لوحة التحكم') | WildGuard</title>
 
     {{-- Initialize Dark Mode Before Rendering --}}
     <script>
@@ -44,14 +44,14 @@
         </div>
 
         <p id="admin-loading-message" class="text-muted">
-            Verifying authentication...
+            جارٍ التحقق من تسجيل الدخول…
         </p>
 
         <a href="{{ url('/admin/dashboard') }}"
            id="admin-retry"
            class="btn-primary"
            hidden>
-            Try Again
+            إعادة المحاولة
         </a>
 
     </div>
@@ -63,7 +63,7 @@
         <button id="sidebar-overlay"
                 type="button"
                 class="sidebar-overlay"
-                aria-label="Close sidebar"
+                aria-label="إغلاق القائمة الجانبية"
                 hidden>
         </button>
 

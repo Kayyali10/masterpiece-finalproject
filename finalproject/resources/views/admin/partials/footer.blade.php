@@ -7,11 +7,11 @@
 
         <p>
             &copy; {{ date('Y') }} WildGuard.
-            All rights reserved.
+            جميع الحقوق محفوظة.
         </p>
 
         <p>
-            Admin Dashboard
+            لوحة الإدارة
         </p>
 
     </div>

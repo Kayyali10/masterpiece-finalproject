@@ -1,18 +1,122 @@
 
 import '@fontsource-variable/cairo';
 import '@fontsource-variable/outfit';
+import {
+    createIcons, ShieldCheck, Moon, Sun, ShoppingBag,
+    UserRound, ChevronDown, Package, Bell, LogOut,
+    Menu, MapPin, Mail, HandHeart, Heart
+} from 'lucide';
+
+createIcons({
+    icons: {
+        ShieldCheck, Moon, Sun, ShoppingBag,
+        UserRound, ChevronDown, Package, Bell, LogOut,
+        Menu, MapPin, Mail, HandHeart, Heart
+    }
+});
 
 const root = document.documentElement;
+const header = document.getElementById('site-header');
 const themeToggle = document.getElementById('theme-toggle');
+const mobileToggle = document.getElementById('mobile-menu-toggle');
+const mobileMenu = document.getElementById('mobile-menu');
+const accountToggle = document.getElementById('account-toggle');
+const accountMenu = document.getElementById('account-menu');
+const logoutButton = document.getElementById('logout-button');
 
-function setTheme(isDark) {
-    root.classList.toggle('dark', isDark);
-    localStorage.setItem('user_theme', isDark ? 'dark' : 'light');
-    themeToggle?.setAttribute('aria-pressed', String(isDark));
-}
-
+// Theme
 themeToggle?.setAttribute('aria-pressed', String(root.classList.contains('dark')));
 
 themeToggle?.addEventListener('click', () => {
-    setTheme(!root.classList.contains('dark'));
+    const dark = root.classList.toggle('dark');
+    localStorage.setItem('user_theme', dark ? 'dark' : 'light');
+    themeToggle.setAttribute('aria-pressed', String(dark));
+});
+
+// Header Scroll
+if (header?.classList.contains('header-transparent')) {
+    const updateHeader = () => {
+        header.classList.toggle('is-scrolled', window.scrollY > 40);
+    };
+
+    updateHeader();
+    window.addEventListener('scroll', updateHeader, { passive: true });
+}
+
+// Mobile Menu
+function closeMobileMenu() {
+    if (!mobileMenu) return;
+    mobileMenu.hidden = true;
+    header.classList.remove('is-menu-open');
+    mobileToggle.setAttribute('aria-expanded', 'false');
+}
+
+mobileToggle?.addEventListener('click', () => {
+    mobileMenu.hidden = !mobileMenu.hidden;
+    header.classList.toggle('is-menu-open', !mobileMenu.hidden);
+    mobileToggle.setAttribute('aria-expanded', String(!mobileMenu.hidden));
+});
+
+mobileMenu?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', closeMobileMenu);
+});
+
+window.matchMedia('(min-width: 1280px)').addEventListener('change', closeMobileMenu);
+
+// Account
+function renderAccount() {
+    let user = null;
+    const token = sessionStorage.getItem('user_token');
+
+    try {
+        user = JSON.parse(sessionStorage.getItem('user_data'));
+    } catch {}
+
+    const loggedIn = Boolean(token && user?.id);
+    document.getElementById('guest-actions').hidden = loggedIn;
+    document.getElementById('user-actions').hidden = !loggedIn;
+    document.getElementById('mobile-login').hidden = loggedIn;
+
+    if (loggedIn) {
+        document.getElementById('header-user-name').textContent = user.name || 'حسابي';
+        document.getElementById('account-email').textContent = user.email || '';
+    }
+}
+
+renderAccount();
+
+function closeAccountMenu() {
+    accountMenu.hidden = true;
+    accountToggle.setAttribute('aria-expanded', 'false');
+}
+
+accountToggle?.addEventListener('click', () => {
+    accountMenu.hidden = !accountMenu.hidden;
+    accountToggle.setAttribute('aria-expanded', String(!accountMenu.hidden));
+});
+
+document.addEventListener('click', event => {
+    if (!event.target.closest('#user-actions')) closeAccountMenu();
+});
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+        closeAccountMenu();
+        closeMobileMenu();
+    }
+});
+
+// Logout
+logoutButton?.addEventListener('click', async () => {
+    logoutButton.disabled = true;
+
+    try {
+        const { default: api, clearAuth } = await import('./api');
+        await api.post('/logout');
+        clearAuth();
+        window.location.href = '/';
+    } catch {
+        alert('تعذر تسجيل الخروج، يرجى المحاولة مرة أخرى.');
+        logoutButton.disabled = false;
+    }
 });

@@ -1,12 +1,23 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Laravel\Socialite\Facades\Socialite;
 use App\Http\Controllers\API\User\AuthController;
+use App\Http\Controllers\Web\User\HomeController;
 
+// User Web Routes
+Route::middleware('locale')->group(function () {
 
-Route::get('/', function () {
-    return view('welcome');
+    Route::get('/', [HomeController::class, 'index'])
+        ->name('user.home');
+
+    Route::get('/login', function () {
+        return view('user.auth.login');
+    })->name('user.login');
+
+    Route::get('/register', function () {
+        return view('user.auth.register');
+    })->name('user.register');
 });
 
 // Google Authentication
@@ -20,10 +31,11 @@ Route::get('/auth/google/callback', [
     'googleCallback'
 ]);
 
-
+// Language
 Route::post('/language/{locale}', function (string $locale) {
     return back()->withCookie(cookie('user_locale', $locale, 525600));
 })->whereIn('locale', ['ar', 'en'])->name('user.language');
+
 
 // Admin Web Routes
 Route::prefix('admin')->name('admin.')->group(function () {

@@ -1,7 +1,7 @@
 
 @extends('admin.layouts.app')
 
-@section('title', 'Species Management')
+@section('title', 'إدارة الأنواع')
 
 @section('content')
 
@@ -10,11 +10,11 @@
 
     <div>
         <h1 class="text-2xl font-semibold text-heading sm:text-3xl">
-            Species Management
+            إدارة الأنواع
         </h1>
 
         <p class="mt-2 text-sm text-muted">
-            Manage the WildGuard wildlife species directory.
+            إدارة دليل أنواع الحياة البرية في WildGuard.
         </p>
     </div>
 
@@ -24,7 +24,7 @@
            class="btn-secondary">
 
             <i data-lucide="layers" class="h-5 w-5"></i>
-            Manage Categories
+            إدارة التصنيفات
 
         </a>
 
@@ -33,7 +33,7 @@
                 class="btn-primary">
 
             <i data-lucide="plus" class="h-5 w-5"></i>
-            Add Species
+            إضافة نوع
 
         </button>
 
@@ -45,11 +45,11 @@
 {{-- Statistics Cards --}}
 @php
     $cards = [
-        'total_species' => ['Total Species', 'bug'],
-        'published' => ['Published', 'eye'],
-        'unpublished' => ['Unpublished', 'eye-off'],
-        'with_articles' => ['With Articles', 'book-open'],
-        'without_articles' => ['Without Articles', 'book-open'],
+        'total_species' => ['إجمالي الأنواع', 'bug'],
+        'published' => ['منشور', 'eye'],
+        'unpublished' => ['غير منشور', 'eye-off'],
+        'with_articles' => ['لها مقالات', 'book-open'],
+        'without_articles' => ['بلا مقالات', 'book-open'],
     ];
 @endphp
 
@@ -89,11 +89,11 @@
     <div class="dashboard-card">
 
         <h2 class="text-lg font-semibold text-heading">
-            Species by Category
+            الأنواع حسب التصنيف
         </h2>
 
         <p class="mt-1 text-sm text-muted">
-            Distribution across all wildlife categories.
+            توزيع الأنواع على تصنيفات الحياة البرية.
         </p>
 
         <div id="species-category-chart"
@@ -104,11 +104,11 @@
     <div class="dashboard-card">
 
         <h2 class="text-lg font-semibold text-heading">
-            Species by Danger Level
+            الأنواع حسب مستوى الخطورة
         </h2>
 
         <p class="mt-1 text-sm text-muted">
-            Classification by danger level.
+            التصنيف حسب مستوى الخطورة.
         </p>
 
         <div id="species-danger-chart"
@@ -123,14 +123,14 @@
 <section class="dashboard-card">
 
     <h2 class="mb-5 text-lg font-semibold text-heading">
-        Species Directory
+        دليل الأنواع
     </h2>
 
     <form id="species-filters" class="management-filters">
 
         <div>
             <label for="species-search" class="filter-label">
-                Search
+                بحث
             </label>
 
             <input id="species-search"
@@ -138,20 +138,20 @@
                    type="search"
                    maxlength="150"
                    class="form-input"
-                   placeholder="Name, scientific name or category...">
+                   placeholder="ابحث بالاسم أو الاسم العلمي أو التصنيف…">
         </div>
 
         {{-- Dynamic Categories --}}
         <div>
             <label for="category-filter" class="filter-label">
-                Category
+                التصنيف
             </label>
 
             <select id="category-filter"
                     name="category_id"
                     class="form-input">
 
-                <option value="">All Categories</option>
+                <option value="">جميع التصنيفات</option>
 
             </select>
         </div>
@@ -159,18 +159,18 @@
         {{-- Danger Level --}}
         <div>
             <label for="danger-filter" class="filter-label">
-                Danger Level
+                مستوى الخطورة
             </label>
 
             <select id="danger-filter"
                     name="danger_level"
                     class="form-input">
 
-                <option value="">All Levels</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="critical">Critical</option>
+                <option value="">جميع المستويات</option>
+                <option value="low">منخفض</option>
+                <option value="medium">متوسط</option>
+                <option value="high">مرتفع</option>
+                <option value="critical">حرج</option>
 
             </select>
         </div>
@@ -178,16 +178,16 @@
         {{-- Published Status --}}
         <div>
             <label for="published-filter" class="filter-label">
-                Published Status
+                حالة النشر
             </label>
 
             <select id="published-filter"
                     name="is_published"
                     class="form-input">
 
-                <option value="">All Statuses</option>
-                <option value="1">Published</option>
-                <option value="0">Unpublished</option>
+                <option value="">جميع الحالات</option>
+                <option value="1">منشور</option>
+                <option value="0">غير منشور</option>
 
             </select>
         </div>
@@ -195,7 +195,7 @@
         {{-- Per Page --}}
         <div>
             <label for="species-per-page" class="filter-label">
-                Per Page
+                عدد النتائج في الصفحة
             </label>
 
             <select id="species-per-page"
@@ -213,11 +213,11 @@
         <div class="flex items-end gap-2">
 
             <button type="submit" class="btn-primary">
-                Apply
+                تطبيق
             </button>
 
             <button type="reset" class="btn-secondary">
-                Reset
+                إعادة ضبط
             </button>
 
         </div>
@@ -232,21 +232,21 @@
 
             <thead>
                 <tr>
-                    <th scope="col">ID</th>
-                    <th scope="col">Image</th>
-                    <th scope="col">Species Name</th>
-                    <th scope="col">Category</th>
-                    <th scope="col">Danger Level</th>
-                    <th scope="col">Article</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Actions</th>
+                    <th scope="col">المعرّف</th>
+                    <th scope="col">الصورة</th>
+                    <th scope="col">اسم النوع</th>
+                    <th scope="col">التصنيف</th>
+                    <th scope="col">مستوى الخطورة</th>
+                    <th scope="col">المقال</th>
+                    <th scope="col">الحالة</th>
+                    <th scope="col">الإجراءات</th>
                 </tr>
             </thead>
 
             <tbody id="species-table-body">
                 <tr>
                     <td colspan="8" class="table-state">
-                        Loading species...
+                        جارٍ تحميل الأنواع…
                     </td>
                 </tr>
             </tbody>
@@ -261,12 +261,12 @@
 
         <p id="species-pagination-info"
            class="text-sm text-muted">
-            Loading...
+            جارٍ التحميل…
         </p>
 
         <nav id="species-pagination"
              class="pagination-buttons"
-             aria-label="Species pagination"></nav>
+             aria-label="التنقل بين صفحات الأنواع"></nav>
 
     </div>
 
@@ -284,11 +284,11 @@
 
             <h2 id="species-form-title"
                 class="text-xl font-semibold text-heading">
-                Add Species
+                إضافة نوع
             </h2>
 
             <p class="mt-1 text-sm text-muted">
-                Manage species information.
+                إدارة معلومات النوع.
             </p>
 
         </div>
@@ -296,7 +296,7 @@
         <button type="button"
                 class="modal-close"
                 data-close-dialog="species-form-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
 
             <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -318,7 +318,7 @@
             <div>
 
                 <label for="species-name" class="form-label">
-                    Common Name *
+                    الاسم الشائع *
                 </label>
 
                 <input id="species-name"
@@ -326,7 +326,7 @@
                        type="text"
                        class="form-input"
                        maxlength="150"
-                       placeholder="Enter common name"
+                       placeholder="أدخل الاسم الشائع"
                        required>
 
                 <p data-field-error="name"
@@ -340,7 +340,7 @@
             <div>
 
                 <label for="scientific-name" class="form-label">
-                    Scientific Name *
+                    الاسم العلمي *
                 </label>
 
                 <input id="scientific-name"
@@ -348,7 +348,7 @@
                        type="text"
                        class="form-input"
                        maxlength="150"
-                       placeholder="Enter scientific name"
+                       placeholder="أدخل الاسم العلمي"
                        required>
 
                 <p data-field-error="scientific_name"
@@ -362,7 +362,7 @@
             <div>
 
                 <label for="species-category" class="form-label">
-                    Category *
+                    التصنيف *
                 </label>
 
                 <select id="species-category"
@@ -371,7 +371,7 @@
                         required>
 
                     <option value="">
-                        Select Category
+                        اختر التصنيف
                     </option>
 
                 </select>
@@ -384,8 +384,7 @@
                    class="mt-2 text-xs text-warning"
                    hidden>
 
-                    The current category is inactive.
-                    You can keep it or select an active category.
+                    التصنيف الحالي غير نشط. يمكنك الإبقاء عليه أو اختيار تصنيف نشط.
 
                 </p>
 
@@ -393,12 +392,12 @@
                    class="mt-2 text-xs text-danger"
                    hidden>
 
-                    No active categories available.
+                    لا توجد تصنيفات نشطة متاحة.
 
                     <a href="{{ route('admin.species-categories.index') }}"
                        class="underline">
 
-                        Manage categories
+                        إدارة التصنيفات
 
                     </a>
 
@@ -411,7 +410,7 @@
             <div>
 
                 <label for="species-danger" class="form-label">
-                    Danger Level *
+                    مستوى الخطورة *
                 </label>
 
                 <select id="species-danger"
@@ -419,10 +418,10 @@
                         class="form-input"
                         required>
 
-                    <option value="low">Low</option>
-                    <option value="medium">Medium</option>
-                    <option value="high">High</option>
-                    <option value="critical">Critical</option>
+                    <option value="low">منخفض</option>
+                    <option value="medium">متوسط</option>
+                    <option value="high">مرتفع</option>
+                    <option value="critical">حرج</option>
 
                 </select>
 
@@ -437,7 +436,7 @@
             <div id="species-slug-wrapper" hidden>
 
                 <label for="species-slug" class="form-label">
-                    Slug
+                    معرّف الرابط
                 </label>
 
                 <input id="species-slug"
@@ -452,7 +451,7 @@
             <div>
 
                 <label for="species-image" class="form-label">
-                    Species Image
+                    صورة النوع
                 </label>
 
                 <input id="species-image"
@@ -462,8 +461,7 @@
 
                 <p class="mt-2 text-xs text-muted">
 
-                    JPG, JPEG, PNG or WEBP — Maximum 5 MB.
-                    Leave empty when editing to keep the current image.
+                    الصيغ المتاحة JPG وJPEG وPNG وWEBP بحجم أقصى ٥ ميغابايت. اترك الحقل فارغًا عند التعديل للإبقاء على الصورة الحالية.
 
                 </p>
 
@@ -485,7 +483,7 @@
                        type="checkbox"
                        class="h-4 w-4 accent-primary">
 
-                Publish Species
+                نشر النوع
 
             </label>
 
@@ -502,13 +500,13 @@
             <button type="button"
                     class="btn-secondary"
                     data-close-dialog="species-form-modal">
-                Cancel
+                إلغاء
             </button>
 
             <button id="save-species"
                     type="submit"
                     class="btn-primary">
-                Create Species
+                إنشاء النوع
             </button>
 
         </div>
@@ -527,13 +525,13 @@
 
         <h2 id="species-details-title"
             class="text-xl font-semibold text-heading">
-            Species Details
+            تفاصيل النوع
         </h2>
 
         <button type="button"
                 class="modal-close"
                 data-close-dialog="species-details-modal"
-                aria-label="Close">
+                aria-label="إغلاق">
 
             <i data-lucide="x" class="h-5 w-5"></i>
 
@@ -549,7 +547,7 @@
         <button type="button"
                 class="btn-secondary"
                 data-close-dialog="species-details-modal">
-            Close
+            إغلاق
         </button>
 
     </div>

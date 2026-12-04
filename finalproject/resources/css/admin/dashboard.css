@@ -11,7 +11,7 @@
 @theme static  {
 
     /* Font Family */
-    --font-outfit: "Outfit Variable", sans-serif;
+    --font-cairo: "Cairo Variable", sans-serif;
 
     /* Brand Colors */
     --color-primary: #14532D;
@@ -46,7 +46,7 @@
 @layer base {
 
     body {
-        @apply font-outfit bg-dashboard-bg text-heading antialiased;
+        @apply font-cairo bg-dashboard-bg text-heading antialiased;
     }
 
     button {
@@ -123,7 +123,7 @@
 
     position: fixed;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     bottom: 0;
 
     z-index: 50;
@@ -134,7 +134,7 @@
     width: var(--sidebar-current-width);
 
     background-color: var(--color-card);
-    border-right: 1px solid var(--color-border);
+    border-inline-end: 1px solid var(--color-border);
 
     transition:
         width 200ms ease,
@@ -202,9 +202,9 @@
     min-height: 100dvh;
     min-width: 0;
 
-    margin-left: var(--sidebar-current-width);
+    margin-inline-start: var(--sidebar-current-width);
 
-    transition: margin-left 200ms ease;
+    transition: margin-inline-start 200ms ease;
 
 }
 
@@ -262,7 +262,7 @@
 
 .account-dropdown {
 
-    @apply absolute right-0 top-full mt-3
+    @apply absolute end-0 top-full mt-3
            w-64 max-w-[calc(100vw-2rem)]
            overflow-hidden rounded-xl
            border border-border bg-card shadow-lg;
@@ -339,7 +339,7 @@
         width: var(--spacing-sidebar);
         max-width: 85vw;
 
-        transform: translateX(-100%);
+        transform: translateX(100%);
 
         visibility: hidden;
 
@@ -361,7 +361,7 @@
 
     .admin-main {
 
-        margin-left: 0;
+        margin-inline-start: 0;
 
     }
 
@@ -628,7 +628,7 @@
 
     position: absolute;
     top: -5px;
-    right: -5px;
+    inset-inline-end: -5px;
 
     display: flex;
     align-items: center;
@@ -657,7 +657,7 @@
 
     position: absolute;
     top: calc(100% + 14px);
-    right: 0;
+    inset-inline-end: 0;
 
     z-index: 60;
 
@@ -708,7 +708,7 @@
 
     border-bottom: 1px solid var(--color-border);
 
-    text-align: left;
+    text-align: start;
 
     transition: background-color 200ms ease;
 
@@ -1161,7 +1161,7 @@
 
         width: 100%;
 
-        padding-left: 58px;
+        padding-inline-start: 58px;
 
     }
 
@@ -1232,7 +1232,7 @@
     border-collapse: collapse;
 
     font-size: 13px;
-    text-align: left;
+    text-align: start;
 }
 
 .management-table thead {
@@ -1979,7 +1979,7 @@
     margin-top: 8px;
     color: var(--color-muted);
     font-size: 12px;
-    text-align: right;
+    text-align: end;
     font-variant-numeric: tabular-nums;
 }
 
@@ -2096,7 +2096,7 @@
     display: block;
     padding: 7px 0;
     color: var(--color-primary);
-    text-align: left;
+    text-align: start;
     font-size: 14px;
 }
 
@@ -2249,7 +2249,7 @@
     padding: 20px;
     background-color: #F0FDF4;
     border: 1px solid #BBF7D0;
-    border-left: 4px solid #16A34A;
+    border-inline-start: 4px solid #16A34A;
     border-radius: 12px;
     color: #14532D;
     font-size: 14px;
@@ -2278,7 +2278,7 @@
 .dark .contact-reply-content {
     background-color: #28543B;
     border-color: #345648;
-    border-left-color: #4ADE80;
+    border-inline-start-color: #4ADE80;
     color: #E8F3EC;
 }
 
