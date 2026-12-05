@@ -1,4 +1,3 @@
-
 @extends('user.layouts.app')
 
 @section('title', 'الرئيسية')
@@ -12,12 +11,11 @@
 
     <!-- Hero Section -->
     <section id="hero" class="hero-section">
-        <img src="{{ asset('assets/user/images/hero/hero-poster.webp') }}"
-            class="hero-media" alt="" fetchpriority="high" aria-hidden="true">
+        <img src="{{ asset('assets/user/images/hero/hero-poster.webp') }}" class="hero-media" alt="" fetchpriority="high"
+            aria-hidden="true">
 
-        <video id="hero-video" class="hero-media hero-video"
-            data-src="{{ asset('assets/user/videos/hero.mp4') }}"
-            muted loop playsinline preload="none" aria-hidden="true">
+        <video id="hero-video" class="hero-media hero-video" data-src="{{ asset('assets/user/videos/hero.mp4') }}" muted
+            loop playsinline preload="none" aria-hidden="true">
         </video>
 
         <div class="hero-overlay"></div>
@@ -44,15 +42,14 @@
                     تعرّف على كائن
                 </a>
 
-                <a href="#wildlife" class="btn hero-secondary">
+                <a href="{{ route('user.encyclopedia.index') }}" class="btn hero-secondary">
                     <i data-lucide="book-open" class="size-5"></i>
                     استكشف الموسوعة
                 </a>
             </div>
         </div>
 
-        <button id="hero-video-toggle" type="button"
-            class="hero-video-toggle" aria-label="تشغيل الفيديو" hidden>
+        <button id="hero-video-toggle" type="button" class="hero-video-toggle" aria-label="تشغيل الفيديو" hidden>
             <i data-lucide="play" id="hero-play-icon" class="size-5"></i>
             <i data-lucide="pause" id="hero-pause-icon" class="size-5" hidden></i>
         </button>
@@ -118,12 +115,10 @@
 
             <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 @forelse($categories as $category)
-                    <a href="{{ url('/encyclopedia') }}?category_id={{ $category->id }}"
-                        class="wildlife-card">
-
+                    <a href="{{ route('user.encyclopedia.index', ['category_id' => $category->id]) }}" class="wildlife-card">
                         @if($category->cover_image)
-                            <img src="{{ asset('storage/'.$category->cover_image) }}"
-                                alt="{{ $category->name }}" loading="lazy" decoding="async">
+                            <img src="{{ asset('storage/' . $category->cover_image) }}" alt="{{ $category->name }}" loading="lazy"
+                                decoding="async">
                         @else
                             <div class="wildlife-placeholder">
                                 <i data-lucide="leaf" class="size-16"></i>
@@ -155,7 +150,7 @@
             </div>
 
             <div class="mt-10 text-center">
-                <a href="{{ url('/encyclopedia') }}" class="btn-secondary">
+                <a href="{{ route('user.encyclopedia.index') }}" class="btn-secondary">
                     استكشف الموسوعة كاملة
                     <i data-lucide="arrow-left" class="size-4"></i>
                 </a>
@@ -186,10 +181,10 @@
 
                     <div class="ai-steps">
                         @foreach([
-                            ['camera', 'التقط أو ارفع صورة من مسافة آمنة'],
-                            ['scan-line', 'حلّل الصورة باستخدام الذكاء الاصطناعي'],
-                            ['book-open', 'استكشف النتائج والمعلومات المتاحة']
-                        ] as [$icon, $text])
+                                ['camera', 'التقط أو ارفع صورة من مسافة آمنة'],
+                                ['scan-line', 'حلّل الصورة باستخدام الذكاء الاصطناعي'],
+                                ['book-open', 'استكشف النتائج والمعلومات المتاحة']
+                            ] as [$icon, $text])
                             <div class="flex items-center gap-4">
                                 <span class="ai-step-icon">
                                     <i data-lucide="{{ $icon }}" class="size-5"></i>
@@ -199,7 +194,7 @@
                         @endforeach
                     </div>
 
-                    <a href="{{ url('/identify') }}" class="btn-accent mt-8">
+                    <a href="{{ route('user.identification.index') }}" class="btn-accent mt-8">
                         جرّب التعرف الذكي
                         <i data-lucide="arrow-left" class="size-4"></i>
                     </a>
@@ -211,8 +206,8 @@
                 </div>
 
                 <div class="ai-visual">
-                    <img src="{{ asset('assets/user/images/hero/hero-poster.webp') }}"
-                        alt="" loading="lazy" decoding="async">
+                    <img src="{{ asset('assets/user/images/hero/hero-poster.webp') }}" alt="" loading="lazy"
+                        decoding="async">
 
                     <div class="ai-scan-frame">
                         <i data-lucide="scan-line" class="size-16 text-[#19D39A]"></i>
@@ -257,8 +252,8 @@
                         عند تعرضها للأشعة فوق البنفسجية.
                     </p>
 
-                    <a href="https://australian.museum/learn/animals/spiders/scorpions/"
-                        target="_blank" rel="noopener noreferrer"
+                    <a href="https://australian.museum/learn/animals/spiders/scorpions/" target="_blank"
+                        rel="noopener noreferrer"
                         class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-secondary">
                         المصدر: المتحف الأسترالي
                         <i data-lucide="arrow-up-left" class="size-4"></i>
@@ -288,9 +283,8 @@
                             <strong class="text-danger">خرافة.</strong>
                             لا تحاول مص السم أو شق مكان اللدغة.
                             اطلب الرعاية الطبية الطارئة دون تأخير.
-                            <a href="https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html"
-                                target="_blank" rel="noopener noreferrer"
-                                class="mt-3 block text-sm font-semibold text-secondary">
+                            <a href="https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html" target="_blank"
+                                rel="noopener noreferrer" class="mt-3 block text-sm font-semibold text-secondary">
                                 المصدر: CDC
                             </a>
                         </div>
@@ -313,10 +307,10 @@
 
             <div class="grid gap-5 md:grid-cols-3">
                 @foreach([
-                    ['house', 'في المنزل', 'أغلق الفتحات والشقوق، وحافظ على نظافة الأماكن المحيطة بالمنزل.'],
-                    ['trees', 'في الطبيعة', 'ارتدِ أحذية مناسبة، وانتبه للأماكن التي تضع فيها يديك وقدميك.'],
-                    ['shield-alert', 'عند مواجهة كائن', 'حافظ على مسافة آمنة، ولا تحاول لمس الكائن أو الإمساك به.']
-                ] as [$icon, $title, $description])
+                        ['house', 'في المنزل', 'أغلق الفتحات والشقوق، وحافظ على نظافة الأماكن المحيطة بالمنزل.'],
+                        ['trees', 'في الطبيعة', 'ارتدِ أحذية مناسبة، وانتبه للأماكن التي تضع فيها يديك وقدميك.'],
+                        ['shield-alert', 'عند مواجهة كائن', 'حافظ على مسافة آمنة، ولا تحاول لمس الكائن أو الإمساك به.']
+                    ] as [$icon, $title, $description])
                     <article class="safety-card">
                         <span class="icon-box">
                             <i data-lucide="{{ $icon }}" class="size-6"></i>
@@ -357,12 +351,11 @@
             <div class="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 lg:grid-cols-4">
                 @forelse($products as $product)
                     <article class="home-product-card">
-                        <a href="{{ url('/store/products/'.$product->slug) }}"
-                            class="product-image-wrapper">
+                        <a href="{{ url('/store/products/' . $product->slug) }}" class="product-image-wrapper">
 
                             @if($product->image)
-                                <img src="{{ asset('storage/'.$product->image) }}"
-                                    alt="{{ $product->name }}" loading="lazy" decoding="async">
+                                <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" loading="lazy"
+                                    decoding="async">
                             @else
                                 <i data-lucide="package" class="size-16 text-muted"></i>
                             @endif
@@ -394,8 +387,7 @@
                                     @endif
                                 </div>
 
-                                <a href="{{ url('/store/products/'.$product->slug) }}"
-                                    class="btn-secondary w-full">
+                                <a href="{{ url('/store/products/' . $product->slug) }}" class="btn-secondary w-full">
                                     تفاصيل المنتج
                                 </a>
                             </div>
@@ -422,8 +414,8 @@
         <div class="site-container">
             <div class="grid items-center gap-12 lg:grid-cols-2">
                 <div class="about-visual">
-                    <img src="{{ asset('assets/user/images/hero/hero-poster.webp') }}"
-                        alt="" loading="lazy" decoding="async">
+                    <img src="{{ asset('assets/user/images/hero/hero-poster.webp') }}" alt="" loading="lazy"
+                        decoding="async">
 
                     <div class="about-visual-label">
                         <i data-lucide="leaf" class="size-8"></i>
@@ -443,11 +435,11 @@
 
                     <div class="mt-8 space-y-5">
                         @foreach([
-                            ['book-open', 'المعرفة والتوعية'],
-                            ['shield-check', 'الوقاية والسلامة'],
-                            ['sparkles', 'التكنولوجيا والابتكار'],
-                            ['leaf', 'احترام الحياة البرية']
-                        ] as [$icon, $title])
+                                ['book-open', 'المعرفة والتوعية'],
+                                ['shield-check', 'الوقاية والسلامة'],
+                                ['sparkles', 'التكنولوجيا والابتكار'],
+                                ['leaf', 'احترام الحياة البرية']
+                            ] as [$icon, $title])
                             <div class="flex items-center gap-4">
                                 <span class="icon-box size-10">
                                     <i data-lucide="{{ $icon }}" class="size-5"></i>
@@ -496,20 +488,30 @@
 
             @php
                 $faqs = [
-                    ['هل أحتاج إلى حساب لاستخدام WildGuard؟',
-                    'يمكنك تصفح الموسوعة والمتجر دون تسجيل الدخول، بينما تتطلب خدمات البلاغات والطلبات حسابًا.'],
+                    [
+                        'هل أحتاج إلى حساب لاستخدام WildGuard؟',
+                        'يمكنك تصفح الموسوعة والمتجر دون تسجيل الدخول، بينما تتطلب خدمات البلاغات والطلبات حسابًا.'
+                    ],
 
-                    ['هل التعرف بالذكاء الاصطناعي دقيق دائمًا؟',
-                    'لا، النتائج تقديرية وقد تكون خاطئة. لا تعتمد عليها لتأكيد أن الكائن غير خطر.'],
+                    [
+                        'هل التعرف بالذكاء الاصطناعي دقيق دائمًا؟',
+                        'لا، النتائج تقديرية وقد تكون خاطئة. لا تعتمد عليها لتأكيد أن الكائن غير خطر.'
+                    ],
 
-                    ['كيف يمكنني الإبلاغ عن كائن؟',
-                    'من خلال تسجيل الدخول وفتح صفحة الإبلاغ وإضافة الموقع والتفاصيل والصورة إن أمكن بأمان.'],
+                    [
+                        'كيف يمكنني الإبلاغ عن كائن؟',
+                        'من خلال تسجيل الدخول وفتح صفحة الإبلاغ وإضافة الموقع والتفاصيل والصورة إن أمكن بأمان.'
+                    ],
 
-                    ['ما طرق الدفع المتاحة في المتجر؟',
-                    'الدفع عند الاستلام هو طريقة الدفع المعتمدة حاليًا.'],
+                    [
+                        'ما طرق الدفع المتاحة في المتجر؟',
+                        'الدفع عند الاستلام هو طريقة الدفع المعتمدة حاليًا.'
+                    ],
 
-                    ['هل WildGuard بديل عن خدمات الطوارئ؟',
-                    'لا، المنصة مخصصة للمعرفة والتوعية والبلاغات، وليست خدمة طوارئ أو بديلًا عن الرعاية الطبية.'],
+                    [
+                        'هل WildGuard بديل عن خدمات الطوارئ؟',
+                        'لا، المنصة مخصصة للمعرفة والتوعية والبلاغات، وليست خدمة طوارئ أو بديلًا عن الرعاية الطبية.'
+                    ],
                 ];
             @endphp
 
@@ -584,27 +586,24 @@
                         </a>
                     </div>
 
-                    <div id="contact-result" role="status"
-                        class="mb-5 rounded-button p-3 text-sm" hidden>
+                    <div id="contact-result" role="status" class="mb-5 rounded-button p-3 text-sm" hidden>
                     </div>
 
                     <form id="contact-form" class="space-y-5">
                         <div>
                             <label for="contact-name" class="form-label">الاسم الكامل</label>
-                            <input id="contact-name" class="form-input"
-                                type="text" autocomplete="name" readonly>
+                            <input id="contact-name" class="form-input" type="text" autocomplete="name" readonly>
                         </div>
 
                         <div>
                             <label for="contact-email" class="form-label">البريد الإلكتروني</label>
-                            <input id="contact-email" class="form-input"
-                                type="email" dir="ltr" autocomplete="email" readonly>
+                            <input id="contact-email" class="form-input" type="email" dir="ltr" autocomplete="email"
+                                readonly>
                         </div>
 
                         <div>
                             <label for="contact-message" class="form-label">رسالتك</label>
-                            <textarea id="contact-message" name="message"
-                                class="form-input min-h-36 resize-y"
+                            <textarea id="contact-message" name="message" class="form-input min-h-36 resize-y"
                                 maxlength="2000" placeholder="اكتب رسالتك هنا..." required></textarea>
                         </div>
 

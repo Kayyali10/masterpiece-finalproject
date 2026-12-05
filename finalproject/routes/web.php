@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -18,6 +17,18 @@ Route::middleware('locale')->group(function () {
     Route::get('/register', function () {
         return view('user.auth.register');
     })->name('user.register');
+
+    Route::get('/encyclopedia', function () {
+        return view('user.encyclopedia.index');
+    })->name('user.encyclopedia.index');
+
+    Route::get('/encyclopedia/{slug}', function (string $slug) {
+        return view('user.encyclopedia.show', compact('slug'));
+    })->name('user.encyclopedia.show');
+
+    Route::get('/identify', function () {
+        return view('user.identification.index');
+    })->name('user.identification.index');
 });
 
 // Google Authentication
@@ -89,30 +100,30 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
     // Store Dashboard
     Route::get('/store-dashboard', function () {
-    return view('admin.store-dashboard.index');
+        return view('admin.store-dashboard.index');
     })->name('store-dashboard.index');
 
     //Product Categories
     Route::get('/product-categories', function () {
-    return view('admin.product-categories.index');
+        return view('admin.product-categories.index');
     })->name('product-categories.index');
 
 
     //products
-    Route::get('/products', function(){
-      return view('admin.products.index');
+    Route::get('/products', function () {
+        return view('admin.products.index');
     })->name('products.index');
 
     // orders
     Route::get('/orders', function () {
-    return view('admin.orders.index');
+        return view('admin.orders.index');
     })->name('orders.index');
 
     //payments
     Route::get('/payments', function () {
-    return view('admin.payments.index');
+        return view('admin.payments.index');
     })->name('payments.index');
 
-    
+
 
 });

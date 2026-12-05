@@ -3,8 +3,8 @@
     $isHome = request()->routeIs('user.home');
     $links = [
         ['label' => 'الرئيسية', 'url' => route('user.home')],
-        ['label' => 'الموسوعة', 'url' => route('user.home').'#wildlife'],
-        ['label' => 'التعرف الذكي', 'url' => route('user.home').'#ai'],
+        ['label' => 'الموسوعة', 'url' => route('user.encyclopedia.index')],
+        ['label' => 'التعرف الذكي', 'url' => route('user.identification.index')],
         ['label' => 'البلاغات', 'url' => route('user.home').'#services'],
         ['label' => 'المتجر', 'url' => route('user.home').'#products'],
         ['label' => 'ادعم المبادرة', 'url' => route('user.home').'#support'],

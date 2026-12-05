@@ -35,10 +35,28 @@ return [
         ],
     ],
 
-  'google' => [
-    'client_id' => env('GOOGLE_CLIENT_ID'),
-    'client_secret' => env('GOOGLE_CLIENT_SECRET'),
-    'redirect' => env('GOOGLE_REDIRECT_URI'),
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
+    'gemini' => [
+    'key' => env('GEMINI_API_KEY'),
+    'model' => env('GEMINI_MODEL'),
+    'chat_model' => env('GEMINI_CHAT_MODEL', 'gemini-3.5-flash-lite'),
+    'base_url' => 'https://generativelanguage.googleapis.com/v1beta',
+    'timeout' => (int) env('GEMINI_TIMEOUT', 45),
+    'grounding_enabled' => env('GEMINI_GROUNDING_ENABLED', false),
+    'grounding_timeout' => 25,
 ],
+
+    'gbif' => [
+        'base_url' => 'https://api.gbif.org/v2',
+        'timeout' => 5,
+        'cache_ttl' => 604800,
+    ],
+
+
 
 ];

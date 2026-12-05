@@ -19,6 +19,8 @@ use App\Http\Controllers\API\User\AddressController as UserAddressController;
 use App\Http\Controllers\API\User\CartController as UserCartController;
 use App\Http\Controllers\API\User\OrderController as UserOrderController;
 use App\Http\Controllers\API\User\PaymentController as UserPaymentController;
+use App\Http\Controllers\API\User\IdentificationController;
+use App\Http\Controllers\API\User\ChatbotController;
 
 
 // Admin Controllers
@@ -171,6 +173,14 @@ Route::prefix('user')->group(function () {
             Route::get('/', [UserPaymentController::class, 'index']);
             Route::get('/{id}', [UserPaymentController::class, 'show'])->whereNumber('id');
         });
+
+        // AI Species Identification
+        Route::post('/identify', [IdentificationController::class, 'identify'])
+            ->middleware('throttle:species-identification');
+
+        // AI Chatbot
+        Route::post('/chatbot/messages', [ChatbotController::class, 'store'])
+            ->middleware('throttle:chatbot');
     });
 });
 

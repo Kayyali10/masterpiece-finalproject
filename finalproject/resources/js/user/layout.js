@@ -120,3 +120,39 @@ logoutButton?.addEventListener('click', async () => {
         logoutButton.disabled = false;
     }
 });
+
+
+const chatbotLauncher = document.getElementById('chatbot-launcher');
+
+if (chatbotLauncher) {
+    let chatbotLoading = false;
+
+    async function loadChatbot() {
+        if (chatbotLoading) return;
+
+        chatbotLoading = true;
+        chatbotLauncher.disabled = true;
+
+        try {
+            const chatbot = await import('./chatbot.js');
+
+            chatbotLauncher.removeEventListener(
+                'click',
+                loadChatbot
+            );
+
+            chatbot.openChatbot();
+
+        } catch {
+            window.alert(
+                'تعذر تشغيل المساعد الذكي، يرجى المحاولة مرة أخرى.'
+            );
+
+        } finally {
+            chatbotLoading = false;
+            chatbotLauncher.disabled = false;
+        }
+    }
+
+    chatbotLauncher.addEventListener('click', loadChatbot);
+}

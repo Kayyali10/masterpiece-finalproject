@@ -1,0 +1,182 @@
+
+@reference "./app.css";
+
+/* Hero */
+.identify-hero {
+    @apply py-16 md:py-24;
+    background: radial-gradient(circle at 20% 20%, #164c3b, transparent 45%), #071a15;
+}
+
+.identify-hero-icon {
+    @apply inline-flex size-20 items-center justify-center rounded-full border border-[#19D39A]/25 bg-[#19D39A]/10 text-[#19D39A];
+}
+
+/* Upload */
+.identify-workspace {
+    @apply grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_340px];
+}
+
+.identify-upload-card {
+    @apply rounded-section border border-border bg-surface p-6 md:p-8;
+}
+
+.identify-guest {
+    @apply mb-6 rounded-card border border-border bg-accent-soft p-4 text-sm leading-loose;
+}
+
+.identify-drop-zone {
+    @apply rounded-section border-2 border-dashed border-border bg-background px-5 py-12 text-center transition-colors md:py-16;
+}
+
+.identify-drop-zone.is-dragging {
+    @apply border-secondary bg-accent-soft;
+}
+
+.identify-upload-icon {
+    @apply inline-flex size-20 items-center justify-center rounded-full bg-accent-soft text-primary;
+}
+
+.identify-preview {
+    @apply relative flex min-h-72 items-center justify-center overflow-hidden rounded-section bg-background;
+}
+
+.identify-preview img {
+    @apply max-h-[480px] w-full object-contain;
+}
+
+.identify-remove-image {
+    @apply absolute end-4 top-4 flex size-10 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black;
+}
+
+.identify-image-size {
+    @apply absolute bottom-4 start-4 rounded-lg bg-black/70 px-3 py-1 text-xs text-white;
+}
+
+.identify-error {
+    @apply rounded-button border border-danger/20 bg-danger/10 p-4 text-sm leading-loose text-danger;
+}
+
+/* Guide */
+.identify-guide {
+    @apply rounded-section border border-border bg-surface p-6;
+}
+
+.identify-privacy {
+    @apply mt-7 flex items-start gap-3 rounded-card bg-accent-soft p-4 text-secondary;
+}
+
+/* Loading */
+.identify-loading {
+    @apply mt-6 rounded-card border border-border bg-background p-8 text-center;
+}
+
+.identify-spinner {
+    @apply mx-auto block size-12 rounded-full border-4 border-border border-t-secondary;
+    animation: identify-spin 0.9s linear infinite;
+}
+
+@keyframes identify-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Results */
+.identify-result {
+    @apply mt-16;
+}
+
+.result-overview {
+    @apply grid overflow-hidden rounded-section border border-border bg-surface lg:grid-cols-[42%_1fr];
+}
+
+.result-image-wrapper {
+    @apply flex min-h-72 items-center justify-center bg-[#071A15];
+}
+
+.result-image-wrapper img {
+    @apply max-h-[480px] w-full object-contain;
+}
+
+.result-identity {
+    @apply min-w-0 p-6 md:p-9;
+}
+
+.result-status {
+    @apply inline-flex rounded-full border px-4 py-2 text-xs font-semibold;
+}
+
+.result-status-local {
+    @apply border-success/20 bg-success/10 text-success;
+}
+
+.result-status-external {
+    @apply border-info/20 bg-info/10 text-info;
+}
+
+.result-status-uncertain {
+    @apply border-warning/20 bg-warning/10 text-warning;
+}
+
+.result-metadata {
+    @apply mt-6 grid gap-4 border-y border-border py-5 sm:grid-cols-2;
+}
+
+.result-verification {
+    @apply mt-5 flex items-start gap-3 rounded-card bg-accent-soft p-4 text-sm leading-loose text-secondary;
+}
+
+.result-information-grid {
+    @apply grid gap-5 md:grid-cols-2;
+}
+
+.result-card {
+    @apply min-w-0 rounded-card border border-border bg-surface p-6 md:p-8;
+}
+
+.result-text {
+    @apply mt-4 whitespace-pre-wrap text-sm leading-[2.1] text-heading md:text-base;
+    overflow-wrap: anywhere;
+}
+
+.result-list {
+    @apply mt-4 list-disc space-y-2 ps-5 text-sm leading-loose;
+}
+
+.result-safety {
+    @apply rounded-card border border-warning/25 bg-warning/5 p-6 text-heading md:p-8;
+}
+
+.result-safety > div > svg {
+    @apply text-warning;
+}
+
+.alternative-item {
+    @apply rounded-button border border-border bg-background p-4;
+}
+
+.source-link {
+    @apply block break-words rounded-button border border-border p-4 text-sm font-medium text-secondary transition-colors hover:bg-accent-soft;
+}
+
+.research-citation {
+    @apply mx-1 text-xs font-bold text-secondary underline;
+}
+
+.research-suggestions-frame {
+    @apply block w-full rounded-button border border-border bg-white;
+    min-height: 200px;
+}
+
+/* Steps */
+.identify-step {
+    @apply rounded-card border border-border bg-surface p-6;
+}
+
+.step-number {
+    @apply font-english text-3xl font-bold text-secondary/30;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .identify-spinner {
+        animation: none;
+    }
+}

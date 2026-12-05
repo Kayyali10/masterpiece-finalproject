@@ -29,7 +29,7 @@
 
                 <div class="footer-links">
                     <a href="{{ route('user.home') }}">الرئيسية</a>
-                    <a href="{{ route('user.home') }}#wildlife">الموسوعة العلمية</a>
+                    <a href="{{ route('user.encyclopedia.index') }}">الموسوعة العلمية</a>
                     <a href="{{ route('user.home') }}#about">من نحن</a>
                     <a href="{{ route('user.home') }}#discover">حقائق الحياة البرية</a>
                     <a href="{{ route('user.home') }}#faq">الأسئلة الشائعة</a>
@@ -41,7 +41,7 @@
                 <h3 class="footer-title">خدماتنا</h3>
 
                 <div class="footer-links">
-                    <a href="{{ route('user.home') }}#ai">التعرف الذكي</a>
+                    <a href="{{ route('user.identification.index') }}">التعرف الذكي</a>
                     <a href="{{ route('user.home') }}#services">الإبلاغ عن كائن</a>
                     <a href="{{ route('user.home') }}#services">الإبلاغ عن لدغة</a>
                     <a href="{{ route('user.home') }}#products">متجر الحماية</a>
