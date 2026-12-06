@@ -1,14 +1,13 @@
-
 @php
     $isHome = request()->routeIs('user.home');
     $links = [
         ['label' => 'الرئيسية', 'url' => route('user.home')],
         ['label' => 'الموسوعة', 'url' => route('user.encyclopedia.index')],
         ['label' => 'التعرف الذكي', 'url' => route('user.identification.index')],
-        ['label' => 'البلاغات', 'url' => route('user.home').'#services'],
-        ['label' => 'المتجر', 'url' => route('user.home').'#products'],
-        ['label' => 'ادعم المبادرة', 'url' => route('user.home').'#support'],
-        ['label' => 'تواصل معنا', 'url' => route('user.home').'#contact'],
+        ['label' => 'البلاغات','url' => route('user.reports.index')],
+        ['label' => 'المتجر', 'url' => route('user.home') . '#products'],
+        ['label' => 'ادعم المبادرة', 'url' => route('user.home') . '#support'],
+        ['label' => 'تواصل معنا', 'url' => route('user.home') . '#contact'],
     ];
 @endphp
 
@@ -42,8 +41,8 @@
             </div>
 
             <div id="user-actions" class="relative" hidden>
-                <button id="account-toggle" type="button" class="flex items-center gap-2"
-                    aria-expanded="false" aria-controls="account-menu">
+                <button id="account-toggle" type="button" class="flex items-center gap-2" aria-expanded="false"
+                    aria-controls="account-menu">
                     <span class="account-avatar">
                         <i data-lucide="user-round" class="size-5"></i>
                     </span>
@@ -52,7 +51,8 @@
                 </button>
 
                 <div id="account-menu" class="header-dropdown" hidden>
-                    <p id="account-email" dir="ltr" class="break-all border-b border-border px-4 py-3 text-xs text-muted"></p>
+                    <p id="account-email" dir="ltr"
+                        class="break-all border-b border-border px-4 py-3 text-xs text-muted"></p>
 
                     <button type="button" class="dropdown-link" disabled>
                         <i data-lucide="user-round" class="size-4"></i>
@@ -76,8 +76,8 @@
                 </div>
             </div>
 
-            <button id="mobile-menu-toggle" type="button" class="header-icon xl:hidden"
-                aria-label="القائمة" aria-expanded="false" aria-controls="mobile-menu">
+            <button id="mobile-menu-toggle" type="button" class="header-icon xl:hidden" aria-label="القائمة"
+                aria-expanded="false" aria-controls="mobile-menu">
                 <i data-lucide="menu" class="size-6"></i>
             </button>
         </div>

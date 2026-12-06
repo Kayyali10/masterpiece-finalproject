@@ -1,0 +1,2420 @@
+
+@reference "./app.css";
+
+/* Reports Hero */
+
+.reports-hero {
+    @apply py-16 md:py-24;
+    background:
+        radial-gradient(
+            circle at 20% 20%,
+            #164C3B,
+            transparent 45%
+        ),
+        #071A15;
+}
+
+.reports-hero-icon {
+    @apply inline-flex size-20 items-center justify-center rounded-full;
+    background: rgb(25 211 154 / 10%);
+    border: 1px solid rgb(25 211 154 / 25%);
+    color: #19D39A;
+}
+
+/* Report Types */
+
+.reports-types-grid {
+    @apply grid gap-6 md:grid-cols-2 lg:gap-8;
+}
+
+.report-type-card {
+    @apply flex flex-col overflow-hidden rounded-3xl border border-border bg-surface;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.report-type-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgb(6 59 48 / 8%);
+}
+
+.report-type-image {
+    @apply relative overflow-hidden;
+    aspect-ratio: 16 / 9;
+    background: #102C24;
+}
+
+.report-type-image img {
+    @apply h-full w-full object-cover;
+    transition: transform 0.5s ease;
+}
+
+.report-type-card:hover .report-type-image img {
+    transform: scale(1.04);
+}
+
+.report-type-tag {
+    @apply absolute start-4 top-4 flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-white;
+    background: rgb(6 59 48 / 90%);
+}
+
+.report-type-content {
+    @apply flex flex-1 flex-col items-start p-6 md:p-8;
+}
+
+.report-type-icon {
+    @apply inline-flex size-14 items-center justify-center rounded-2xl bg-accent-soft text-secondary;
+}
+
+.report-type-icon-bite {
+    background: rgb(217 119 6 / 12%);
+    color: #D97706;
+}
+
+.report-type-features {
+    @apply my-7 w-full space-y-3;
+}
+
+.report-type-features li {
+    @apply flex items-center gap-3 text-sm text-heading;
+}
+
+.report-type-features svg {
+    @apply shrink-0 text-secondary;
+}
+
+/* Reports History */
+
+.reports-history-card {
+    @apply mt-8 flex items-center gap-4 rounded-2xl border border-border bg-surface p-5 transition-colors md:gap-6 md:p-7;
+}
+
+.reports-history-card:hover {
+    @apply border-secondary;
+}
+
+.reports-history-icon {
+    @apply flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-secondary md:size-16;
+}
+
+.reports-history-arrow {
+    @apply flex size-10 shrink-0 items-center justify-center rounded-full text-secondary transition-transform;
+}
+
+.reports-history-card:hover .reports-history-arrow {
+    transform: translateX(-4px);
+}
+
+/* Safety Notice */
+
+.reports-safety-notice {
+    @apply mt-6 flex items-start gap-4 rounded-2xl border p-5 md:p-6;
+    background: rgb(217 119 6 / 5%);
+    border-color: rgb(217 119 6 / 20%);
+    color: #92400E;
+}
+
+.reports-safety-notice > svg {
+    color: #D97706;
+}
+
+.dark .reports-safety-notice {
+    color: #FCD34D;
+    background: rgb(217 119 6 / 8%);
+}
+
+/* Reporting Process */
+
+.reports-process-grid {
+    @apply grid gap-5 md:grid-cols-3;
+}
+
+.reports-process-card {
+    @apply rounded-2xl border border-border bg-background p-6 md:p-7;
+}
+
+.reports-process-number {
+    @apply font-english text-3xl font-bold text-secondary/30;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .report-type-card,
+    .report-type-image img,
+    .reports-history-arrow {
+        transition: none;
+    }
+
+    .report-type-card:hover,
+    .report-type-card:hover .report-type-image img,
+    .reports-history-card:hover .reports-history-arrow {
+        transform: none;
+    }
+}
+
+
+/* Report Form Hero */
+
+.report-form-hero {
+    @apply py-10 md:py-16;
+    background:
+        radial-gradient(
+            circle at 20% 20%,
+            #164C3B,
+            transparent 45%
+        ),
+        #071A15;
+}
+
+.report-back-link {
+    @apply inline-flex items-center gap-2 text-sm font-semibold transition-colors;
+    color: #DFF9F0;
+}
+
+.report-back-link:hover {
+    color: #19D39A;
+}
+
+/* Report Workspace */
+
+.report-workspace {
+    @apply grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_320px];
+}
+
+.report-main {
+    @apply min-w-0;
+}
+
+.report-sidebar {
+    @apply min-w-0;
+}
+
+.report-workspace [hidden],
+#creature-report [hidden],
+#bite-report [hidden] {
+    display: none !important;
+}
+
+/* Guest Notice */
+
+.report-guest-notice {
+    @apply mx-auto max-w-xl rounded-3xl border border-border bg-surface p-8 text-center md:p-12;
+}
+
+/* Stepper */
+
+.report-stepper {
+    @apply mb-6 grid grid-cols-4 rounded-2xl border border-border bg-surface p-4 md:p-6;
+}
+
+.report-step {
+    @apply relative flex min-w-0 flex-col items-center gap-3 text-center;
+    isolation: isolate;
+}
+
+.report-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    inset-inline-start: calc(50% + 28px);
+    width: calc(100% - 56px);
+    height: 2px;
+    background: var(--color-border);
+    z-index: -1;
+}
+
+.report-step-icon {
+    @apply flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-background text-muted transition-colors;
+}
+
+.report-step-label {
+    @apply text-xs font-semibold text-muted md:text-sm;
+}
+
+.report-step.is-active .report-step-icon {
+    background: #063B30;
+    border-color: #063B30;
+    color: #FFFFFF;
+    box-shadow: 0 0 0 5px rgb(10 107 82 / 10%);
+}
+
+.report-step.is-active .report-step-label {
+    @apply font-bold text-secondary;
+}
+
+.report-step.is-completed .report-step-icon {
+    @apply border-secondary bg-accent-soft text-secondary;
+}
+
+.report-step.is-completed .report-step-label {
+    @apply text-secondary;
+}
+
+.report-step.is-completed::after {
+    background: #0A6B52;
+}
+
+/* Form Card */
+
+.report-form-card {
+    @apply min-w-0 rounded-3xl border border-border bg-surface p-5 md:p-8;
+    animation: report-step-enter 0.25s ease-out;
+}
+
+@keyframes report-step-enter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.report-form-card textarea {
+    min-height: 120px;
+}
+
+.report-form-card select {
+    cursor: pointer;
+}
+
+/* Form Fields */
+
+.report-optional {
+    @apply ms-2 inline-block text-xs font-normal text-muted;
+}
+
+.report-field-hint {
+    @apply mt-2 text-xs leading-loose text-muted;
+}
+
+.report-field-error {
+    @apply mt-2 text-xs font-medium leading-relaxed;
+    color: #DC2626;
+}
+
+.report-form-card .form-input[aria-invalid="true"] {
+    border-color: #DC2626;
+}
+
+.report-form-card .form-input[aria-invalid="true"]:focus {
+    box-shadow: 0 0 0 3px rgb(220 38 38 / 10%);
+}
+
+/* Creature Selection */
+
+.report-creature-options {
+    @apply mt-6 grid grid-cols-2 gap-3 md:grid-cols-4;
+}
+
+.report-creature-option {
+    @apply flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-background p-4 text-center text-sm font-semibold text-heading transition-all;
+    min-height: 125px;
+}
+
+.report-option-icon {
+    @apply flex size-14 items-center justify-center rounded-2xl border border-border bg-surface text-secondary;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.report-creature-option:hover {
+    @apply border-secondary bg-accent-soft;
+}
+
+.report-creature-option.is-selected,
+.report-creature-option[aria-pressed="true"] {
+    @apply border-secondary bg-accent-soft text-secondary;
+    box-shadow: inset 0 0 0 1px var(--color-secondary);
+}
+
+.report-creature-option.is-selected .report-option-icon,
+.report-creature-option[aria-pressed="true"] .report-option-icon {
+    background: #063B30;
+    border-color: #063B30;
+    color: #FFFFFF;
+}
+
+/* Image Upload */
+
+.report-drop-zone {
+    @apply mt-6 rounded-2xl border-2 border-dashed border-border bg-background px-5 py-10 text-center transition-colors md:py-14;
+}
+
+.report-drop-zone:hover,
+.report-drop-zone.is-dragging {
+    @apply border-secondary;
+}
+
+.report-drop-zone.is-dragging {
+    @apply bg-accent-soft;
+}
+
+.report-upload-icon {
+    @apply inline-flex size-20 items-center justify-center rounded-full bg-accent-soft text-secondary;
+}
+
+.report-image-preview {
+    @apply relative mt-6 flex items-center justify-center overflow-hidden rounded-2xl border border-border bg-background;
+    min-height: 240px;
+}
+
+.report-image-preview img {
+    @apply block w-full object-contain;
+    max-height: 420px;
+}
+
+.report-remove-image {
+    @apply absolute end-3 top-3 flex size-10 cursor-pointer items-center justify-center rounded-full text-white transition-colors;
+    background: rgb(0 0 0 / 65%);
+}
+
+.report-remove-image:hover {
+    background: rgb(0 0 0 / 90%);
+}
+
+.report-image-size {
+    @apply absolute bottom-3 start-3 rounded-lg px-3 py-1.5 text-xs text-white;
+    background: rgb(0 0 0 / 65%);
+    direction: ltr;
+}
+
+/* AI Identification */
+
+.report-ai-card {
+    @apply mt-6 flex items-start gap-4 rounded-2xl border border-border bg-background p-5;
+}
+
+.report-ai-card .icon-box {
+    color: var(--color-secondary);
+}
+
+.report-ai-loading {
+    @apply mt-4 flex items-center justify-center gap-3 rounded-xl border border-border bg-background p-5 text-sm text-muted;
+}
+
+.report-spinner {
+    @apply inline-block size-6 shrink-0 rounded-full border-2 border-border border-t-secondary;
+    animation: report-spin 0.8s linear infinite;
+}
+
+@keyframes report-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.report-ai-result {
+    @apply mt-4 rounded-2xl border border-border bg-accent-soft p-5;
+    border-inline-start: 4px solid var(--color-secondary);
+}
+
+/* Location Fields */
+
+.report-location-grid {
+    @apply mt-6 grid gap-5 md:grid-cols-2;
+}
+
+/* Leaflet Map */
+
+.report-map-section {
+    @apply mt-7 border-t border-border pt-6;
+}
+
+.report-map {
+    @apply relative mt-5 w-full overflow-hidden rounded-2xl border border-border bg-background;
+    height: 340px;
+    isolation: isolate;
+    z-index: 0;
+    direction: ltr;
+}
+
+.report-map .leaflet-control-zoom {
+    border: 1px solid rgb(0 0 0 / 12%);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgb(0 0 0 / 12%);
+}
+
+.report-map .leaflet-control-zoom a {
+    color: #063B30;
+    background: #FFFFFF;
+}
+
+.report-map .leaflet-control-zoom a:hover {
+    background: #DFF9F0;
+}
+
+.report-map .leaflet-control-attribution {
+    font-size: 10px;
+}
+
+.report-coordinate-grid {
+    @apply mt-4 grid grid-cols-2 gap-3;
+}
+
+.report-coordinate {
+    @apply min-w-0 rounded-xl border border-border bg-background p-3 text-center md:p-4;
+}
+
+.report-coordinate span {
+    @apply block font-english text-xs font-medium text-muted;
+}
+
+.report-coordinate strong {
+    @apply mt-2 block break-all font-english text-sm font-semibold text-heading;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Review Summary */
+
+.report-review {
+    @apply mt-7 rounded-2xl border border-border bg-background p-5 md:p-6;
+}
+
+.report-review-grid {
+    @apply mt-5 grid gap-3 sm:grid-cols-2;
+}
+
+.report-review-item {
+    @apply min-w-0 rounded-xl border border-border bg-surface p-4;
+}
+
+.report-review-item dt {
+    @apply text-xs font-medium text-muted;
+}
+
+.report-review-item dd {
+    @apply mt-2 text-sm font-semibold leading-loose text-heading;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.report-review-item:has([data-review="description"]),
+.report-review-item:has([data-review="symptoms"]) {
+    @apply sm:col-span-2;
+}
+
+/* Confirmation */
+
+.report-confirmation {
+    @apply mt-6 flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-background p-4;
+}
+
+.report-confirmation input {
+    @apply mt-1 size-4 shrink-0 cursor-pointer;
+    accent-color: #0A6B52;
+}
+
+.report-confirmation span {
+    @apply text-sm leading-loose text-heading;
+}
+
+/* Form Navigation */
+
+.report-form-navigation {
+    @apply mt-5 flex items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4;
+}
+
+.report-form-navigation button {
+    min-width: 110px;
+}
+
+/* Buttons */
+
+#creature-report button:disabled,
+#bite-report button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#creature-report button:focus-visible,
+#bite-report button:focus-visible {
+    outline: 2px solid #19D39A;
+    outline-offset: 3px;
+}
+
+/* General Error */
+
+.report-error {
+    @apply mt-5 rounded-xl border p-4 text-sm leading-loose;
+    background: rgb(220 38 38 / 6%);
+    border-color: rgb(220 38 38 / 20%);
+    color: #DC2626;
+}
+
+/* Sidebar */
+
+.report-guide-card {
+    @apply rounded-3xl border border-border bg-surface p-6;
+}
+
+.report-guide-icon {
+    @apply flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-secondary;
+}
+
+.report-sidebar .reports-safety-notice {
+    @apply p-4;
+}
+
+/* Success State */
+
+.report-success {
+    @apply mx-auto max-w-2xl rounded-3xl border border-border bg-surface p-8 text-center md:p-12;
+    animation: report-step-enter 0.35s ease-out;
+}
+
+.report-success-icon {
+    @apply mx-auto flex size-24 items-center justify-center rounded-full bg-accent-soft text-secondary;
+}
+
+.report-success-reference {
+    @apply mx-auto mt-7 flex max-w-xs flex-col items-center gap-2 rounded-2xl border border-border bg-background p-5;
+}
+
+.report-success-reference strong {
+    color: var(--color-secondary);
+}
+
+/* Dark Mode */
+
+.dark .report-step.is-active .report-step-icon {
+    background: #0A6B52;
+    border-color: #19D39A;
+}
+
+.dark .report-field-error,
+.dark .report-error {
+    color: #FCA5A5;
+}
+
+.dark .report-creature-option.is-selected .report-option-icon,
+.dark .report-creature-option[aria-pressed="true"] .report-option-icon {
+    background: #0A6B52;
+}
+
+.dark .report-form-card .form-input {
+    color-scheme: dark;
+}
+
+/* Tablet */
+
+@media (max-width: 1023px) {
+    .report-sidebar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .report-sidebar .reports-safety-notice {
+        margin-top: 0;
+    }
+}
+
+/* Mobile */
+
+@media (max-width: 640px) {
+    .report-stepper {
+        padding: 16px 8px;
+    }
+
+    .report-step-icon {
+        width: 36px;
+        height: 36px;
+    }
+
+    .report-step-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .report-step:not(:last-child)::after {
+        top: 18px;
+        inset-inline-start: calc(50% + 23px);
+        width: calc(100% - 46px);
+    }
+
+    .report-step-label {
+        font-size: 11px;
+    }
+
+    .report-creature-option {
+        min-height: 110px;
+        padding: 12px;
+    }
+
+    .report-map {
+        height: 280px;
+    }
+
+    .report-ai-card {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .report-form-navigation {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .report-form-navigation button {
+        min-width: 0;
+        padding-inline: 12px;
+        font-size: 12px;
+    }
+
+    .report-image-preview {
+        min-height: 180px;
+    }
+
+    .report-image-preview img {
+        max-height: 320px;
+    }
+}
+
+/* Reduced Motion */
+
+@media (prefers-reduced-motion: reduce) {
+    .report-form-card,
+    .report-success,
+    .report-spinner {
+        animation: none;
+    }
+
+    .report-step-icon,
+    .report-option-icon,
+    .report-creature-option {
+        transition: none;
+    }
+}
+
+
+/* =========================================
+   Bite Report - Emergency Notice
+========================================= */
+
+.bite-emergency-notice {
+    @apply flex items-start gap-4 rounded-2xl border p-5 md:gap-5 md:p-6;
+
+    background: rgb(220 38 38 / 5%);
+    border-color: rgb(220 38 38 / 20%);
+    border-inline-start: 4px solid #DC2626;
+    color: #991B1B;
+}
+
+.bite-emergency-icon {
+    @apply flex size-14 shrink-0 items-center justify-center rounded-2xl;
+
+    background: rgb(220 38 38 / 10%);
+    color: #DC2626;
+}
+
+.bite-emergency-notice h2 {
+    color: inherit;
+}
+
+
+/* =========================================
+   Medical Care Options
+========================================= */
+
+.bite-medical-options {
+    @apply mt-4 grid gap-3;
+}
+
+.bite-medical-option {
+    @apply relative flex cursor-pointer items-center gap-4 rounded-2xl border border-border bg-background p-4 text-heading;
+
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.bite-medical-option:hover {
+    @apply border-secondary bg-accent-soft;
+}
+
+.bite-medical-option input[type="radio"] {
+    @apply size-5 shrink-0 cursor-pointer;
+
+    accent-color: #0A6B52;
+}
+
+.bite-medical-option-icon {
+    @apply flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-secondary;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+/* Selected Medical Option */
+
+.bite-medical-option:has(input:checked) {
+    @apply border-secondary bg-accent-soft;
+
+    box-shadow: inset 0 0 0 1px var(--color-secondary);
+}
+
+.bite-medical-option:has(input:checked)
+.bite-medical-option-icon {
+    background: #063B30;
+    border-color: #063B30;
+    color: #FFFFFF;
+}
+
+.bite-medical-option:has(input:checked) strong {
+    @apply text-secondary;
+}
+
+/* Keyboard Accessibility */
+
+.bite-medical-option:has(input:focus-visible) {
+    outline: 2px solid #19D39A;
+    outline-offset: 3px;
+}
+
+.bite-medical-option:has(input:disabled) {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =========================================
+   Injury Image Privacy Notice
+========================================= */
+
+.bite-privacy-notice {
+    @apply mt-4 flex items-start gap-3 rounded-xl border border-border bg-accent-soft p-4 text-secondary;
+}
+
+.bite-privacy-notice p {
+    @apply text-xs leading-loose;
+}
+
+.bite-privacy-notice svg {
+    @apply mt-0.5 shrink-0;
+}
+
+
+/* =========================================
+   Medical Fields
+========================================= */
+
+#bite-report #report-symptoms {
+    min-height: 120px;
+}
+
+#bite-report .report-review-item:has(
+    [data-review="received_medical_care"]
+) {
+    @apply border-border;
+}
+
+#bite-report .report-review-item:has(
+    [data-review="symptoms"]
+) {
+    @apply sm:col-span-2;
+}
+
+
+/* =========================================
+   Dark Mode
+========================================= */
+
+.dark .bite-emergency-notice {
+    background: rgb(220 38 38 / 8%);
+    border-color: rgb(248 113 113 / 25%);
+    border-inline-start-color: #F87171;
+    color: #FECACA;
+}
+
+.dark .bite-emergency-icon {
+    background: rgb(248 113 113 / 12%);
+    color: #F87171;
+}
+
+.dark .bite-medical-option:has(input:checked)
+.bite-medical-option-icon {
+    background: #0A6B52;
+    border-color: #0A6B52;
+    color: #FFFFFF;
+}
+
+.dark .bite-medical-option input[type="radio"] {
+    accent-color: #19D39A;
+}
+
+.dark .bite-privacy-notice {
+    background: rgb(25 211 154 / 6%);
+    border-color: rgb(25 211 154 / 20%);
+    color: #6EE7B7;
+}
+
+
+/* =========================================
+   Responsive Design
+========================================= */
+
+@media (max-width: 640px) {
+
+    .bite-emergency-notice {
+        padding: 16px;
+        gap: 12px;
+    }
+
+    .bite-emergency-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+    }
+
+    .bite-emergency-icon svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .bite-emergency-notice h2 {
+        font-size: 16px;
+    }
+
+    .bite-emergency-notice p {
+        font-size: 12px;
+    }
+
+    .bite-medical-option {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .bite-medical-option-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .bite-medical-option-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .bite-privacy-notice {
+        padding: 12px;
+    }
+}
+
+
+/* =========================================
+   Reduced Motion
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .bite-medical-option,
+    .bite-medical-option-icon {
+        transition: none;
+    }
+}
+
+
+/* =========================================
+   My Reports - Hidden States
+========================================= */
+
+#reports-history [hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   Section Heading
+========================================= */
+
+.history-section-heading {
+    @apply mb-6 flex flex-wrap items-center justify-between gap-4;
+}
+
+.history-section-heading > div {
+    @apply min-w-0;
+}
+
+
+/* =========================================
+   Statistics Grid
+========================================= */
+
+.history-statistics-grid {
+    @apply grid grid-cols-2 gap-4 md:grid-cols-3 lg:gap-6;
+}
+
+.history-stat-card {
+    @apply min-w-0 rounded-2xl border border-border bg-surface p-4 md:p-6;
+
+    transition:
+        transform 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.history-stat-card:hover {
+    @apply border-secondary;
+
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgb(6 59 48 / 6%);
+}
+
+.history-stat-icon {
+    @apply flex size-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-secondary md:size-14;
+}
+
+.history-stat-number {
+    @apply font-english text-3xl font-bold text-heading md:text-4xl;
+
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.history-stat-icon[data-stat-icon="pending"] {
+    background: rgb(217 119 6 / 10%);
+    color: #D97706;
+}
+
+.history-stat-icon[data-stat-icon="under_review"] {
+    background: rgb(37 99 235 / 10%);
+    color: #2563EB;
+}
+
+.history-stat-icon[data-stat-icon="bite"] {
+    background: rgb(220 38 38 / 8%);
+    color: #DC2626;
+}
+
+.history-statistics-grid[aria-busy="true"]
+.history-stat-number {
+    animation: history-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes history-pulse {
+    0%,
+    100% {
+        opacity: 0.5;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+
+/* =========================================
+   Insights & Statistics Breakdown
+========================================= */
+
+.history-insights-grid {
+    @apply mt-6 grid items-start gap-6 lg:grid-cols-2;
+}
+
+.history-insight-card {
+    @apply min-w-0 rounded-2xl border border-border bg-surface p-5 md:p-6;
+}
+
+.history-breakdown {
+    @apply mt-6 space-y-5;
+}
+
+.history-breakdown-item {
+    @apply min-w-0;
+}
+
+.history-breakdown-heading {
+    @apply mb-2 flex items-center justify-between gap-3;
+}
+
+.history-breakdown-label {
+    @apply min-w-0 text-sm font-medium text-heading;
+
+    overflow-wrap: anywhere;
+}
+
+.history-breakdown-value {
+    @apply shrink-0 font-english text-xs font-semibold text-muted;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.history-progress-track {
+    @apply h-2.5 w-full overflow-hidden rounded-full bg-background;
+
+    border: 1px solid var(--color-border);
+}
+
+.history-progress-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: #0A6B52;
+
+    transition: width 0.45s ease;
+}
+
+.history-progress-fill[data-status="pending"] {
+    background: #D97706;
+}
+
+.history-progress-fill[data-status="under_review"] {
+    background: #3B82F6;
+}
+
+.history-progress-fill[data-status="confirmed"] {
+    background: #0A6B52;
+}
+
+.history-progress-fill[data-status="rejected"] {
+    background: #DC2626;
+}
+
+.history-progress-fill[data-status="resolved"] {
+    background: #10B981;
+}
+
+.history-progress-fill[data-status="reviewed"] {
+    background: #0A6B52;
+}
+
+.history-progress-fill[data-status="closed"] {
+    background: #64748B;
+}
+
+.history-breakdown-empty {
+    @apply rounded-xl border border-dashed border-border bg-background p-5 text-center text-sm text-muted;
+}
+
+
+/* =========================================
+   Medical Care Statistics
+========================================= */
+
+.history-medical-grid {
+    @apply mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3;
+}
+
+.history-medical-stat {
+    @apply flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-background p-5 text-center;
+}
+
+.history-medical-stat strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.history-medical-stat:has(
+    [data-medical-stat="received"]
+) svg {
+    color: #0A6B52;
+}
+
+.history-medical-stat:has(
+    [data-medical-stat="not_received"]
+) svg {
+    color: #D97706;
+}
+
+.history-medical-stat:has(
+    [data-medical-stat="unknown"]
+) svg {
+    color: #64748B;
+}
+
+
+/* =========================================
+   Reports Listing Container
+========================================= */
+
+.history-list-card {
+    @apply min-w-0 overflow-hidden rounded-3xl border border-border bg-surface;
+}
+
+
+/* =========================================
+   Report Type Tabs
+========================================= */
+
+.history-tabs {
+    @apply grid grid-cols-2 gap-2 border-b border-border bg-background p-3 md:p-4;
+}
+
+.history-tab {
+    @apply flex min-w-0 cursor-pointer flex-wrap items-center justify-center gap-2 rounded-xl border border-transparent p-3 text-sm font-semibold text-muted md:gap-3 md:p-4;
+
+    transition:
+        color 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.history-tab:hover {
+    @apply border-border bg-surface text-heading;
+}
+
+.history-tab.is-active,
+.history-tab[aria-selected="true"] {
+    @apply border-secondary bg-accent-soft text-secondary;
+}
+
+.history-tab-count {
+    @apply inline-flex min-w-7 items-center justify-center rounded-full border border-border bg-surface px-2 py-1 font-english text-xs font-bold;
+
+    font-variant-numeric: tabular-nums;
+}
+
+.history-tab.is-active .history-tab-count {
+    background: #063B30;
+    border-color: #063B30;
+    color: #FFFFFF;
+}
+
+
+/* =========================================
+   Filters
+========================================= */
+
+.history-filters {
+    @apply grid grid-cols-1 items-end gap-4 border-b border-border p-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:p-6;
+}
+
+.history-filters > div {
+    @apply min-w-0;
+}
+
+.history-search {
+    @apply min-w-0;
+}
+
+.history-search-input {
+    @apply relative;
+}
+
+.history-search-input > svg {
+    @apply pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted;
+
+    inset-inline-start: 14px;
+}
+
+.history-search-input .form-input {
+    padding-inline-start: 44px;
+}
+
+.history-filters .form-input {
+    width: 100%;
+    min-width: 0;
+}
+
+.history-filter-actions {
+    @apply col-span-full flex flex-wrap items-center gap-3;
+}
+
+.history-filter-actions button[type="submit"] {
+    margin-inline-start: auto;
+}
+
+#history-advanced-toggle[aria-expanded="true"] {
+    @apply border-secondary bg-accent-soft text-secondary;
+}
+
+#history-advanced-toggle svg:last-child {
+    transition: transform 0.2s ease;
+}
+
+#history-advanced-toggle[aria-expanded="true"]
+svg:last-child {
+    transform: rotate(180deg);
+}
+
+
+/* =========================================
+   Advanced Filters
+========================================= */
+
+.history-advanced-filters {
+    @apply col-span-full grid grid-cols-1 gap-4 rounded-2xl border border-border bg-background p-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 md:p-5;
+}
+
+.history-advanced-filters > div {
+    @apply min-w-0;
+}
+
+#history-date-hint {
+    @apply col-span-full mt-0;
+}
+
+#history-filter-error {
+    @apply mx-5 md:mx-6;
+}
+
+
+/* =========================================
+   Results Heading
+========================================= */
+
+.history-results-heading {
+    @apply flex items-center justify-between gap-3 px-5 pb-4 pt-5 md:px-6 md:pt-6;
+}
+
+
+/* =========================================
+   Reports Results Grid
+========================================= */
+
+.history-results-grid {
+    @apply grid items-stretch gap-4 px-5 pb-6 md:grid-cols-2 md:gap-5 md:px-6;
+}
+
+.history-results-grid:empty {
+    padding-bottom: 0;
+}
+
+
+/* =========================================
+   Report Card
+========================================= */
+
+.history-report-card {
+    @apply flex min-w-0 flex-col rounded-2xl border border-border bg-background p-5;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.history-report-card:hover {
+    @apply border-secondary;
+
+    box-shadow: 0 5px 20px rgb(6 59 48 / 5%);
+}
+
+.history-report-top {
+    @apply flex flex-wrap items-center justify-between gap-3;
+}
+
+.history-report-reference {
+    @apply font-english text-xs font-semibold text-muted;
+
+    direction: ltr;
+}
+
+.history-report-body {
+    @apply mt-5 flex items-center gap-4;
+}
+
+.history-report-icon {
+    @apply flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-secondary;
+}
+
+.history-report-card[data-report-type="bite"]
+.history-report-icon {
+    background: rgb(217 119 6 / 10%);
+    color: #D97706;
+}
+
+.history-report-title {
+    @apply mt-1 text-lg font-bold text-heading;
+
+    overflow-wrap: anywhere;
+}
+
+.history-report-description {
+    @apply mt-4 text-sm leading-loose text-muted;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+
+    overflow: hidden;
+    overflow-wrap: anywhere;
+
+    min-height: 3.5em;
+}
+
+.history-report-meta {
+    @apply my-5 grid gap-3;
+}
+
+.history-report-meta > div {
+    @apply flex min-w-0 items-center gap-2 text-xs text-muted;
+}
+
+.history-report-meta svg {
+    @apply shrink-0 text-secondary;
+}
+
+.history-report-meta span {
+    overflow-wrap: anywhere;
+}
+
+.history-report-footer {
+    @apply mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4;
+}
+
+.history-report-footer .btn-secondary {
+    @apply text-xs;
+}
+
+
+/* =========================================
+   Report Status Badges
+========================================= */
+
+.history-status-badge {
+    @apply inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold;
+
+    background: rgb(100 116 139 / 8%);
+    border-color: rgb(100 116 139 / 15%);
+    color: #64748B;
+}
+
+.history-status-badge::before {
+    content: "";
+
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.history-status-badge[data-status="pending"] {
+    background: rgb(217 119 6 / 10%);
+    border-color: rgb(217 119 6 / 15%);
+    color: #B45309;
+}
+
+.history-status-badge[data-status="under_review"] {
+    background: rgb(37 99 235 / 10%);
+    border-color: rgb(37 99 235 / 15%);
+    color: #2563EB;
+}
+
+.history-status-badge[data-status="confirmed"],
+.history-status-badge[data-status="reviewed"] {
+    background: rgb(10 107 82 / 10%);
+    border-color: rgb(10 107 82 / 15%);
+    color: #0A6B52;
+}
+
+.history-status-badge[data-status="resolved"] {
+    background: rgb(16 185 129 / 10%);
+    border-color: rgb(16 185 129 / 15%);
+    color: #047857;
+}
+
+.history-status-badge[data-status="rejected"] {
+    background: rgb(220 38 38 / 8%);
+    border-color: rgb(220 38 38 / 15%);
+    color: #DC2626;
+}
+
+.history-status-badge[data-status="closed"] {
+    background: rgb(100 116 139 / 10%);
+    border-color: rgb(100 116 139 / 15%);
+    color: #64748B;
+}
+
+
+/* =========================================
+   Loading, Error & Empty States
+========================================= */
+
+.history-state {
+    @apply flex min-h-72 flex-col items-center justify-center px-5 py-12 text-center;
+}
+
+.history-state-icon {
+    @apply flex size-20 items-center justify-center rounded-full bg-accent-soft text-secondary;
+}
+
+.history-state p {
+    max-width: 460px;
+}
+
+#history-error .history-state-icon {
+    background: rgb(220 38 38 / 8%);
+    color: #DC2626;
+}
+
+
+/* =========================================
+   Pagination
+========================================= */
+
+.history-pagination {
+    @apply flex flex-wrap items-center justify-between gap-3 border-t border-border p-5 md:p-6;
+}
+
+.history-page-numbers {
+    @apply flex flex-wrap items-center justify-center gap-2;
+}
+
+.history-page-button {
+    @apply flex size-10 cursor-pointer items-center justify-center rounded-xl border border-border bg-background font-english text-sm font-semibold text-heading;
+
+    transition:
+        background-color 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.history-page-button:hover {
+    @apply border-secondary bg-accent-soft text-secondary;
+}
+
+.history-page-button.is-active,
+.history-page-button[aria-current="page"] {
+    background: #063B30;
+    border-color: #063B30;
+    color: #FFFFFF;
+}
+
+.history-pagination-ellipsis {
+    @apply flex size-8 items-center justify-center text-muted;
+}
+
+#reports-history button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#reports-history button:focus-visible,
+#reports-history a:focus-visible {
+    outline: 2px solid #19D39A;
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   Dark Mode
+========================================= */
+
+.dark .history-stat-card:hover,
+.dark .history-report-card:hover {
+    box-shadow: 0 8px 25px rgb(0 0 0 / 15%);
+}
+
+.dark .history-stat-icon[data-stat-icon="pending"] {
+    color: #FBBF24;
+}
+
+.dark .history-stat-icon[data-stat-icon="under_review"] {
+    color: #93C5FD;
+}
+
+.dark .history-stat-icon[data-stat-icon="bite"] {
+    color: #FCA5A5;
+}
+
+.dark .history-tab.is-active .history-tab-count,
+.dark .history-page-button.is-active,
+.dark .history-page-button[aria-current="page"] {
+    background: #0A6B52;
+    border-color: #0A6B52;
+}
+
+.dark .history-progress-fill:not([data-status]) {
+    background: #19D39A;
+}
+
+.dark .history-status-badge[data-status="pending"] {
+    color: #FCD34D;
+}
+
+.dark .history-status-badge[data-status="under_review"] {
+    color: #93C5FD;
+}
+
+.dark .history-status-badge[data-status="confirmed"],
+.dark .history-status-badge[data-status="reviewed"],
+.dark .history-status-badge[data-status="resolved"] {
+    color: #6EE7B7;
+}
+
+.dark .history-status-badge[data-status="rejected"] {
+    color: #FCA5A5;
+}
+
+.dark .history-status-badge[data-status="closed"] {
+    color: #CBD5E1;
+}
+
+.dark .history-medical-stat:has(
+    [data-medical-stat="received"]
+) svg {
+    color: #6EE7B7;
+}
+
+.dark .history-medical-stat:has(
+    [data-medical-stat="not_received"]
+) svg {
+    color: #FBBF24;
+}
+
+.dark .history-medical-stat:has(
+    [data-medical-stat="unknown"]
+) svg {
+    color: #94A3B8;
+}
+
+.dark .history-filters .form-input {
+    color-scheme: dark;
+}
+
+
+/* =========================================
+   Responsive Design
+========================================= */
+
+@media (max-width: 640px) {
+
+    .history-section-heading {
+        align-items: flex-start;
+    }
+
+    .history-section-heading > button,
+    .history-section-heading > a {
+        width: 100%;
+    }
+
+    .history-statistics-grid {
+        gap: 12px;
+    }
+
+    .history-stat-card {
+        padding: 14px;
+    }
+
+    .history-stat-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .history-stat-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .history-stat-number {
+        font-size: 26px;
+    }
+
+    .history-stat-card h3 {
+        font-size: 13px;
+    }
+
+    .history-stat-card p {
+        font-size: 11px;
+    }
+
+    .history-insight-card {
+        padding: 16px;
+    }
+
+    .history-tabs {
+        padding: 10px;
+        gap: 6px;
+    }
+
+    .history-tab {
+        padding: 10px 6px;
+        font-size: 12px;
+    }
+
+    .history-tab > svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    .history-tab-count {
+        font-size: 10px;
+        min-width: 24px;
+    }
+
+    .history-filters {
+        padding: 16px;
+    }
+
+    .history-filter-actions {
+        gap: 8px;
+    }
+
+    .history-filter-actions button {
+        flex: 1;
+        font-size: 12px;
+    }
+
+    .history-filter-actions button[type="submit"] {
+        flex-basis: 100%;
+        margin-inline-start: 0;
+    }
+
+    .history-results-heading {
+        padding-inline: 16px;
+    }
+
+    .history-results-grid {
+        padding-inline: 16px;
+        gap: 14px;
+    }
+
+    .history-report-card {
+        padding: 16px;
+    }
+
+    .history-report-icon {
+        width: 46px;
+        height: 46px;
+    }
+
+    .history-report-title {
+        font-size: 16px;
+    }
+
+    .history-report-footer .btn-secondary {
+        width: 100%;
+    }
+
+    .history-pagination {
+        justify-content: center;
+        padding: 16px;
+    }
+
+    .history-page-numbers {
+        order: -1;
+        width: 100%;
+    }
+
+    .history-pagination > button {
+        flex: 1;
+        font-size: 12px;
+    }
+
+    .history-page-button {
+        width: 34px;
+        height: 34px;
+        font-size: 12px;
+    }
+}
+
+
+/* =========================================
+   Reduced Motion
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .history-stat-card,
+    .history-report-card,
+    .history-tab,
+    .history-progress-fill,
+    .history-page-button,
+    #history-advanced-toggle svg {
+        transition: none;
+    }
+
+    .history-stat-card:hover {
+        transform: none;
+    }
+
+    .history-statistics-grid[aria-busy="true"]
+    .history-stat-number {
+        animation: none;
+    }
+}
+
+
+/* =========================================
+   Report Details - Hidden States
+========================================= */
+
+#report-details [hidden] {
+    display: none !important;
+}
+
+
+/* =========================================
+   Report Overview
+========================================= */
+
+.details-overview {
+    @apply rounded-3xl border border-border bg-surface p-5 md:p-8;
+}
+
+.details-overview-heading {
+    @apply flex flex-wrap items-center gap-4 md:gap-6;
+}
+
+.details-overview-icon {
+    @apply flex size-20 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-secondary;
+}
+
+.details-overview-icon[data-report-icon="bite"] {
+    background: rgb(217 119 6 / 10%);
+    color: #D97706;
+}
+
+.details-report-title {
+    @apply mt-2 text-2xl font-extrabold text-heading md:text-3xl;
+
+    overflow-wrap: anywhere;
+}
+
+.details-overview-grid {
+    @apply mt-7 grid grid-cols-2 gap-4 border-t border-border pt-6 lg:grid-cols-4;
+}
+
+.details-overview-item {
+    @apply flex min-w-0 items-start gap-3 rounded-xl border border-border bg-background p-4;
+}
+
+.details-overview-item > svg {
+    @apply mt-0.5 shrink-0;
+}
+
+.details-value {
+    @apply mt-2 block text-sm font-semibold leading-relaxed text-heading;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   Details Layout
+========================================= */
+
+.details-layout {
+    @apply mt-7 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px];
+}
+
+.details-main,
+.details-sidebar {
+    @apply flex min-w-0 flex-col gap-6;
+}
+
+
+/* =========================================
+   Details Cards
+========================================= */
+
+.details-card {
+    @apply min-w-0 rounded-2xl border border-border bg-surface p-5 md:p-6;
+}
+
+.details-card-heading {
+    @apply flex items-center gap-3;
+}
+
+.details-card-heading .icon-box {
+    @apply shrink-0;
+}
+
+.details-card-heading > div {
+    @apply min-w-0;
+}
+
+.details-information-grid {
+    @apply mt-6 grid gap-4 sm:grid-cols-2;
+}
+
+.details-information-item {
+    @apply min-w-0 rounded-xl border border-border bg-background p-4;
+}
+
+.details-information-item dt {
+    @apply text-xs font-medium text-muted;
+}
+
+.details-information-item dd {
+    @apply mt-2 text-sm font-semibold leading-loose text-heading;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   Description & Long Text
+========================================= */
+
+.details-description {
+    @apply mt-6 border-t border-border pt-5;
+}
+
+.details-long-text {
+    @apply mt-3 rounded-xl border border-border bg-background p-4 text-sm leading-loose text-heading md:p-5;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   Medical Care Information
+========================================= */
+
+.details-medical-care {
+    @apply mt-6 flex items-center gap-4 rounded-2xl border border-border bg-background p-5;
+}
+
+.details-medical-icon {
+    @apply flex size-14 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-muted;
+}
+
+.details-medical-care[data-care="received"] {
+    background: rgb(10 107 82 / 6%);
+    border-color: rgb(10 107 82 / 20%);
+}
+
+.details-medical-care[data-care="received"]
+.details-medical-icon {
+    background: rgb(10 107 82 / 10%);
+    border-color: rgb(10 107 82 / 15%);
+    color: #0A6B52;
+}
+
+.details-medical-care[data-care="received"]
+#details-medical-label {
+    color: #0A6B52;
+}
+
+.details-medical-care[data-care="not_received"] {
+    background: rgb(217 119 6 / 6%);
+    border-color: rgb(217 119 6 / 20%);
+}
+
+.details-medical-care[data-care="not_received"]
+.details-medical-icon {
+    background: rgb(217 119 6 / 10%);
+    border-color: rgb(217 119 6 / 15%);
+    color: #D97706;
+}
+
+.details-medical-care[data-care="not_received"]
+#details-medical-label {
+    color: #B45309;
+}
+
+.details-medical-care[data-care="unknown"]
+.details-medical-icon {
+    background: rgb(100 116 139 / 8%);
+    color: #64748B;
+}
+
+
+/* =========================================
+   Geographic Information & Map
+========================================= */
+
+#report-details-map {
+    height: 340px;
+    margin-top: 0;
+}
+
+#details-map-wrapper {
+    min-width: 0;
+}
+
+#details-map-wrapper .report-coordinate-grid {
+    @apply mt-4;
+}
+
+
+/* =========================================
+   Empty & Loading States
+========================================= */
+
+.details-empty-state {
+    @apply mt-6 flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-background px-5 py-10 text-center;
+}
+
+#details-loading,
+#details-error {
+    @apply rounded-3xl border border-border bg-surface;
+}
+
+#details-error .history-state-icon {
+    background: rgb(220 38 38 / 8%);
+    color: #DC2626;
+}
+
+
+/* =========================================
+   Private Injury Image
+========================================= */
+
+.details-private-image {
+    @apply mt-6 rounded-2xl border border-border bg-background px-5 py-10 text-center md:p-8;
+}
+
+.details-private-icon {
+    @apply mx-auto flex size-20 items-center justify-center rounded-full bg-accent-soft text-secondary;
+}
+
+.details-private-image .btn-primary {
+    min-width: 180px;
+}
+
+
+/* =========================================
+   Report Image Preview
+========================================= */
+
+.details-image-wrapper {
+    @apply mt-6 overflow-hidden rounded-2xl border border-border bg-background;
+}
+
+.details-image-wrapper > img {
+    @apply block w-full object-contain;
+
+    max-height: 480px;
+    background: #0B1F18;
+}
+
+.details-image-actions {
+    @apply flex flex-wrap justify-center gap-3 border-t border-border p-4;
+}
+
+.details-image-actions button {
+    @apply text-sm;
+}
+
+
+/* =========================================
+   Report Status Summary
+========================================= */
+
+.details-status-summary {
+    @apply mt-6 rounded-2xl border border-border bg-background p-5 text-center;
+}
+
+.details-status-icon {
+    @apply mx-auto flex size-20 items-center justify-center rounded-full;
+
+    background: rgb(100 116 139 / 10%);
+    color: #64748B;
+}
+
+/* Pending */
+
+.details-status-summary[data-status="pending"]
+.details-status-icon {
+    background: rgb(217 119 6 / 12%);
+    color: #D97706;
+}
+
+.details-status-summary[data-status="pending"]
+#details-status-label {
+    color: #B45309;
+}
+
+/* Under Review */
+
+.details-status-summary[data-status="under_review"]
+.details-status-icon {
+    background: rgb(37 99 235 / 10%);
+    color: #2563EB;
+}
+
+.details-status-summary[data-status="under_review"]
+#details-status-label {
+    color: #2563EB;
+}
+
+/* Confirmed & Reviewed */
+
+.details-status-summary[data-status="confirmed"]
+.details-status-icon,
+.details-status-summary[data-status="reviewed"]
+.details-status-icon {
+    background: rgb(10 107 82 / 10%);
+    color: #0A6B52;
+}
+
+.details-status-summary[data-status="confirmed"]
+#details-status-label,
+.details-status-summary[data-status="reviewed"]
+#details-status-label {
+    color: #0A6B52;
+}
+
+/* Resolved */
+
+.details-status-summary[data-status="resolved"]
+.details-status-icon {
+    background: rgb(16 185 129 / 10%);
+    color: #059669;
+}
+
+.details-status-summary[data-status="resolved"]
+#details-status-label {
+    color: #047857;
+}
+
+/* Rejected */
+
+.details-status-summary[data-status="rejected"]
+.details-status-icon {
+    background: rgb(220 38 38 / 10%);
+    color: #DC2626;
+}
+
+.details-status-summary[data-status="rejected"]
+#details-status-label {
+    color: #DC2626;
+}
+
+/* Closed */
+
+.details-status-summary[data-status="closed"]
+.details-status-icon {
+    background: rgb(100 116 139 / 10%);
+    color: #64748B;
+}
+
+.details-status-summary[data-status="closed"]
+#details-status-label {
+    color: #64748B;
+}
+
+
+/* =========================================
+   Last Update
+========================================= */
+
+.details-last-update {
+    @apply mt-5 rounded-xl border border-border bg-background p-4 text-center;
+}
+
+
+/* =========================================
+   Sidebar Information
+========================================= */
+
+.details-sidebar-information {
+    @apply mt-5;
+}
+
+.details-sidebar-information > div {
+    @apply flex flex-wrap items-start justify-between gap-3 border-b border-border py-4;
+}
+
+.details-sidebar-information > div:first-child {
+    padding-top: 0;
+}
+
+.details-sidebar-information > div:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.details-sidebar-information dt {
+    @apply text-xs font-medium text-muted;
+}
+
+.details-sidebar-information dd {
+    @apply min-w-0 text-sm font-semibold text-heading;
+
+    overflow-wrap: anywhere;
+}
+
+.details-sidebar-actions {
+    @apply flex flex-col gap-3;
+}
+
+.details-sidebar .reports-safety-notice {
+    @apply mt-0 p-4;
+}
+
+
+/* =========================================
+   Full Image Dialog
+========================================= */
+
+.details-image-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+
+    width: min(1000px, calc(100vw - 32px));
+    max-width: none;
+
+    max-height: 90vh;
+    max-height: 90dvh;
+
+    padding: 0;
+    overflow: auto;
+
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+
+    background: var(--color-surface);
+    color: var(--color-heading);
+
+    box-shadow: 0 25px 80px rgb(0 0 0 / 30%);
+}
+
+.details-image-dialog::backdrop {
+    background: rgb(0 0 0 / 75%);
+    backdrop-filter: blur(5px);
+}
+
+.details-dialog-content {
+    @apply flex flex-col;
+}
+
+.details-dialog-header {
+    @apply sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-border bg-surface p-4 md:p-5;
+}
+
+.details-dialog-close {
+    @apply flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-border bg-background text-heading transition-colors;
+}
+
+.details-dialog-close:hover {
+    @apply border-secondary bg-accent-soft text-secondary;
+}
+
+#details-full-image {
+    display: block;
+
+    width: 100%;
+    height: auto;
+
+    max-height: 75vh;
+    max-height: 75dvh;
+
+    object-fit: contain;
+
+    background: #071A15;
+}
+
+
+/* =========================================
+   Buttons & Accessibility
+========================================= */
+
+#report-details button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#report-details button:focus-visible,
+#report-details a:focus-visible {
+    outline: 2px solid #19D39A;
+    outline-offset: 3px;
+}
+
+#details-workspace[aria-busy="true"]
+#details-refresh svg {
+    animation: report-spin 0.8s linear infinite;
+}
+
+
+/* =========================================
+   Dark Mode
+========================================= */
+
+.dark .details-overview-icon[data-report-icon="bite"] {
+    background: rgb(217 119 6 / 12%);
+    color: #FBBF24;
+}
+
+.dark .details-medical-care[data-care="received"] {
+    background: rgb(25 211 154 / 6%);
+    border-color: rgb(25 211 154 / 20%);
+}
+
+.dark .details-medical-care[data-care="received"]
+.details-medical-icon,
+.dark .details-medical-care[data-care="received"]
+#details-medical-label {
+    color: #6EE7B7;
+}
+
+.dark .details-medical-care[data-care="not_received"]
+.details-medical-icon,
+.dark .details-medical-care[data-care="not_received"]
+#details-medical-label {
+    color: #FBBF24;
+}
+
+.dark .details-medical-care[data-care="unknown"]
+.details-medical-icon {
+    color: #94A3B8;
+}
+
+.dark .details-status-summary[data-status="pending"]
+.details-status-icon,
+.dark .details-status-summary[data-status="pending"]
+#details-status-label {
+    color: #FCD34D;
+}
+
+.dark .details-status-summary[data-status="under_review"]
+.details-status-icon,
+.dark .details-status-summary[data-status="under_review"]
+#details-status-label {
+    color: #93C5FD;
+}
+
+.dark .details-status-summary[data-status="confirmed"]
+.details-status-icon,
+.dark .details-status-summary[data-status="confirmed"]
+#details-status-label,
+.dark .details-status-summary[data-status="reviewed"]
+.details-status-icon,
+.dark .details-status-summary[data-status="reviewed"]
+#details-status-label,
+.dark .details-status-summary[data-status="resolved"]
+.details-status-icon,
+.dark .details-status-summary[data-status="resolved"]
+#details-status-label {
+    color: #6EE7B7;
+}
+
+.dark .details-status-summary[data-status="rejected"]
+.details-status-icon,
+.dark .details-status-summary[data-status="rejected"]
+#details-status-label {
+    color: #FCA5A5;
+}
+
+.dark .details-status-summary[data-status="closed"]
+.details-status-icon,
+.dark .details-status-summary[data-status="closed"]
+#details-status-label {
+    color: #CBD5E1;
+}
+
+
+/* =========================================
+   Responsive Design
+========================================= */
+
+@media (max-width: 640px) {
+
+    .details-overview {
+        padding: 16px;
+    }
+
+    .details-overview-heading {
+        gap: 12px;
+    }
+
+    .details-overview-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+    }
+
+    .details-overview-icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .details-report-title {
+        font-size: 20px;
+    }
+
+    .details-overview-heading > .history-status-badge {
+        margin-inline-start: auto;
+    }
+
+    .details-overview-grid {
+        gap: 10px;
+        margin-top: 20px;
+        padding-top: 20px;
+    }
+
+    .details-overview-item {
+        flex-direction: column;
+        gap: 8px;
+        padding: 12px;
+    }
+
+    .details-value {
+        font-size: 12px;
+    }
+
+    .details-card {
+        padding: 16px;
+    }
+
+    .details-card-heading h2 {
+        font-size: 17px;
+    }
+
+    .details-information-grid {
+        gap: 12px;
+    }
+
+    .details-information-item {
+        padding: 12px;
+    }
+
+    .details-medical-care {
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .details-medical-icon {
+        width: 44px;
+        height: 44px;
+    }
+
+    .details-medical-icon svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    #report-details-map {
+        height: 280px;
+    }
+
+    .details-image-wrapper > img {
+        max-height: 320px;
+    }
+
+    .details-private-image {
+        padding: 24px 16px;
+    }
+
+    .details-image-actions button {
+        width: 100%;
+    }
+
+    .details-image-dialog {
+        width: calc(100vw - 20px);
+        border-radius: 14px;
+    }
+
+    #details-full-image {
+        max-height: 65vh;
+        max-height: 65dvh;
+    }
+}
+
+
+/* =========================================
+   Reduced Motion
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .details-dialog-close {
+        transition: none;
+    }
+
+    #details-workspace[aria-busy="true"]
+    #details-refresh svg {
+        animation: none;
+    }
+}

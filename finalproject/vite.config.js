@@ -41,6 +41,7 @@ export default defineConfig({
                  'resources/css/user/encyclopedia.css',
                  'resources/css/user/identification.css',
                  'resources/css/user/chatbot.css',
+                 'resources/css/user/reports.css',
 
                 // User JavaScript
                 'resources/js/user/layout.js',
@@ -49,6 +50,10 @@ export default defineConfig({
                 'resources/js/user/encyclopedia/index.js',
                 'resources/js/user/encyclopedia/show.js',
                 'resources/js/user/identification.js',
+                'resources/js/user/reports/creature.js',
+                'resources/js/user/reports/bite.js',
+                'resources/js/user/reports/history.js',
+                'resources/js/user/reports/show.js',
 
 
             ],

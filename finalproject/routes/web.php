@@ -29,6 +29,32 @@ Route::middleware('locale')->group(function () {
     Route::get('/identify', function () {
         return view('user.identification.index');
     })->name('user.identification.index');
+     
+
+Route::prefix('reports')->name('user.reports.')->group(function () {
+
+    Route::view('/', 'user.reports.index')
+        ->name('index');
+
+    Route::view('/creature', 'user.reports.creature')
+        ->name('creature');
+
+    Route::view('/bite', 'user.reports.bite')
+        ->name('bite');
+
+    Route::view('/my', 'user.reports.history')
+        ->name('history');
+
+    Route::get('/{type}/{id}', function (string $type, int $id) {
+        return view('user.reports.show', compact('type', 'id'));
+    })
+        ->where('type', 'creature|bite')
+        ->whereNumber('id')
+        ->name('show');
+});
+
+
+
 });
 
 // Google Authentication

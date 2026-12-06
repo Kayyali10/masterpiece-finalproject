@@ -4,14 +4,28 @@ import '@fontsource-variable/outfit';
 import {
     createIcons, ShieldCheck, Moon, Sun, ShoppingBag,
     UserRound, ChevronDown, Package, Bell, LogOut,
-    Menu, MapPin, Mail, HandHeart, Heart
+    Menu, Mail, HandHeart, Heart, ClipboardList, Binoculars,
+    MapPin,
+    HeartPulse,
+    CheckCircle,
+    ArrowLeft,
+    History,
+    ShieldAlert,
+    Search
 } from 'lucide';
 
 createIcons({
     icons: {
         ShieldCheck, Moon, Sun, ShoppingBag,
         UserRound, ChevronDown, Package, Bell, LogOut,
-        Menu, MapPin, Mail, HandHeart, Heart
+        Menu, Mail, HandHeart, Heart, ClipboardList, Binoculars,
+        MapPin,
+        HeartPulse,
+        CheckCircle,
+        ArrowLeft,
+        History,
+        ShieldAlert,
+        Search
     }
 });
 
@@ -70,7 +84,7 @@ function renderAccount() {
 
     try {
         user = JSON.parse(sessionStorage.getItem('user_data'));
-    } catch {}
+    } catch { }
 
     const loggedIn = Boolean(token && user?.id);
     document.getElementById('guest-actions').hidden = loggedIn;
