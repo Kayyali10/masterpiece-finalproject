@@ -13,6 +13,8 @@ class BiteReport extends Model
         'governorate',
         'area',
         'landmark',
+        'latitude',
+        'longitude',
         'description',
         'symptoms',
         'image',
@@ -24,6 +26,8 @@ class BiteReport extends Model
     {
         return [
             'incident_date' => 'datetime',
+            'latitude' => 'decimal:7',
+            'longitude' => 'decimal:7',
             'received_medical_care' => 'boolean',
         ];
     }

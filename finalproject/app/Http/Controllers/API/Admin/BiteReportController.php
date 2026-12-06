@@ -149,6 +149,38 @@ class BiteReportController extends Controller
         ], 200);
     }
 
+
+public function image($id)
+{
+    $biteReport = BiteReport::find($id);
+
+    if (!$biteReport || !$biteReport->image) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Report image not found',
+        ], 404);
+    }
+
+    $disk = Storage::disk('bite_reports');
+
+    if (!$disk->exists($biteReport->image)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Report image not found',
+        ], 404);
+    }
+
+    return $disk->response(
+        $biteReport->image,
+        null,
+        [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]
+    );
+}
+
+
     
     // 3. Update Bite Report Status
     public function updateStatus(Request $request, $id)

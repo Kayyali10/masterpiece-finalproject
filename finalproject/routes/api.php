@@ -108,6 +108,7 @@ Route::prefix('user')->group(function () {
             Route::get('/statistics', [UserBiteReportController::class, 'statistics']);
             Route::post('/', [UserBiteReportController::class, 'store']);
             Route::get('/{id}', [UserBiteReportController::class, 'show'])->whereNumber('id');
+            Route::get('/{id}/image', [UserBiteReportController::class,'image'])->whereNumber('id');
         });
 
         // User Donations Routes
@@ -232,6 +233,7 @@ Route::prefix('admin')->group(function () {
             Route::get('/statistics', [AdminBiteReportController::class, 'statistics']);
             Route::get('/{id}', [AdminBiteReportController::class, 'show'])->whereNumber('id');
             Route::patch('/{id}/status', [AdminBiteReportController::class, 'updateStatus'])->whereNumber('id');
+            Route::get('/{id}/image', [AdminBiteReportController::class,'image'])->whereNumber('id');
         });
 
         // Species Management Routes
