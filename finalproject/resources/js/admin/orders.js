@@ -1,6 +1,6 @@
 
 import api from './api';
-import { layoutReady } from './layout';
+import { layoutReady, reflectAppliedFilters } from './layout';
 import { showSuccess, showError } from './alerts';
 import { renderDonutChart, showChartMessage } from './charts';
 import { createIcons, icons } from 'lucide';
@@ -125,6 +125,7 @@ function applyFilters() {
 }
 
 async function loadOrders(page = 1) {
+    reflectAppliedFilters(filters, appliedParams);
     const version = ++requestVersion;
     setTableMessage('جارٍ تحميل الطلبات…');
     $('prev-page').disabled = $('next-page').disabled = true;

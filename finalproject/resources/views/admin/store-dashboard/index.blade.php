@@ -25,18 +25,20 @@
 {{-- Statistics Cards --}}
 @php
     $cards = [
-        'total_products' => ['إجمالي المنتجات', 'package'],
+        'total_revenue' => ['إجمالي الإيرادات', 'wallet'],
         'total_orders' => ['إجمالي الطلبات', 'shopping-cart'],
+        'total_products' => ['إجمالي المنتجات', 'package'],
+        'low_stock_products' => ['المخزون المنخفض والنافد', 'alert-triangle'],
         'pending_orders' => ['الطلبات قيد الانتظار', 'clock'],
         'delivered_orders' => ['الطلبات المسلّمة', 'check-check'],
-        'low_stock_products' => ['المخزون المنخفض والنافد', 'alert-triangle'],
-        'total_revenue' => ['إجمالي الإيرادات', 'wallet'],
     ];
 @endphp
 
-<section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-    @foreach ($cards as $key => $card)
-        <div class="dashboard-card statistics-card">
+@foreach ([array_slice($cards, 0, 4, true), array_slice($cards, 4, null, true)] as $groupIndex => $metrics)
+    @continue(empty($metrics))
+    <section class="{{ $groupIndex === 0 ? 'metric-grid' : 'metric-summary' }}" aria-label="{{ $groupIndex === 0 ? 'الإحصاءات الرئيسية' : 'إحصاءات إضافية' }}">
+    @foreach ($metrics as $key => $card)
+        <div @class([$groupIndex === 0 ? 'dashboard-card statistics-card' : 'metric-inline'])>
             <div class="statistics-icon">
                 <i data-lucide="{{ $card[1] }}" class="h-6 w-6"></i>
             </div>
@@ -45,6 +47,7 @@
         </div>
     @endforeach
 </section>
+@endforeach
 
 {{-- Sales Charts --}}
 <section class="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-2">

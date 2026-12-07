@@ -16,6 +16,12 @@
 
         </button>
 
+        <nav class="header-location" aria-label="مسار الصفحة">
+            <a href="{{ url('admin/dashboard') }}">الإدارة</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">@yield('title')</span>
+        </nav>
+
         {{-- Menu Search --}}
         <div class="relative hidden w-full max-w-md md:block">
 

@@ -16,15 +16,17 @@
         'total_orders' => ['إجمالي الطلبات', 'shopping-cart'],
         'pending' => ['الطلبات قيد الانتظار', 'clock'],
         'processing' => ['الطلبات قيد التجهيز', 'package'],
-        'shipped' => ['الطلبات المشحونة', 'truck'],
         'delivered' => ['الطلبات المسلّمة', 'check-check'],
+        'shipped' => ['الطلبات المشحونة', 'truck'],
         'cancelled' => ['الطلبات الملغاة', 'x-circle'],
     ];
 @endphp
 
-<section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-    @foreach ($cards as $key => $card)
-        <div class="dashboard-card statistics-card">
+@foreach ([array_slice($cards, 0, 4, true), array_slice($cards, 4, null, true)] as $groupIndex => $metrics)
+    @continue(empty($metrics))
+    <section class="{{ $groupIndex === 0 ? 'metric-grid' : 'metric-summary' }}" aria-label="{{ $groupIndex === 0 ? 'الإحصاءات الرئيسية' : 'إحصاءات إضافية' }}">
+    @foreach ($metrics as $key => $card)
+        <div @class([$groupIndex === 0 ? 'dashboard-card statistics-card' : 'metric-inline'])>
             <div class="statistics-icon">
                 <i data-lucide="{{ $card[1] }}" class="h-6 w-6"></i>
             </div>
@@ -33,6 +35,7 @@
         </div>
     @endforeach
 </section>
+@endforeach
 
 {{-- Chart --}}
 <section class="dashboard-card mb-6">
@@ -63,7 +66,8 @@
                 <option value="cancelled">ملغى</option>
             </select>
         </div>
-        <div>
+        @component('admin.partials.advanced-filters')
+<div>
             <label for="payment-status-filter" class="filter-label">حالة الدفع</label>
             <select id="payment-status-filter" name="payment_status" class="form-input">
                 <option value="">جميع الحالات</option>
@@ -74,7 +78,7 @@
                 <option value="refunded">مسترد</option>
             </select>
         </div>
-        <div>
+<div>
             <label for="payment-method-filter" class="filter-label">طريقة الدفع</label>
             <select id="payment-method-filter" name="payment_method" class="form-input">
                 <option value="">جميع طرق الدفع</option>
@@ -82,27 +86,21 @@
                 <option value="online_payment">الدفع الإلكتروني</option>
             </select>
         </div>
-        <div>
+<div>
             <label for="date-from" class="filter-label">من تاريخ</label>
             <input id="date-from" name="date_from" type="date" class="form-input">
         </div>
-        <div>
+<div>
             <label for="date-to" class="filter-label">إلى تاريخ</label>
             <input id="date-to" name="date_to" type="date" class="form-input">
         </div>
-        <div>
-            <label for="order-per-page" class="filter-label">عدد النتائج في الصفحة</label>
-            <select id="order-per-page" name="per_page" class="form-input">
-                <option value="10">10</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-            </select>
-        </div>
+
+        @endcomponent
         <div class="flex items-end gap-2">
             <button type="submit" class="btn-primary">تطبيق</button>
             <button type="reset" class="btn-secondary">إعادة ضبط</button>
         </div>
+        <div class="applied-filters" aria-label="الفلاتر المطبقة"></div>
     </form>
 
     <div class="management-table-wrapper">
@@ -129,6 +127,15 @@
     </div>
 
     <div class="management-pagination">
+        <div class="page-size">
+            <label for="order-per-page" class="filter-label">عدد النتائج في الصفحة</label>
+            <select form="order-filters" id="order-per-page" name="per_page" class="form-input">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
         <p id="order-pagination-info" class="text-sm text-muted">جارٍ التحميل…</p>
         <div class="pagination-buttons">
             <button id="prev-page" class="pagination-button" disabled aria-label="الصفحة السابقة">

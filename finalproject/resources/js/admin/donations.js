@@ -1,6 +1,6 @@
 
 import api from './api';
-import { layoutReady } from './layout';
+import { layoutReady, reflectAppliedFilters } from './layout';
 import { showError } from './alerts';
 
 import {
@@ -531,6 +531,7 @@ function tableState(message) {
 }
 
 async function loadDonations(page = 1) {
+    reflectAppliedFilters(filters, appliedParams);
     const version = ++requestVersion;
 
     tableState('جارٍ تحميل التبرعات…');

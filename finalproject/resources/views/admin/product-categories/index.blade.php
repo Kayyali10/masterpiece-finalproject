@@ -28,9 +28,11 @@
     ];
 @endphp
 
-<section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-    @foreach ($statistics as $stat)
-        <div class="dashboard-card statistics-card">
+@foreach ([array_slice($statistics, 0, 4, true), array_slice($statistics, 4, null, true)] as $groupIndex => $metrics)
+    @continue(empty($metrics))
+    <section class="{{ $groupIndex === 0 ? 'metric-grid' : 'metric-summary' }}" aria-label="{{ $groupIndex === 0 ? 'الإحصاءات الرئيسية' : 'إحصاءات إضافية' }}">
+    @foreach ($metrics as $stat)
+        <div @class([$groupIndex === 0 ? 'dashboard-card statistics-card' : 'metric-inline'])>
             <div class="statistics-icon">
                 <i data-lucide="{{ $stat['icon'] }}" class="h-6 w-6"></i>
             </div>
@@ -39,6 +41,7 @@
         </div>
     @endforeach
 </section>
+@endforeach
 
     {{-- Charts --}}
     <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">

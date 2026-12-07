@@ -32,7 +32,7 @@
 
 </head>
 
-<body class="min-h-screen">
+<body class="admin-workspace min-h-screen">
 
     {{-- Authentication Loading Screen --}}
     <div id="admin-loading"
@@ -58,6 +58,14 @@
 
     {{-- Main Admin Layout --}}
     <div id="admin-shell" hidden>
+
+        <div class="forest-leaves" aria-hidden="true">
+            @for ($leaf = 0; $leaf < 7; $leaf++)
+                <svg style="--leaf: {{ $leaf }}" viewBox="0 0 48 64" focusable="false">
+                    <path fill="currentColor" d="M8 54C0 34 13 14 43 4c0 29-8 49-31 51l22-36C23 33 15 44 8 54Z"/>
+                </svg>
+            @endfor
+        </div>
 
         {{-- Mobile Sidebar Overlay --}}
         <button id="sidebar-overlay"

@@ -29,11 +29,11 @@
     ];
 @endphp
 
-<section class="mb-6 grid grid-cols-1 gap-4
-                sm:grid-cols-2 xl:grid-cols-4">
-
-    @foreach ($cards as $key => $card)
-        <div class="dashboard-card statistics-card">
+@foreach ([array_slice($cards, 0, 4, true), array_slice($cards, 4, null, true)] as $groupIndex => $metrics)
+    @continue(empty($metrics))
+    <section class="{{ $groupIndex === 0 ? 'metric-grid' : 'metric-summary' }}" aria-label="{{ $groupIndex === 0 ? 'الإحصاءات الرئيسية' : 'إحصاءات إضافية' }}">
+    @foreach ($metrics as $key => $card)
+        <div @class([$groupIndex === 0 ? 'dashboard-card statistics-card' : 'metric-inline'])>
 
             <div class="statistics-icon">
                 <i data-lucide="{{ $card[1] }}"
@@ -53,6 +53,7 @@
     @endforeach
 
 </section>
+@endforeach
 
 
 {{-- Financial Summary --}}
@@ -179,7 +180,6 @@
     </h2>
 
     <form id="donation-filters" class="management-filters">
-
         <div>
             <label for="donation-search" class="filter-label">
                 بحث
@@ -192,7 +192,6 @@
                    class="form-input"
                    placeholder="ابحث بالمتبرع أو بالرقم المرجعي…">
         </div>
-
         <div>
             <label for="donation-status" class="filter-label">
                 حالة الدفع
@@ -210,8 +209,8 @@
 
             </select>
         </div>
-
-        <div>
+        @component('admin.partials.advanced-filters')
+<div>
             <label for="donation-method" class="filter-label">
                 طريقة الدفع
             </label>
@@ -224,8 +223,7 @@
 
             </select>
         </div>
-
-        <div>
+<div>
             <label for="donation-currency" class="filter-label">
                 العملة
             </label>
@@ -238,8 +236,7 @@
 
             </select>
         </div>
-
-        <div>
+<div>
             <label for="donation-user" class="filter-label">
                 معرّف المستخدم
             </label>
@@ -251,8 +248,7 @@
                    class="form-input"
                    placeholder="معرّف المستخدم">
         </div>
-
-        <div>
+<div>
             <label for="min-amount" class="filter-label">
                 الحد الأدنى للمبلغ
             </label>
@@ -265,8 +261,7 @@
                    class="form-input"
                    placeholder="0.00">
         </div>
-
-        <div>
+<div>
             <label for="max-amount" class="filter-label">
                 الحد الأقصى للمبلغ
             </label>
@@ -278,8 +273,7 @@
                    step="any"
                    class="form-input">
         </div>
-
-        <div>
+<div>
             <label for="donation-date-from" class="filter-label">
                 من تاريخ
             </label>
@@ -289,8 +283,7 @@
                    type="date"
                    class="form-input">
         </div>
-
-        <div>
+<div>
             <label for="donation-date-to" class="filter-label">
                 إلى تاريخ
             </label>
@@ -300,8 +293,7 @@
                    type="date"
                    class="form-input">
         </div>
-
-        <div>
+<div>
             <label for="donation-sort-by" class="filter-label">
                 الترتيب حسب
             </label>
@@ -317,8 +309,7 @@
 
             </select>
         </div>
-
-        <div>
+<div>
             <label for="donation-sort-order" class="filter-label">
                 اتجاه الترتيب
             </label>
@@ -333,23 +324,7 @@
             </select>
         </div>
 
-        <div>
-            <label for="donation-per-page" class="filter-label">
-                عدد النتائج في الصفحة
-            </label>
-
-            <select id="donation-per-page"
-                    name="per_page"
-                    class="form-input">
-
-                <option value="10">10</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-
-            </select>
-        </div>
-
+        @endcomponent
         <div class="flex items-end gap-2">
 
             <button type="submit" class="btn-primary">
@@ -361,7 +336,7 @@
             </button>
 
         </div>
-
+        <div class="applied-filters" aria-label="الفلاتر المطبقة"></div>
     </form>
 
     <div class="management-table-wrapper">
@@ -394,6 +369,22 @@
     </div>
 
     <div class="management-pagination">
+        <div class="page-size">
+            <label for="donation-per-page" class="filter-label">
+                عدد النتائج في الصفحة
+            </label>
+
+            <select form="donation-filters" id="donation-per-page"
+                    name="per_page"
+                    class="form-input">
+
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+
+            </select>
+        </div>
 
         <p id="donations-pagination-info"
            class="text-sm text-muted">

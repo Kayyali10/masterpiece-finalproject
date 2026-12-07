@@ -1,6 +1,6 @@
 
 import api from './api';
-import { layoutReady } from './layout';
+import { layoutReady, reflectAppliedFilters } from './layout';
 
 import {
     showSuccess,
@@ -348,6 +348,7 @@ function tableState(message) {
 }
 
 async function loadMessages(page = 1) {
+    reflectAppliedFilters(filters, appliedParams);
     const version = ++requestVersion;
 
     messages.clear();

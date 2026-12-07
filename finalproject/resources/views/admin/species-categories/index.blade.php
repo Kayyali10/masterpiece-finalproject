@@ -37,12 +37,11 @@
     ];
 @endphp
 
-<section class="mb-6 grid grid-cols-1 gap-4
-                sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-
-    @foreach ($cards as $key => $card)
-
-        <div class="dashboard-card statistics-card">
+@foreach ([array_slice($cards, 0, 4, true), array_slice($cards, 4, null, true)] as $groupIndex => $metrics)
+    @continue(empty($metrics))
+    <section class="{{ $groupIndex === 0 ? 'metric-grid' : 'metric-summary' }}" aria-label="{{ $groupIndex === 0 ? 'الإحصاءات الرئيسية' : 'إحصاءات إضافية' }}">
+    @foreach ($metrics as $key => $card)
+        <div @class([$groupIndex === 0 ? 'dashboard-card statistics-card' : 'metric-inline'])>
 
             <div class="statistics-icon">
                 <i data-lucide="{{ $card[1] }}"
@@ -63,6 +62,7 @@
     @endforeach
 
 </section>
+@endforeach
 
 
 {{-- Categories Chart --}}
@@ -120,22 +120,7 @@
             </select>
         </div>
 
-        <div>
-            <label for="category-per-page" class="filter-label">
-                عدد النتائج في الصفحة
-            </label>
 
-            <select id="category-per-page"
-                    name="per_page"
-                    class="form-input">
-
-                <option value="10">10</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-
-            </select>
-        </div>
 
         <div class="flex items-end gap-2">
 
@@ -180,6 +165,22 @@
     </div>
 
     <div class="management-pagination">
+        <div class="page-size">
+            <label for="category-per-page" class="filter-label">
+                عدد النتائج في الصفحة
+            </label>
+
+            <select form="category-filters" id="category-per-page"
+                    name="per_page"
+                    class="form-input">
+
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+
+            </select>
+        </div>
 
         <p id="categories-pagination-info"
            class="text-sm text-muted">

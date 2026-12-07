@@ -1,6 +1,6 @@
 
 import api from './api';
-import { layoutReady } from './layout';
+import { layoutReady, reflectAppliedFilters } from './layout';
 
 import {
     showSuccess,
@@ -495,6 +495,7 @@ function tableState(message) {
 }
 
 async function loadSpecies(page = 1) {
+    reflectAppliedFilters(filters, appliedParams);
     const version = ++requestVersion;
 
     speciesItems.clear();

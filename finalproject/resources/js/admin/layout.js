@@ -538,3 +538,47 @@ layoutReady.then(function (result) {
     }
 
 });
+// Render only the state accepted by the page's existing validation and submit handler.
+export function reflectAppliedFilters(form, params) {
+    const panel = form.querySelector('[popover]');
+    const chips = form.querySelector('.applied-filters');
+    if (!panel || !chips) return;
+
+    if (panel.matches(':popover-open')) panel.hidePopover();
+    chips.replaceChildren();
+    let count = 0;
+    for (const [name, value] of Object.entries(params)) {
+        const field = form.elements.namedItem(name);
+        if (!field || name === 'per_page') continue;
+        const options = field.options ? Array.from(field.options) : [];
+        const initial = options.find(option => option.defaultSelected) ?? options[0];
+        const defaultValue = initial?.value ?? field.defaultValue;
+        if (!value || value === defaultValue) continue;
+
+        const label = field.labels[0]?.textContent.trim() ?? name;
+        const display = options.find(option => option.value === value)?.textContent.trim() ?? value;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.textContent = label + ' · ' + display + ' ×';
+        chip.setAttribute('aria-label', 'إزالة فلتر ' + label + '، ' + display);
+        chip.addEventListener('click', () => {
+            // Discard unrelated drafts before submitting the single removal.
+            for (const control of form.querySelectorAll('[name]')) {
+                const fallback = control.options
+                    ? (Array.from(control.options).find(option => option.defaultSelected) ?? control.options[0])?.value
+                    : control.defaultValue;
+                control.value = params[control.name] ?? fallback ?? '';
+            }
+            field.value = defaultValue;
+            form.requestSubmit();
+            form.querySelector('.advanced-trigger').focus();
+        });
+        chips.append(chip);
+        count++;
+    }
+    form.querySelector('[data-filter-count]').textContent = count ? count.toLocaleString('ar-JO') : '';
+}
+
+document.querySelector('.page-size select[form]')?.addEventListener('change', event => {
+    event.currentTarget.form.requestSubmit();
+});

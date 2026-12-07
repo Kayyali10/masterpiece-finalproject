@@ -27,16 +27,18 @@
     $cards = [
         'total_products' => ['إجمالي المنتجات', 'package'],
         'active_products' => ['المنتجات النشطة', 'check-circle'],
-        'inactive_products' => ['المنتجات غير النشطة', 'ban'],
-        'low_stock_products' => ['مخزون منخفض', 'alert-triangle'],
         'out_of_stock_products' => ['نفد المخزون', 'package-x'],
+        'low_stock_products' => ['مخزون منخفض', 'alert-triangle'],
+        'inactive_products' => ['المنتجات غير النشطة', 'ban'],
         'featured_products' => ['المنتجات المميّزة', 'star'],
     ];
 @endphp
 
-<section class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
-    @foreach ($cards as $key => $card)
-        <div class="dashboard-card statistics-card">
+@foreach ([array_slice($cards, 0, 4, true), array_slice($cards, 4, null, true)] as $groupIndex => $metrics)
+    @continue(empty($metrics))
+    <section class="{{ $groupIndex === 0 ? 'metric-grid' : 'metric-summary' }}" aria-label="{{ $groupIndex === 0 ? 'الإحصاءات الرئيسية' : 'إحصاءات إضافية' }}">
+    @foreach ($metrics as $key => $card)
+        <div @class([$groupIndex === 0 ? 'dashboard-card statistics-card' : 'metric-inline'])>
             <div class="statistics-icon">
                 <i data-lucide="{{ $card[1] }}" class="h-6 w-6"></i>
             </div>
@@ -45,6 +47,7 @@
         </div>
     @endforeach
 </section>
+@endforeach
 
 {{-- Charts --}}
 <section class="mb-6 grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -77,7 +80,8 @@
                 <option value="">جميع التصنيفات</option>
             </select>
         </div>
-        <div>
+        @component('admin.partials.advanced-filters')
+<div>
             <label for="status-filter" class="filter-label">الحالة</label>
             <select id="status-filter" name="is_active" class="form-input">
                 <option value="">جميع الحالات</option>
@@ -85,7 +89,7 @@
                 <option value="0">غير نشط</option>
             </select>
         </div>
-        <div>
+<div>
             <label for="stock-filter" class="filter-label">حالة المخزون</label>
             <select id="stock-filter" name="stock_status" class="form-input">
                 <option value="">جميع حالات المخزون</option>
@@ -94,7 +98,7 @@
                 <option value="out_of_stock">نفد المخزون</option>
             </select>
         </div>
-        <div>
+<div>
             <label for="featured-filter" class="filter-label">مميّز</label>
             <select id="featured-filter" name="is_featured" class="form-input">
                 <option value="">جميع المنتجات</option>
@@ -102,19 +106,13 @@
                 <option value="0">غير مميّز</option>
             </select>
         </div>
-        <div>
-            <label for="product-per-page" class="filter-label">عدد النتائج في الصفحة</label>
-            <select id="product-per-page" name="per_page" class="form-input">
-                <option value="10">10</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-            </select>
-        </div>
+
+        @endcomponent
         <div class="flex items-end gap-2">
             <button type="submit" class="btn-primary">تطبيق</button>
             <button type="reset" class="btn-secondary">إعادة ضبط</button>
         </div>
+        <div class="applied-filters" aria-label="الفلاتر المطبقة"></div>
     </form>
 
     <div class="management-table-wrapper">
@@ -141,6 +139,15 @@
     </div>
 
     <div class="management-pagination">
+        <div class="page-size">
+            <label for="product-per-page" class="filter-label">عدد النتائج في الصفحة</label>
+            <select form="product-filters" id="product-per-page" name="per_page" class="form-input">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
         <p id="product-pagination-info" class="text-sm text-muted">جارٍ التحميل…</p>
         <div class="pagination-buttons">
             <button id="prev-page" class="pagination-button" disabled>

@@ -97,13 +97,16 @@
 
     @endphp
 
-    <section class="mb-6 grid grid-cols-1 gap-4
-                    sm:grid-cols-2 xl:grid-cols-3
-                    2xl:grid-cols-6">
-
-        @foreach ($statisticsCards as $card)
-
-            <div class="dashboard-card statistics-card">
+    <nav class="quick-links" aria-label="الوصول السريع">
+        <a href="{{ url('admin/users') }}"><i data-lucide="users"></i>إدارة المستخدمين</a>
+        <a href="{{ url('admin/creature-reports') }}"><i data-lucide="clipboard-list"></i>مراجعة البلاغات</a>
+        <a href="{{ url('admin/orders') }}"><i data-lucide="shopping-cart"></i>إدارة الطلبات</a>
+    </nav>
+@foreach ([array_slice($statisticsCards, 0, 4, true), array_slice($statisticsCards, 4, null, true)] as $groupIndex => $metrics)
+    @continue(empty($metrics))
+    <section class="{{ $groupIndex === 0 ? 'metric-grid' : 'metric-summary' }}" aria-label="{{ $groupIndex === 0 ? 'الإحصاءات الرئيسية' : 'إحصاءات إضافية' }}">
+    @foreach ($metrics as $card)
+        <div @class([$groupIndex === 0 ? 'dashboard-card statistics-card' : 'metric-inline'])>
 
                 <div class="statistics-icon">
 
@@ -139,6 +142,7 @@
         @endforeach
 
     </section>
+@endforeach
 
 
     {{-- =========================================

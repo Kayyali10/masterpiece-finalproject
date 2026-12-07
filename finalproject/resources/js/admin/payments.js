@@ -1,6 +1,6 @@
 
 import api from './api';
-import { layoutReady } from './layout';
+import { layoutReady, reflectAppliedFilters } from './layout';
 import { showSuccess, showError, confirmAction } from './alerts';
 import { renderBarChart, showChartMessage } from './charts';
 import { createIcons, icons } from 'lucide';
@@ -131,6 +131,7 @@ function applyFilters() {
 }
 
 async function loadPayments(page = 1) {
+    reflectAppliedFilters(filters, appliedParams);
     const version = ++requestVersion;
     setTableMessage('جارٍ تحميل المدفوعات…');
     $('prev-page').disabled = $('next-page').disabled = true;

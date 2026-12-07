@@ -53,12 +53,11 @@
     ];
 @endphp
 
-<section class="mb-6 grid grid-cols-1 gap-4
-                sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-
-    @foreach ($cards as $key => $card)
-
-        <div class="dashboard-card statistics-card">
+@foreach ([array_slice($cards, 0, 4, true), array_slice($cards, 4, null, true)] as $groupIndex => $metrics)
+    @continue(empty($metrics))
+    <section class="{{ $groupIndex === 0 ? 'metric-grid' : 'metric-summary' }}" aria-label="{{ $groupIndex === 0 ? 'الإحصاءات الرئيسية' : 'إحصاءات إضافية' }}">
+    @foreach ($metrics as $key => $card)
+        <div @class([$groupIndex === 0 ? 'dashboard-card statistics-card' : 'metric-inline'])>
 
             <div class="statistics-icon">
 
@@ -81,6 +80,7 @@
     @endforeach
 
 </section>
+@endforeach
 
 
 {{-- Charts --}}
@@ -127,7 +127,6 @@
     </h2>
 
     <form id="species-filters" class="management-filters">
-
         <div>
             <label for="species-search" class="filter-label">
                 بحث
@@ -140,8 +139,6 @@
                    class="form-input"
                    placeholder="ابحث بالاسم أو الاسم العلمي أو التصنيف…">
         </div>
-
-        {{-- Dynamic Categories --}}
         <div>
             <label for="category-filter" class="filter-label">
                 التصنيف
@@ -155,9 +152,8 @@
 
             </select>
         </div>
-
-        {{-- Danger Level --}}
-        <div>
+        @component('admin.partials.advanced-filters')
+<div>
             <label for="danger-filter" class="filter-label">
                 مستوى الخطورة
             </label>
@@ -174,9 +170,7 @@
 
             </select>
         </div>
-
-        {{-- Published Status --}}
-        <div>
+<div>
             <label for="published-filter" class="filter-label">
                 حالة النشر
             </label>
@@ -192,24 +186,7 @@
             </select>
         </div>
 
-        {{-- Per Page --}}
-        <div>
-            <label for="species-per-page" class="filter-label">
-                عدد النتائج في الصفحة
-            </label>
-
-            <select id="species-per-page"
-                    name="per_page"
-                    class="form-input">
-
-                <option value="10">10</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-
-            </select>
-        </div>
-
+        @endcomponent
         <div class="flex items-end gap-2">
 
             <button type="submit" class="btn-primary">
@@ -221,7 +198,7 @@
             </button>
 
         </div>
-
+        <div class="applied-filters" aria-label="الفلاتر المطبقة"></div>
     </form>
 
 
@@ -258,6 +235,22 @@
 
     {{-- Pagination --}}
     <div class="management-pagination">
+        <div class="page-size">
+            <label for="species-per-page" class="filter-label">
+                عدد النتائج في الصفحة
+            </label>
+
+            <select form="species-filters" id="species-per-page"
+                    name="per_page"
+                    class="form-input">
+
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+
+            </select>
+        </div>
 
         <p id="species-pagination-info"
            class="text-sm text-muted">

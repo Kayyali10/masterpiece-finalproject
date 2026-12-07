@@ -66,12 +66,11 @@
 
     @endphp
 
-    <section class="mb-6 grid grid-cols-1 gap-4
-                    sm:grid-cols-2 xl:grid-cols-4">
-
-        @foreach ($statistics as $statistic)
-
-            <div class="dashboard-card statistics-card">
+    @foreach ([array_slice($statistics, 0, 4, true), array_slice($statistics, 4, null, true)] as $groupIndex => $metrics)
+    @continue(empty($metrics))
+    <section class="{{ $groupIndex === 0 ? 'metric-grid' : 'metric-summary' }}" aria-label="{{ $groupIndex === 0 ? 'الإحصاءات الرئيسية' : 'إحصاءات إضافية' }}">
+    @foreach ($metrics as $statistic)
+        <div @class([$groupIndex === 0 ? 'dashboard-card statistics-card' : 'metric-inline'])>
 
                 <div class="statistics-icon">
 
@@ -95,6 +94,7 @@
         @endforeach
 
     </section>
+@endforeach
 
 
     {{-- =========================================
@@ -186,22 +186,6 @@
             </div>
 
 
-            {{-- Page Size --}}
-            <select id="users-per-page"
-                    class="form-input w-auto"
-                    aria-label="عدد المستخدمين في الصفحة">
-
-                <option value="10">١٠ لكل صفحة</option>
-
-                <option value="25">٢٥ لكل صفحة</option>
-
-                <option value="50">٥٠ لكل صفحة</option>
-
-                <option value="100">١٠٠ لكل صفحة</option>
-
-            </select>
-
-
             {{-- Reset Filters --}}
             <button id="reset-filters"
                     type="button"
@@ -280,6 +264,19 @@
 
         {{-- Pagination --}}
         <div class="management-pagination">
+            <select id="users-per-page"
+                    class="form-input w-auto"
+                    aria-label="عدد المستخدمين في الصفحة">
+
+                <option value="10">١٠ لكل صفحة</option>
+
+                <option value="25">٢٥ لكل صفحة</option>
+
+                <option value="50">٥٠ لكل صفحة</option>
+
+                <option value="100">١٠٠ لكل صفحة</option>
+
+            </select>
 
             <p id="users-pagination-info"
                class="text-sm text-muted">

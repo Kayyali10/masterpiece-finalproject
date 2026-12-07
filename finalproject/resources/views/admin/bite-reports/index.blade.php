@@ -38,12 +38,11 @@
 
 @endphp
 
-<section class="mb-6 grid grid-cols-1 gap-4
-                sm:grid-cols-2 xl:grid-cols-4">
-
-    @foreach ($cards as $key => $card)
-
-        <div class="dashboard-card statistics-card">
+@foreach ([array_slice($cards, 0, 4, true), array_slice($cards, 4, null, true)] as $groupIndex => $metrics)
+    @continue(empty($metrics))
+    <section class="{{ $groupIndex === 0 ? 'metric-grid' : 'metric-summary' }}" aria-label="{{ $groupIndex === 0 ? 'الإحصاءات الرئيسية' : 'إحصاءات إضافية' }}">
+    @foreach ($metrics as $key => $card)
+        <div @class([$groupIndex === 0 ? 'dashboard-card statistics-card' : 'metric-inline'])>
 
             <div class="statistics-icon">
 
@@ -66,6 +65,7 @@
     @endforeach
 
 </section>
+@endforeach
 
 
 {{-- =========================================
@@ -113,8 +113,6 @@
     {{-- Filters --}}
 
     <form id="reports-filters" class="management-filters">
-
-        {{-- Search --}}
         <div>
 
             <label for="report-search" class="filter-label">
@@ -129,9 +127,6 @@
                    placeholder="ابحث في البلاغات…">
 
         </div>
-
-
-        {{-- Status --}}
         <div>
 
             <label for="report-status" class="filter-label">
@@ -151,10 +146,8 @@
             </select>
 
         </div>
-
-
-        {{-- Creature Type --}}
-        <div>
+        @component('admin.partials.advanced-filters')
+<div>
 
             <label for="report-creature" class="filter-label">
                 نوع الكائن
@@ -169,10 +162,7 @@
             </select>
 
         </div>
-
-
-        {{-- Governorate --}}
-        <div>
+<div>
 
             <label for="report-governorate" class="filter-label">
                 المحافظة
@@ -187,10 +177,7 @@
             </select>
 
         </div>
-
-
-        {{-- Medical Care --}}
-        <div>
+<div>
 
             <label for="medical-care" class="filter-label">
                 الرعاية الطبية
@@ -207,10 +194,7 @@
             </select>
 
         </div>
-
-
-        {{-- Incident From --}}
-        <div>
+<div>
 
             <label for="report-from" class="filter-label">
                 الحادثة من تاريخ
@@ -222,10 +206,7 @@
                    class="form-input">
 
         </div>
-
-
-        {{-- Incident To --}}
-        <div>
+<div>
 
             <label for="report-to" class="filter-label">
                 الحادثة إلى تاريخ
@@ -238,29 +219,7 @@
 
         </div>
 
-
-        {{-- Per Page --}}
-        <div>
-
-            <label for="reports-per-page" class="filter-label">
-                عدد النتائج في الصفحة
-            </label>
-
-            <select id="reports-per-page"
-                    name="per_page"
-                    class="form-input">
-
-                <option value="10">10</option>
-                <option value="25">25</option>
-                <option value="50">50</option>
-                <option value="100">100</option>
-
-            </select>
-
-        </div>
-
-
-        {{-- Filter Actions --}}
+        @endcomponent
         <div class="flex items-end gap-2">
 
             <button type="submit" class="btn-primary">
@@ -272,7 +231,7 @@
             </button>
 
         </div>
-
+        <div class="applied-filters" aria-label="الفلاتر المطبقة"></div>
     </form>
 
 
@@ -318,6 +277,24 @@
     {{-- Pagination --}}
 
     <div class="management-pagination">
+        <div class="page-size">
+
+            <label for="reports-per-page" class="filter-label">
+                عدد النتائج في الصفحة
+            </label>
+
+            <select form="reports-filters" id="reports-per-page"
+                    name="per_page"
+                    class="form-input">
+
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+
+            </select>
+
+        </div>
 
         <p id="reports-pagination-info"
            class="text-sm text-muted">

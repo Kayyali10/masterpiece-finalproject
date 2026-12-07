@@ -7,19 +7,7 @@ import ApexCharts from 'apexcharts';
 ========================================= */
 
 const chartInstances = new Map();
-const useArabicCharts = [
-    'reports-chart',
-    'report-types-chart',
-    'species-category-chart',
-    'categories-chart',
-    'articles-category-chart',
-    'monthly-donations-chart',
-    'message-status-chart',
-    'monthly-revenue-chart',
-    'productsByCategoryChart',
-    'product-category-chart',
-    'orders-status-chart'
-].some(id => document.getElementById(id) !== null);
+const useArabicCharts = document.documentElement.lang === 'ar';
 const numberFormatter = new Intl.NumberFormat('ar-JO');
 
 
@@ -38,28 +26,28 @@ function getThemeOptions() {
 
         foreground: isDark
             ? '#A3BFAE'
-            : '#64748B',
+            : '#536B60',
 
         border: isDark
             ? '#345648'
-            : '#E2E8F0',
+            : '#D5E3DA',
 
         green: isDark
-            ? '#4ADE80'
-            : '#16A34A',
+            ? '#19D39A'
+            : '#0A6B52',
 
         amber: isDark
             ? '#FBBF24'
             : '#D97706',
 
         surface: isDark
-            ? '#19382C'
+            ? '#102820'
             : '#FFFFFF',
 
         palette: isDark
 
             ? [
-                '#4ADE80',
+                '#19D39A',
                 '#FBBF24',
                 '#60A5FA',
                 '#A78BFA',
@@ -68,7 +56,7 @@ function getThemeOptions() {
             ]
 
             : [
-                '#16A34A',
+                '#0A6B52',
                 '#D97706',
                 '#2563EB',
                 '#7C3AED',
