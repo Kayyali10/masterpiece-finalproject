@@ -1,4 +1,5 @@
 
+import './store/cart-drawer';
 import '@fontsource-variable/cairo';
 import '@fontsource-variable/outfit';
 import {

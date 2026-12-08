@@ -34,6 +34,7 @@
     </main>
 
     @include('user.partials.footer')
+    @include('user.store.partials.cart-drawer')
 
     @stack('scripts')
 

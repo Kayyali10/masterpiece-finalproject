@@ -53,6 +53,34 @@ Route::prefix('reports')->name('user.reports.')->group(function () {
         ->name('show');
 });
 
+Route::prefix('store')->name('user.store.')->group(function () {
+
+    Route::view('/', 'user.store.index')
+        ->name('index');
+
+    Route::view('/cart', 'user.store.cart')
+        ->name('cart');
+
+    Route::view('/checkout', 'user.store.checkout')
+        ->name('checkout');
+
+    Route::view('/orders', 'user.store.orders.index')
+        ->name('orders.index');
+
+    Route::get('/orders/{id}', function (int $id) {
+
+        return view('user.store.orders.show', compact('id'));
+
+    })->whereNumber('id')->name('orders.show');
+
+    Route::get('/{slug}', function (string $slug) {
+
+        return view('user.store.show', compact('slug'));
+
+    })->name('show');
+
+});
+
 
 
 });

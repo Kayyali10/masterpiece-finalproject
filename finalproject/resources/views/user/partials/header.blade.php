@@ -5,7 +5,7 @@
         ['label' => 'الموسوعة', 'url' => route('user.encyclopedia.index')],
         ['label' => 'التعرف الذكي', 'url' => route('user.identification.index')],
         ['label' => 'البلاغات','url' => route('user.reports.index')],
-        ['label' => 'المتجر', 'url' => route('user.home') . '#products'],
+        ['label' => 'المتجر', 'url' => route('user.store.index')],
         ['label' => 'ادعم المبادرة', 'url' => route('user.home') . '#support'],
         ['label' => 'تواصل معنا', 'url' => route('user.home') . '#contact'],
     ];
@@ -30,8 +30,8 @@
                 <i data-lucide="sun" class="hidden size-5 dark:block"></i>
             </button>
 
-            <button type="button" class="header-icon" aria-label="سلة التسوق" disabled>
-                <i data-lucide="shopping-bag" class="size-5"></i>
+            <button type="button" id="store-bag" class="header-icon relative" aria-label="سلة التسوق" aria-haspopup="dialog" aria-controls="store-cart-drawer">
+                <i data-lucide="shopping-bag" class="size-5"></i><span id="store-count" hidden></span>
             </button>
 
             <div id="guest-actions">
@@ -59,10 +59,7 @@
                         الملف الشخصي
                     </button>
 
-                    <button type="button" class="dropdown-link" disabled>
-                        <i data-lucide="package" class="size-4"></i>
-                        طلباتي
-                    </button>
+                    <a href="{{ route('user.store.orders.index') }}" class="dropdown-link"><i data-lucide="package" class="size-4"></i>طلباتي</a>
 
                     <button type="button" class="dropdown-link" disabled>
                         <i data-lucide="bell" class="size-4"></i>

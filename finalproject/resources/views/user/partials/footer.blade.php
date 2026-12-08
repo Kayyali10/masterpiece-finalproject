@@ -44,7 +44,7 @@
                     <a href="{{ route('user.identification.index') }}">التعرف الذكي</a>
                     <a href="{{ route('user.reports.index') }}">الإبلاغ عن كائن</a>
                     <a href="{{ route('user.home') }}#services">الإبلاغ عن لدغة</a>
-                    <a href="{{ route('user.home') }}#products">متجر الحماية</a>
+                    <a href="{{ route('user.store.index') }}">متجر الحماية</a>
                     <a href="{{ route('user.home') }}#safety">دليل السلامة</a>
                 </div>
             </div>

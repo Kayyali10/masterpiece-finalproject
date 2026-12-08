@@ -77,7 +77,7 @@
                     ['icon' => 'map-pin', 'title' => 'الإبلاغ عن كائن', 'description' => 'ساهم في توثيق مشاهدات الكائنات البرية في منطقتك.', 'href' => url('/report-creature')],
                     ['icon' => 'heart-pulse', 'title' => 'الإبلاغ عن لدغة', 'description' => 'وثّق حوادث اللدغ بعد الحصول على الرعاية الطبية اللازمة.', 'href' => url('/report-bite')],
                     ['icon' => 'book-open', 'title' => 'الموسوعة العلمية', 'description' => 'اكتشف خصائص الكائنات ومواطنها ودرجات خطورتها.', 'href' => '#wildlife'],
-                    ['icon' => 'shopping-bag', 'title' => 'متجر الحماية', 'description' => 'تصفّح منتجات الوقاية والسلامة الشخصية والمنزلية.', 'href' => '#products'],
+                    ['icon' => 'shopping-bag', 'title' => 'متجر الحماية', 'description' => 'تصفّح منتجات الوقاية والسلامة الشخصية والمنزلية.', 'href' => route('user.store.index')],
                     ['icon' => 'shield-check', 'title' => 'دليل السلامة', 'description' => 'تعلّم طرق الوقاية والتصرف الآمن عند مواجهة الكائنات.', 'href' => '#safety'],
                 ];
             @endphp
@@ -351,7 +351,7 @@
             <div class="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 lg:grid-cols-4">
                 @forelse($products as $product)
                     <article class="home-product-card">
-                        <a href="{{ url('/store/products/' . $product->slug) }}" class="product-image-wrapper">
+                        <a href="{{ route('user.store.show', $product->slug) }}" class="product-image-wrapper">
 
                             @if($product->image)
                                 <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" loading="lazy"
@@ -387,7 +387,7 @@
                                     @endif
                                 </div>
 
-                                <a href="{{ url('/store/products/' . $product->slug) }}" class="btn-secondary w-full">
+                                <a href="{{ route('user.store.show', $product->slug) }}" class="btn-secondary w-full">
                                     تفاصيل المنتج
                                 </a>
                             </div>

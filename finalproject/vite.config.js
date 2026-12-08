@@ -45,6 +45,12 @@ export default defineConfig({
 
                 // User JavaScript
                 'resources/js/user/layout.js',
+                'resources/js/user/store/index.js',
+                'resources/js/user/store/show.js',
+                'resources/js/user/store/cart.js',
+                'resources/js/user/store/checkout.js',
+                'resources/js/user/store/orders.js',
+                'resources/js/user/store/order-details.js',
                 'resources/js/user/auth.js',
                 'resources/js/user/home.js',
                 'resources/js/user/encyclopedia/index.js',
