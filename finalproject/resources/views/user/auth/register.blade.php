@@ -1,11 +1,6 @@
-@extends('user.layouts.app')
-
+@extends('auth.layout', ['themeKey' => 'user_theme', 'authEntry' => 'resources/js/user/auth.js'])
 @section('title', 'إنشاء حساب')
-
+@section('card-class', 'auth-register')
 @section('content')
     @include('user.auth.form', ['register' => true])
 @endsection
-
-@push('scripts')
-    @vite('resources/js/user/auth.js')
-@endpush

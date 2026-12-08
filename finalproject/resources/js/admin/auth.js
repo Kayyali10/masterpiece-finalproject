@@ -1,6 +1,6 @@
 
 import axios from 'axios';
-import '@fontsource-variable/cairo';
+import '../auth-ui';
 
 const loginForm = document.getElementById('login-form');
 const loginButton = document.getElementById('login-button');

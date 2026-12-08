@@ -169,6 +169,8 @@ async function fetchData(endpoint) {
    General Statistics
 ========================================= */
 
+let speciesDetailsRendered = false;
+
 function renderGeneralStatistics(data) {
 
     setText(
@@ -218,6 +220,8 @@ function renderGeneralStatistics(data) {
         formatNumber(data.total_articles)
 
     );
+
+    if (speciesDetailsRendered) return;
 
     setText(
 
@@ -425,6 +429,8 @@ async function renderReportStatistics(data) {
 ========================================= */
 
 async function renderSpeciesStatistics(data) {
+
+    speciesDetailsRendered = true;
 
     setText(
 
@@ -938,6 +944,13 @@ function handleSectionError(section, error) {
 
     switch (section) {
 
+        case 'general':
+            if (!speciesDetailsRendered) {
+                setText('articles-detail', 'الإحصاءات العامة غير متاحة.');
+                setText('species-detail', 'الإحصاءات العامة غير متاحة.');
+            }
+            break;
+
         case 'users':
 
             setText(
@@ -1069,7 +1082,7 @@ function handleSectionError(section, error) {
 
 async function initializeDashboard() {
 
-    // Wait For Authentication
+    // Wait For Layout
 
     const result = await layoutReady;
 
@@ -1091,11 +1104,6 @@ async function initializeDashboard() {
     );
 
 
-    // General Dashboard Statistics
-
-    renderGeneralStatistics(result.dashboard);
-
-
     // Initialize Date Icon
 
     createIcons({
@@ -1108,6 +1116,11 @@ async function initializeDashboard() {
     // Dashboard Sections
 
     const sections = [
+        {
+            name: 'general',
+            endpoint: '/dashboard',
+            render: renderGeneralStatistics
+        },
 
         {
 

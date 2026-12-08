@@ -1,4 +1,4 @@
-
+import '../auth-ui';
 import api, { saveAuth } from './api';
 
 const form = document.getElementById('auth-form');
@@ -6,11 +6,6 @@ const submitButton = document.getElementById('auth-submit');
 const errorBox = document.getElementById('auth-error');
 const isRegister = form.dataset.mode === 'register';
 
-document.getElementById('show-password')?.addEventListener('change', event => {
-    form.querySelectorAll('[name="password"], [name="password_confirmation"]').forEach(input => {
-        input.type = event.target.checked ? 'text' : 'password';
-    });
-});
 
 function showError(message) {
     errorBox.textContent = message;

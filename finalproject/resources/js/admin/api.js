@@ -37,6 +37,8 @@ api.interceptors.request.use(
 
 );
 
+let redirectingToLogin = false;
+
 // Response Interceptor
 api.interceptors.response.use(
 
@@ -48,11 +50,18 @@ api.interceptors.response.use(
 
     function (error) {
 
+        const response = error.response;
+        const adminAccessDenied = response?.status === 403 &&
+            response.data?.success === false &&
+            response.data.message === 'Unauthorized. Admin access only.';
+
         if (
-            error.response?.status === 401 &&
+            !redirectingToLogin &&
+            (response?.status === 401 || adminAccessDenied) &&
             error.config?.url !== '/login'
         ) {
 
+            redirectingToLogin = true;
             sessionStorage.removeItem('admin_token');
             sessionStorage.removeItem('admin_data');
 

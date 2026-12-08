@@ -403,58 +403,29 @@ function renderAdminInformation(admin) {
 async function initializeLayout() {
     const token = sessionStorage.getItem('admin_token');
 
-    if (!token) {
+    if (!token?.trim()) {
         redirectToLogin();
         return null;
     }
 
+    let admin = {};
     try {
-        const isDashboard = window.location.pathname.replace(/\/+$/, '') === '/admin/dashboard';
-
-        const response = await api.get(isDashboard ? '/dashboard' : '/me');
-
-        if (!response.data.success) {
-            throw new Error('Unable to verify authentication.');
+        const cached = JSON.parse(sessionStorage.getItem('admin_data'));
+        if (cached && typeof cached === 'object' && !Array.isArray(cached)) {
+            admin = {
+                ...cached,
+                name: typeof cached.name === 'string' ? cached.name.trim() : '',
+                email: typeof cached.email === 'string' ? cached.email.trim() : ''
+            };
         }
-
-        let admin = {};
-
-        if (isDashboard) {
-            try {
-                admin = JSON.parse(sessionStorage.getItem('admin_data') || '{}') || {};
-            } catch {
-                admin = {};
-            }
-        } else {
-            admin = response.data.data;
-            sessionStorage.setItem('admin_data', JSON.stringify(admin));
-        }
-
-        renderAdminInformation(admin);
-
-        adminLoading.hidden = true;
-        adminShell.hidden = false;
-
-        return {
-            admin,
-            dashboard: isDashboard ? response.data.data : null
-        };
-    } catch (error) {
-        const status = error.response?.status;
-
-        if (status === 401 || status === 403) {
-            redirectToLogin();
-            return null;
-        }
-
-        loadingMessage.textContent = 'تعذّر الاتصال بالخادم.';
-
-        const spinner = adminLoading.querySelector('.animate-spin');
-        if (spinner) spinner.hidden = true;
-
-        retryButton.hidden = false;
-        return null;
+    } catch {
+        // Use the existing display defaults for malformed cached data.
     }
+
+    renderAdminInformation(admin);
+    adminLoading.hidden = true;
+    adminShell.hidden = false;
+    return { admin, dashboard: null };
 }
 
 

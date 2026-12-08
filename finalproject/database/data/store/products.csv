@@ -1,0 +1,51 @@
+﻿SKU,Image path,Product name (EN),الاسم بالعربية,Category,Demo price (JOD),Description / safety note,Photo search (not verified)
+WG-001,products/WG-001.webp,Snake Gaiters,واقيات الساق من الأفاعي,Snake Protection,35,Purpose-designed leg protection; check certification.,https://www.google.com/search?tbm=isch&q=Snake+Gaiters+product
+WG-002,products/WG-002.webp,Snake-resistant Boots,أحذية مقاومة للدغات الأفاعي,Snake Protection,65,Verify tested snakebite resistance.,https://www.google.com/search?tbm=isch&q=Snake-resistant+Boots+product
+WG-003,products/WG-003.webp,Fine Steel Exclusion Mesh,شبك معدني دقيق,Snake Protection,12,For sealing suitable building openings.,https://www.google.com/search?tbm=isch&q=Fine+Steel+Exclusion+Mesh+product
+WG-004,products/WG-004.webp,Metal Door Sweep,مانع دخول معدني للأبواب,Snake Protection,8,Closes gaps beneath doors.,https://www.google.com/search?tbm=isch&q=Metal+Door+Sweep+product
+WG-005,products/WG-005.webp,Vent Mesh Cover,غطاء شبكي للتهوية,Snake Protection,7,Protects vents without blocking airflow.,https://www.google.com/search?tbm=isch&q=Vent+Mesh+Cover+product
+WG-006,products/WG-006.webp,Outdoor Inspection Mirror,مرآة تفتيش خارجية,Snake Protection,11,Inspect concealed spaces from a safe position.,https://www.google.com/search?tbm=isch&q=Outdoor+Inspection+Mirror+product
+WG-007,products/WG-007.webp,Fence Gap Barrier,حاجز فتحات السياج,Snake Protection,22,Physical exclusion; not a guarantee against entry.,https://www.google.com/search?tbm=isch&q=Fence+Gap+Barrier+product
+WG-008,products/WG-008.webp,Long-range Inspection Flashlight,مصباح تفتيش بعيد المدى,Snake Protection,19,Illuminate paths without approaching wildlife.,https://www.google.com/search?tbm=isch&q=Long-range+Inspection+Flashlight+product
+WG-009,products/WG-009.webp,UV Detection Flashlight,مصباح كشف العقارب بالأشعة فوق البنفسجية,Scorpion Control,15,Detection only; avoid direct eye exposure.,https://www.google.com/search?tbm=isch&q=UV+Detection+Flashlight+product
+WG-010,products/WG-010.webp,UV Inspection Headlamp,مصباح رأس فوق بنفسجي,Scorpion Control,18,Hands-free inspection from a safe distance.,https://www.google.com/search?tbm=isch&q=UV+Inspection+Headlamp+product
+WG-011,products/WG-011.webp,Door Threshold Seal,عازل عتبة الباب,Scorpion Control,6,Reduce entry gaps.,https://www.google.com/search?tbm=isch&q=Door+Threshold+Seal+product
+WG-012,products/WG-012.webp,Fine Vent Screen,شبك تهوية دقيق,Scorpion Control,5,Physical exclusion.,https://www.google.com/search?tbm=isch&q=Fine+Vent+Screen+product
+WG-013,products/WG-013.webp,Shoe Storage Box with Lid,صندوق أحذية بغطاء,Scorpion Control,9,Protected storage for footwear.,https://www.google.com/search?tbm=isch&q=Shoe+Storage+Box+with+Lid+product
+WG-014,products/WG-014.webp,Sealed Outdoor Storage Bin,حاوية تخزين خارجية محكمة,Scorpion Control,17,Reduce accessible shelter in stored items.,https://www.google.com/search?tbm=isch&q=Sealed+Outdoor+Storage+Bin+product
+WG-015,products/WG-015.webp,Bed Leg Inspection Cups,أكواب تفتيش لأرجل السرير,Scorpion Control,8,Monitoring aid; not proven complete protection.,https://www.google.com/search?tbm=isch&q=Bed+Leg+Inspection+Cups+product
+WG-016,products/WG-016.webp,Utility Gap Filler Strip,شريط سد الفتحات,Scorpion Control,4,Seal suitable small openings.,https://www.google.com/search?tbm=isch&q=Utility+Gap+Filler+Strip+product
+WG-017,products/WG-017.webp,Long-handle Spider Catcher,أداة التقاط العناكب طويلة المقبض,Spider Control,9.5,Only for clearly harmless spiders; not venomous species.,https://www.google.com/search?tbm=isch&q=Long-handle+Spider+Catcher+product
+WG-018,products/WG-018.webp,Soft Web Removal Brush,فرشاة إزالة الخيوط,Spider Control,7,"For routine cleaning, not occupied dangerous webs.",https://www.google.com/search?tbm=isch&q=Soft+Web+Removal+Brush+product
+WG-019,products/WG-019.webp,Telescopic Duster,منفضة قابلة للتمديد,Spider Control,12,Clean accessible surfaces after checking for wildlife.,https://www.google.com/search?tbm=isch&q=Telescopic+Duster+product
+WG-020,products/WG-020.webp,Window Screen Repair Kit,طقم إصلاح شبك النوافذ,Spider Control,6,Repair damaged insect screens.,https://www.google.com/search?tbm=isch&q=Window+Screen+Repair+Kit+product
+WG-021,products/WG-021.webp,Sealed Storage Bags,أكياس تخزين محكمة,Spider Control,5,Reduce access to stored clothing.,https://www.google.com/search?tbm=isch&q=Sealed+Storage+Bags+product
+WG-022,products/WG-022.webp,Crevice Cleaning Brush,فرشاة تنظيف الشقوق,Spider Control,4,Routine cleaning of inspected areas.,https://www.google.com/search?tbm=isch&q=Crevice+Cleaning+Brush+product
+WG-023,products/WG-023.webp,Door Frame Weatherstrip,شريط عزل إطار الباب,Spider Control,5.5,Close suitable frame gaps.,https://www.google.com/search?tbm=isch&q=Door+Frame+Weatherstrip+product
+WG-024,products/WG-024.webp,Window Gap Seal,عازل فتحات النوافذ,Spider Control,4.5,Reduce entry points.,https://www.google.com/search?tbm=isch&q=Window+Gap+Seal+product
+WG-025,products/WG-025.webp,Electric Flying Insect Trap,مصيدة كهربائية للحشرات الطائرة,Insect Control,18,Indoor use according to manufacturer instructions.,https://www.google.com/search?tbm=isch&q=Electric+Flying+Insect+Trap+product
+WG-026,products/WG-026.webp,Magnetic Window Screen,شبك نوافذ مغناطيسي,Insect Control,10,Physical barrier against flying insects.,https://www.google.com/search?tbm=isch&q=Magnetic+Window+Screen+product
+WG-027,products/WG-027.webp,Magnetic Screen Door,باب شبكي مغناطيسي,Insect Control,16,Physical barrier for doorways.,https://www.google.com/search?tbm=isch&q=Magnetic+Screen+Door+product
+WG-028,products/WG-028.webp,Mosquito Bed Net,ناموسية سرير,Insect Control,13,Physical mosquito protection.,https://www.google.com/search?tbm=isch&q=Mosquito+Bed+Net+product
+WG-029,products/WG-029.webp,Manual Fly Swatter,مضرب ذباب يدوي,Insect Control,2,For ordinary household flies.,https://www.google.com/search?tbm=isch&q=Manual+Fly+Swatter+product
+WG-030,products/WG-030.webp,Electric Fly Swatter,مضرب ذباب كهربائي,Insect Control,8,Use according to manufacturer safety instructions.,https://www.google.com/search?tbm=isch&q=Electric+Fly+Swatter+product
+WG-031,products/WG-031.webp,Fruit Fly Monitoring Trap,مصيدة مراقبة ذباب الفاكهة,Insect Control,4,Non-pesticide monitoring device.,https://www.google.com/search?tbm=isch&q=Fruit+Fly+Monitoring+Trap+product
+WG-032,products/WG-032.webp,Pantry Moth Monitoring Trap,مصيدة مراقبة عثة الأغذية,Insect Control,5,Non-pesticide monitoring; check label.,https://www.google.com/search?tbm=isch&q=Pantry+Moth+Monitoring+Trap+product
+WG-033,products/WG-033.webp,Fine Food Cover Net,غطاء شبكي للطعام,Insect Control,3.5,Protect food from flying insects.,https://www.google.com/search?tbm=isch&q=Fine+Food+Cover+Net+product
+WG-034,products/WG-034.webp,Drain Insect Screen,شبك حماية المصارف,Insect Control,3,Physical drain cover where suitable.,https://www.google.com/search?tbm=isch&q=Drain+Insect+Screen+product
+WG-035,products/WG-035.webp,USB Mosquito Fan Trap,مصيدة بعوض بمروحة USB,Insect Control,14,Effectiveness varies; not sole mosquito protection.,https://www.google.com/search?tbm=isch&q=USB+Mosquito+Fan+Trap+product
+WG-036,products/WG-036.webp,Outdoor Food Waste Bin,سلة نفايات طعام بغطاء,Insect Control,21,Reduce exposed food waste.,https://www.google.com/search?tbm=isch&q=Outdoor+Food+Waste+Bin+product
+WG-037,products/WG-037.webp,Protective Work Gloves,قفازات عمل واقية,Safety Equipment,8,Not snakebite-proof.,https://www.google.com/search?tbm=isch&q=Protective+Work+Gloves+product
+WG-038,products/WG-038.webp,Safety Goggles,نظارات حماية,Safety Equipment,4.5,General eye protection; verify rating.,https://www.google.com/search?tbm=isch&q=Safety+Goggles+product
+WG-039,products/WG-039.webp,Outdoor Rubber Boots,أحذية مطاطية خارجية,Safety Equipment,24,General work footwear; not snakebite-proof.,https://www.google.com/search?tbm=isch&q=Outdoor+Rubber+Boots+product
+WG-040,products/WG-040.webp,LED Headlamp,مصباح رأس LED,Safety Equipment,12.5,Hands-free lighting.,https://www.google.com/search?tbm=isch&q=LED+Headlamp+product
+WG-041,products/WG-041.webp,High Visibility Vest,سترة عالية الوضوح,Safety Equipment,6,Visibility during outdoor work.,https://www.google.com/search?tbm=isch&q=High+Visibility+Vest+product
+WG-042,products/WG-042.webp,First Aid Kit,حقيبة إسعافات أولية,Safety Equipment,16,General first aid; not a substitute for emergency care.,https://www.google.com/search?tbm=isch&q=First+Aid+Kit+product
+WG-043,products/WG-043.webp,Protective Coveralls,بدلة عمل واقية,Safety Equipment,23,General protective workwear.,https://www.google.com/search?tbm=isch&q=Protective+Coveralls+product
+WG-044,products/WG-044.webp,Exterior Silicone Sealant,سيليكون لسد الشقوق,Home Protection,6.5,Seal suitable building cracks.,https://www.google.com/search?tbm=isch&q=Exterior+Silicone+Sealant+product
+WG-045,products/WG-045.webp,Caulking Gun,مسدس سيليكون,Home Protection,7,For applying compatible sealants.,https://www.google.com/search?tbm=isch&q=Caulking+Gun+product
+WG-046,products/WG-046.webp,Expanding Gap Seal Tape,شريط عزل تمددي,Home Protection,5,Close compatible construction gaps.,https://www.google.com/search?tbm=isch&q=Expanding+Gap+Seal+Tape+product
+WG-047,products/WG-047.webp,Stainless Drain Cover,غطاء مصرف ستانلس ستيل,Home Protection,8,Physical barrier for suitable drains.,https://www.google.com/search?tbm=isch&q=Stainless+Drain+Cover+product
+WG-048,products/WG-048.webp,Weatherproof Storage Cabinet,خزانة تخزين مقاومة للطقس,Home Protection,45,Organize outdoor materials.,https://www.google.com/search?tbm=isch&q=Weatherproof+Storage+Cabinet+product
+WG-049,products/WG-049.webp,Rodent-proof Food Container,حاوية طعام مقاومة للقوارض,Home Protection,14,Reduce accessible food; verify closure.,https://www.google.com/search?tbm=isch&q=Rodent-proof+Food+Container+product
+WG-050,products/WG-050.webp,Under-door Brush Strip,شريط فرشاة أسفل الباب,Home Protection,5,Reduce doorway gaps; check fit.,https://www.google.com/search?tbm=isch&q=Under-door+Brush+Strip+product
