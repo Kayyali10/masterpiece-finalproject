@@ -36,19 +36,12 @@ function initializeDonationHistory() {
     const $ = (id) => document.getElementById(id);
 
     const filters = $('donation-filters');
-
     const list = $('donation-list');
-
     const loading = $('donation-loading');
-
     const empty = $('donation-empty');
-
     const error = $('donation-error');
-
     const pagination = $('donation-pagination');
-
     const paginationInfo = $('donation-pagination-info');
-
     const modal = $('donation-details-modal');
 
 
@@ -61,6 +54,63 @@ function initializeDonationHistory() {
     let detailsController = null;
 
     let statisticsController = null;
+
+
+    /* =====================================
+       Stripe Checkout Return Message
+    ===================================== */
+
+    const pendingMessage = 'جارٍ تأكيد عملية الدفع، يرجى الانتظار قليلًا.';
+    const incompleteMessage = 'لم تكتمل عملية الدفع. يمكنك مراجعة حالة التبرع من سجل تبرعاتك.';
+    const notice = createElement('div', 'mb-6 rounded-xl border p-4 text-sm leading-loose');
+    notice.setAttribute('role', 'status');
+    let confirming = false;
+
+    function message(text) {
+        notice.textContent = text;
+        if (!notice.isConnected) page.prepend(notice);
+    }
+
+    async function confirmPayment(payload) {
+        if (confirming) return;
+        confirming = true;
+        message(pendingMessage);
+        try {
+            for (let attempt = 0; attempt < 3; attempt++) {
+                const response = await api.post('/donations/confirm', payload, { timeout: 10000 });
+                const status = response.data.data.payment_status;
+                if (status === 'paid') {
+                    message('تم التبرع بنجاح، شكرًا لمساهمتك في دعم توفير الأمصال المضادة للسموم ومساندة المصابين.');
+                    return;
+                }
+                if (status !== 'pending') {
+                    message(incompleteMessage);
+                    return;
+                }
+                if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 1500));
+            }
+        } catch (error) {
+            if (error.response?.status === 401) return;
+        } finally {
+            confirming = false;
+        }
+        message('تعذّر تأكيد الدفع حاليًا. يمكنك التحقق من حالة التبرع من السجل لاحقًا.');
+    }
+
+    async function showCheckoutResult() {
+        const url = new URL(window.location.href);
+        const checkout = url.searchParams.get('checkout');
+        if (!['returned', 'cancelled'].includes(checkout)) return;
+        if (checkout === 'cancelled') {
+            message(incompleteMessage);
+        } else {
+            const sessionId = url.searchParams.get('session_id');
+            if (sessionId) await confirmPayment({ session_id: sessionId });
+            else message('يمكنك التحقق من حالة الدفع من سجل تبرعاتك.');
+        }
+        for (const key of ['checkout', 'session_id', 'donation_id']) url.searchParams.delete(key);
+        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+    }
 
 
     /* =====================================
@@ -81,9 +131,12 @@ function initializeDonationHistory() {
 
         try {
 
-            const response = await api.get('/donations/statistics', {
-                signal: controller.signal
-            });
+            const response = await api.get(
+                '/donations/statistics',
+                {
+                    signal: controller.signal
+                }
+            );
 
             if (controller.signal.aborted) return;
 
@@ -105,7 +158,7 @@ function initializeDonationHistory() {
 
                 ).join(' / ')
 
-                : '0.000 JOD';
+                : '0.00 USD';
 
 
             $('donation-success-count').textContent =
@@ -117,11 +170,13 @@ function initializeDonationHistory() {
             $('donation-total-count').textContent =
                 data.total_donations;
 
+
         } catch (requestError) {
 
             if (controller.signal.aborted) return;
 
             if (requestError.response?.status === 401) return;
+
 
             errorElement.textContent =
                 'تعذر تحميل إحصائيات التبرعات. يرجى المحاولة مجددًا.';
@@ -150,6 +205,7 @@ function initializeDonationHistory() {
             lowest: ['amount', 'asc']
 
         };
+
 
         const [sortBy, sortOrder] =
             sortOptions[$('donation-sort').value]
@@ -201,6 +257,7 @@ function initializeDonationHistory() {
 
         toInput.setCustomValidity('');
 
+
         if (from && to && from > to) {
 
             toInput.setCustomValidity(
@@ -236,9 +293,13 @@ function initializeDonationHistory() {
         /* Donation Information */
 
         const information = createElement(
+
             'div',
+
             'min-w-0 flex-1'
+
         );
+
 
         const amount = createElement(
 
@@ -253,6 +314,7 @@ function initializeDonationHistory() {
 
         );
 
+
         const date = createElement(
 
             'p',
@@ -263,6 +325,7 @@ function initializeDonationHistory() {
 
         );
 
+
         const reference = createElement(
 
             'p',
@@ -270,10 +333,13 @@ function initializeDonationHistory() {
             'mt-2 break-all text-xs text-muted',
 
             donation.transaction_reference
+
                 ? `المرجع: ${donation.transaction_reference}`
+
                 : `تبرع رقم #${donation.id}`
 
         );
+
 
         information.append(
             amount,
@@ -292,9 +358,11 @@ function initializeDonationHistory() {
 
         );
 
+
         const status = createStatusBadge(
             donation.payment_status
         );
+
 
         const detailsButton = createElement(
 
@@ -308,6 +376,7 @@ function initializeDonationHistory() {
 
         detailsButton.type = 'button';
 
+
         detailsButton.addEventListener('click', () => {
 
             openDonationDetails(donation.id);
@@ -320,10 +389,28 @@ function initializeDonationHistory() {
             detailsButton
         );
 
+
+        if (donation.payment_status === 'pending' && donation.payment_method === 'stripe' && donation.has_checkout_session) {
+            const verify = createElement('button', 'btn-secondary text-xs', 'التحقق من الدفع');
+            verify.type = 'button';
+            verify.addEventListener('click', async () => {
+                if (confirming) return;
+                verify.disabled = true;
+                try {
+                    await confirmPayment({ donation_id: donation.id });
+                    await Promise.all([loadStatistics(), loadDonations(currentPage)]);
+                } finally {
+                    verify.disabled = false;
+                }
+            });
+            actions.append(verify);
+        }
+
         card.append(
             information,
             actions
         );
+
 
         return card;
 
@@ -339,6 +426,7 @@ function initializeDonationHistory() {
         pagination.replaceChildren();
 
         paginationInfo.textContent = '';
+
 
         const pageNumber = Number(data.current_page);
 
@@ -356,7 +444,12 @@ function initializeDonationHistory() {
         if (lastPage <= 1) return;
 
 
-        function addPageButton(label, target, disabled = false, active = false) {
+        function addPageButton(
+            label,
+            target,
+            disabled = false,
+            active = false
+        ) {
 
             const button = createElement(
 
@@ -372,9 +465,11 @@ function initializeDonationHistory() {
 
             );
 
+
             button.type = 'button';
 
             button.disabled = disabled || active;
+
 
             if (active) {
 
@@ -385,44 +480,66 @@ function initializeDonationHistory() {
 
             }
 
+
             button.addEventListener('click', () => {
 
                 loadDonations(target);
 
             });
 
+
             pagination.append(button);
 
         }
 
 
+        // Previous Page
+
         addPageButton(
+
             'السابق',
+
             pageNumber - 1,
+
             pageNumber <= 1
+
         );
 
+
+        // Page Numbers
 
         const start = Math.max(1, pageNumber - 2);
 
         const end = Math.min(lastPage, pageNumber + 2);
 
+
         for (let i = start; i <= end; i++) {
 
             addPageButton(
+
                 String(i),
+
                 i,
+
                 false,
+
                 i === pageNumber
+
             );
 
         }
 
 
+        // Next Page
+
         addPageButton(
+
             'التالي',
+
             pageNumber + 1,
+
             pageNumber >= lastPage
+
         );
 
     }
@@ -435,6 +552,7 @@ function initializeDonationHistory() {
     async function loadDonations(pageNumber = 1) {
 
         if (!validateFilters()) return;
+
 
         listController?.abort();
 
@@ -462,6 +580,7 @@ function initializeDonationHistory() {
 
             const params = getFilterParams(pageNumber);
 
+
             const response = await api.get('/donations', {
 
                 params,
@@ -469,6 +588,7 @@ function initializeDonationHistory() {
                 signal: controller.signal
 
             });
+
 
             if (controller.signal.aborted) return;
 
@@ -479,6 +599,8 @@ function initializeDonationHistory() {
 
             currentPage = Number(data.current_page);
 
+
+            /* Empty State */
 
             if (!donations.length) {
 
@@ -493,6 +615,7 @@ function initializeDonationHistory() {
                     params.date_to
 
                 );
+
 
                 $('donation-empty-title').textContent = hasFilters
 
@@ -515,7 +638,10 @@ function initializeDonationHistory() {
             }
 
 
+            /* Render Donations */
+
             const fragment = document.createDocumentFragment();
+
 
             donations.forEach(donation => {
 
@@ -525,7 +651,9 @@ function initializeDonationHistory() {
 
             });
 
+
             list.append(fragment);
+
 
             renderPagination(data);
 
@@ -568,11 +696,15 @@ function initializeDonationHistory() {
 
     async function openDonationDetails(id) {
 
-        if (!Number.isSafeInteger(Number(id)) || Number(id) < 1) {
+        if (
+            !Number.isSafeInteger(Number(id)) ||
+            Number(id) < 1
+        ) {
 
             return;
 
         }
+
 
         detailsController?.abort();
 
@@ -581,11 +713,14 @@ function initializeDonationHistory() {
         detailsController = controller;
 
 
-        const detailsLoading = $('donation-details-loading');
+        const detailsLoading =
+            $('donation-details-loading');
 
-        const detailsContent = $('donation-details-content');
+        const detailsContent =
+            $('donation-details-content');
 
-        const detailsError = $('donation-details-error');
+        const detailsError =
+            $('donation-details-error');
 
 
         detailsLoading.hidden = false;
@@ -609,52 +744,81 @@ function initializeDonationHistory() {
                 `/donations/${Number(id)}`,
 
                 {
+
                     signal: controller.signal
+
                 }
 
             );
 
-            if (controller.signal.aborted || !modal.open) {
+
+            if (
+                controller.signal.aborted ||
+                !modal.open
+            ) {
 
                 return;
 
             }
 
+
             const donation = response.data.data;
 
+
+            /* Donation Amount */
 
             $('donation-detail-amount').textContent =
 
                 formatDonationAmount(
+
                     donation.amount,
+
                     donation.currency
+
                 );
 
 
+            /* Donation Status */
+
             $('donation-detail-status').replaceChildren(
 
-                createStatusBadge(donation.payment_status)
+                createStatusBadge(
+                    donation.payment_status
+                )
 
             );
 
+
+            /* Donation ID */
 
             $('donation-detail-id').textContent =
                 `#${donation.id}`;
 
 
+            /* Donation Date */
+
             $('donation-detail-date').textContent =
 
-                formatDonationDate(donation.created_at);
+                formatDonationDate(
+                    donation.created_at
+                );
 
+
+            /* Payment Method */
 
             $('donation-detail-method').textContent =
 
-                formatPaymentMethod(donation.payment_method);
+                formatPaymentMethod(
+                    donation.payment_method
+                );
 
+
+            /* Transaction Reference */
 
             $('donation-detail-reference').textContent =
 
-                donation.transaction_reference || 'غير متوفر';
+                donation.transaction_reference
+                || 'غير متوفر';
 
 
             detailsContent.hidden = false;
@@ -696,6 +860,9 @@ function initializeDonationHistory() {
        Events
     ===================================== */
 
+
+    // Apply Filters
+
     filters.addEventListener('submit', (event) => {
 
         event.preventDefault();
@@ -704,6 +871,8 @@ function initializeDonationHistory() {
 
     });
 
+
+    // Reset Filters
 
     filters.addEventListener('reset', () => {
 
@@ -718,6 +887,8 @@ function initializeDonationHistory() {
     });
 
 
+    // Date From Validation
+
     $('donation-date-from').addEventListener('input', () => {
 
         $('donation-date-to').setCustomValidity('');
@@ -725,12 +896,16 @@ function initializeDonationHistory() {
     });
 
 
+    // Date To Validation
+
     $('donation-date-to').addEventListener('input', () => {
 
         $('donation-date-to').setCustomValidity('');
 
     });
 
+
+    // Refresh Donations & Statistics
 
     $('donation-refresh').addEventListener('click', () => {
 
@@ -741,12 +916,16 @@ function initializeDonationHistory() {
     });
 
 
+    // Retry Failed Request
+
     $('donation-retry').addEventListener('click', () => {
 
         loadDonations(currentPage);
 
     });
 
+
+    // Close Donation Details Modal
 
     modal.addEventListener('close', () => {
 
@@ -759,14 +938,17 @@ function initializeDonationHistory() {
        Initial Loading
     ===================================== */
 
-    loadStatistics();
-
-    loadDonations(1);
+    showCheckoutResult().finally(() => {
+        loadStatistics();
+        loadDonations(1);
+    });
 
 }
 
 
-/* Initialize */
+/* =========================================
+   Page Initialization
+========================================= */
 
 if (document.readyState === 'loading') {
 

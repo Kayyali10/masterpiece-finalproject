@@ -57,6 +57,14 @@ return [
         'cache_ttl' => 604800,
     ],
 
+    'stripe' => [
+    'enabled' => env('STRIPE_ENABLED', false),
+    'currency' => env('STRIPE_CURRENCY', 'usd'),
+    'key' => env('STRIPE_KEY'),
+    'secret' => env('STRIPE_SECRET'),
+    'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+],
+
 
 
 ];

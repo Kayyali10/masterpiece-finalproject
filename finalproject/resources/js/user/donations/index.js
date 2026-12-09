@@ -1,13 +1,14 @@
+import api from '../api';
+
+
 /* =========================================
-   WildGuard Donation Page
+   Donation Configuration
 ========================================= */
 
 const donationConfig = Object.freeze({
     minAmount: 1,
     maxAmount: 1000,
-    defaultAmount: 20,
-    currency: 'JOD',
-    paymentEnabled: false
+    currency: 'USD'
 });
 
 
@@ -17,67 +18,38 @@ const donationConfig = Object.freeze({
 
 function initializeDonationPage() {
 
-    const donationSection =
-        document.getElementById('donation-form');
+    const section = document.getElementById('donation-form');
 
-    if (!donationSection) return;
+    if (!section) return;
 
+    const $ = (id) => document.getElementById(id);
 
-    /* DOM Elements */
+    const amountInputs = section.querySelectorAll(
+        'input[name="donation_amount"]'
+    );
 
-    const amountInputs =
-        donationSection.querySelectorAll(
-            'input[name="donation_amount"]'
-        );
+    const customWrapper = $('donation-custom-wrapper');
+    const customInput = $('donation-custom-amount');
+    const amountError = $('donation-amount-error');
+    const donationTotal = $('donation-total');
 
-    const customWrapper =
-        document.getElementById(
-            'donation-custom-wrapper'
-        );
+    const checkoutButton = $('donation-checkout-button');
+    const checkoutLabel = $('donation-checkout-label');
+    const checkoutError = $('donation-checkout-error');
 
-    const customInput =
-        document.getElementById(
-            'donation-custom-amount'
-        );
+    const donationIcon = section.querySelector(
+        '.donation-card-icon'
+    );
 
-    const amountError =
-        document.getElementById(
-            'donation-amount-error'
-        );
-
-    const donationTotal =
-        document.getElementById(
-            'donation-total'
-        );
-
-    const checkoutButton =
-        document.getElementById(
-            'donation-checkout-button'
-        );
-
-    const donationIcon =
-        donationSection.querySelector(
-            '.donation-card-icon'
-        );
+    const paymentEnabled =
+        section.dataset.paymentEnabled === 'true';
 
 
-    if (
-        !amountInputs.length ||
-        !customWrapper ||
-        !customInput ||
-        !amountError ||
-        !donationTotal ||
-        !checkoutButton
-    ) {
-        return;
-    }
-
-
-    /* Donation State */
+    /* State */
 
     let selectedAmount = null;
-
-    let amountIsValid = false;
+    let isSubmitting = false;
+    let pendingRequest = null;
 
 
     /* =====================================
@@ -86,26 +58,10 @@ function initializeDonationPage() {
 
     function formatAmount(amount) {
 
-        return new Intl.NumberFormat('en-JO', {
-
-            minimumFractionDigits: 3,
-
-            maximumFractionDigits: 3
-
+        return new Intl.NumberFormat('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
         }).format(amount);
-
-    }
-
-
-    /* =====================================
-       Get Selected Option
-    ===================================== */
-
-    function getSelectedOption() {
-
-        return donationSection.querySelector(
-            'input[name="donation_amount"]:checked'
-        );
 
     }
 
@@ -125,58 +81,55 @@ function initializeDonationPage() {
             };
         }
 
-        if (!/^\d+(?:\.\d{1,3})?$/.test(value)) {
+        if (!/^\d{1,4}(?:\.\d{1,2})?$/.test(value)) {
             return {
                 valid: false,
-                message: 'يرجى إدخال مبلغ صحيح بما لا يزيد على ثلاث منازل عشرية.'
+                message: 'أدخل مبلغًا صحيحًا بمنزلتين عشريتين كحد أقصى.'
             };
         }
 
         const amount = Number(value);
 
-        if (!Number.isFinite(amount)) {
+        if (
+            !Number.isFinite(amount) ||
+            amount < donationConfig.minAmount ||
+            amount > donationConfig.maxAmount
+        ) {
             return {
                 valid: false,
-                message: 'يرجى إدخال مبلغ صالح.'
-            };
-        }
-
-        if (amount < donationConfig.minAmount) {
-            return {
-                valid: false,
-                message: `الحد الأدنى للتبرع هو ${donationConfig.minAmount} دينار أردني.`
-            };
-        }
-
-        if (amount > donationConfig.maxAmount) {
-            return {
-                valid: false,
-                message: `الحد الأعلى للتبرع هو ${donationConfig.maxAmount} دينار أردني.`
+                message: 'مبلغ التبرع يجب أن يكون بين 1 و1,000 دولار.'
             };
         }
 
         return {
             valid: true,
-            amount
+            amount: amount.toFixed(2)
         };
 
     }
 
 
     /* =====================================
-       Validation Error
+       Error Messages
     ===================================== */
 
     function showAmountError(message = '') {
 
         amountError.textContent = message;
-
         amountError.hidden = !message;
 
         customInput.setAttribute(
             'aria-invalid',
             message ? 'true' : 'false'
         );
+
+    }
+
+
+    function showCheckoutError(message = '') {
+
+        checkoutError.textContent = message;
+        checkoutError.hidden = !message;
 
     }
 
@@ -188,8 +141,15 @@ function initializeDonationPage() {
     function updateCheckoutButton() {
 
         checkoutButton.disabled =
-            !donationConfig.paymentEnabled ||
-            !amountIsValid;
+            !paymentEnabled ||
+            !selectedAmount ||
+            isSubmitting;
+
+        checkoutLabel.textContent = isSubmitting
+
+            ? 'جارٍ تجهيز عملية الدفع...'
+
+            : 'متابعة إلى الدفع';
 
     }
 
@@ -202,47 +162,40 @@ function initializeDonationPage() {
         showValidation = true
     ) {
 
-        const selectedOption = getSelectedOption();
+        const selectedOption = section.querySelector(
+            'input[name="donation_amount"]:checked'
+        );
 
         if (!selectedOption) {
 
             selectedAmount = null;
-
-            amountIsValid = false;
-
-            donationTotal.textContent = '0.000';
+            donationTotal.textContent = '0.00';
 
             updateCheckoutButton();
 
             return;
-
         }
-
 
         const isCustom =
             selectedOption.value === 'custom';
 
-
         customWrapper.hidden = !isCustom;
 
-        customInput.disabled = !isCustom;
-
+        customInput.disabled =
+            !isCustom || isSubmitting;
 
         const rawAmount = isCustom
+
             ? customInput.value
+
             : selectedOption.value;
 
-
         const validation = validateAmount(rawAmount);
-
 
         if (!validation.valid) {
 
             selectedAmount = null;
-
-            amountIsValid = false;
-
-            donationTotal.textContent = '0.000';
+            donationTotal.textContent = '0.00';
 
             showAmountError(
                 isCustom && showValidation
@@ -256,20 +209,229 @@ function initializeDonationPage() {
 
         }
 
-
         selectedAmount = validation.amount;
-
-        amountIsValid = true;
-
 
         showAmountError();
 
-
         donationTotal.textContent =
-            formatAmount(selectedAmount);
-
+            formatAmount(Number(selectedAmount));
 
         updateCheckoutButton();
+
+    }
+
+
+    /* =====================================
+       Donation Request ID
+    ===================================== */
+
+    function getRequestId(amount) {
+
+        if (pendingRequest) {
+
+            if (pendingRequest.amount !== amount) {
+
+                throw new Error(
+                    'توجد محاولة دفع سابقة. أعد اختيار مبلغها أو راجع سجل تبرعاتك أولًا.'
+                );
+
+            }
+
+            return pendingRequest.id;
+
+        }
+
+        pendingRequest = {
+
+            id: crypto.randomUUID(),
+
+            amount: amount
+
+        };
+
+        return pendingRequest.id;
+
+    }
+
+
+    /* =====================================
+       Loading State
+    ===================================== */
+
+    function setSubmitting(value) {
+
+        isSubmitting = value;
+
+        amountInputs.forEach(input => {
+
+            input.disabled = value;
+
+        });
+
+        customInput.disabled =
+            value || customWrapper.hidden;
+
+        checkoutButton.setAttribute(
+            'aria-busy',
+            value ? 'true' : 'false'
+        );
+
+        updateCheckoutButton();
+
+    }
+
+
+    /* =====================================
+       Stripe Donation Checkout
+    ===================================== */
+
+    async function startCheckout() {
+
+        if (isSubmitting || !paymentEnabled) {
+            return;
+        }
+
+        showCheckoutError();
+
+        updateDonationSummary(true);
+
+        if (!selectedAmount) return;
+
+
+        /* Authentication */
+
+        if (!sessionStorage.getItem('user_token')) {
+
+            window.location.href = '/login';
+
+            return;
+
+        }
+
+
+        /* Request ID */
+
+        let requestId;
+
+        try {
+
+            requestId = getRequestId(selectedAmount);
+
+        } catch (error) {
+
+            showCheckoutError(error.message);
+
+            return;
+
+        }
+
+        setSubmitting(true);
+
+        let redirecting = false;
+
+
+        try {
+
+            const response = await api.post(
+                '/donations/checkout',
+                {
+                    amount: selectedAmount,
+                    currency: donationConfig.currency,
+                    request_id: requestId
+                }
+            );
+
+            const result = response.data;
+
+
+            /* Validate API Response */
+
+            if (
+                !result.success ||
+                !result.data?.checkout_url
+            ) {
+
+                throw new Error(
+                    'لم يتم إنشاء رابط الدفع.'
+                );
+
+            }
+
+
+            /* Validate Checkout URL */
+
+            const checkoutUrl = new URL(
+                result.data.checkout_url
+            );
+
+            if (
+                checkoutUrl.protocol !== 'https:' ||
+                checkoutUrl.hostname !== 'checkout.stripe.com'
+            ) {
+
+                throw new Error(
+                    'رابط الدفع غير صالح.'
+                );
+
+            }
+
+
+            /* Redirect To Stripe */
+
+            window.location.assign(checkoutUrl.href);
+
+            redirecting = true;
+
+
+        } catch (error) {
+
+            const status = error.response?.status;
+
+            if (status === 401) return;
+
+            if (status === 422) {
+
+                pendingRequest = null;
+
+                showCheckoutError(
+                    'يرجى التأكد من صحة مبلغ التبرع.'
+                );
+
+            } else if (status === 409) {
+
+                showCheckoutError(
+                    'محاولة الدفع السابقة غير متاحة. يرجى مراجعة سجل تبرعاتك.'
+                );
+
+            } else if (status === 429) {
+
+                showCheckoutError(
+                    'عدد المحاولات كبير. يرجى المحاولة لاحقًا.'
+                );
+
+            } else if (status === 503) {
+
+                showCheckoutError(
+                    'خدمة الدفع غير متاحة مؤقتًا. يمكنك إعادة المحاولة بنفس المبلغ.'
+                );
+
+            } else {
+
+                showCheckoutError(
+                    'تعذر تجهيز عملية الدفع. يرجى إعادة المحاولة بنفس المبلغ.'
+                );
+
+            }
+
+        } finally {
+
+            if (!redirecting) {
+
+                setSubmitting(false);
+
+            }
+
+        }
 
     }
 
@@ -290,20 +452,9 @@ function initializeDonationPage() {
             return;
         }
 
-        if (
-            donationIcon.classList.contains(
-                'is-pulsing'
-            )
-        ) {
-            return;
-        }
-
-        donationIcon.classList.add(
-            'is-pulsing'
-        );
+        donationIcon.classList.add('is-pulsing');
 
     }
-
 
     donationIcon?.addEventListener(
         'animationend',
@@ -318,14 +469,16 @@ function initializeDonationPage() {
 
 
     /* =====================================
-       Amount Selection Events
+       Events
     ===================================== */
 
-    amountInputs.forEach((input) => {
+    amountInputs.forEach(input => {
 
         input.addEventListener('change', () => {
 
             if (!input.checked) return;
+
+            showCheckoutError();
 
             updateDonationSummary(false);
 
@@ -342,11 +495,9 @@ function initializeDonationPage() {
     });
 
 
-    /* =====================================
-       Custom Amount Events
-    ===================================== */
-
     customInput.addEventListener('input', () => {
+
+        showCheckoutError();
 
         updateDonationSummary(
             customInput.value !== ''
@@ -357,9 +508,7 @@ function initializeDonationPage() {
 
     customInput.addEventListener('blur', () => {
 
-        if (
-            getSelectedOption()?.value === 'custom'
-        ) {
+        if (!customWrapper.hidden) {
 
             updateDonationSummary(true);
 
@@ -368,9 +517,13 @@ function initializeDonationPage() {
     });
 
 
-    /* =====================================
-       Initial State
-    ===================================== */
+    checkoutButton.addEventListener(
+        'click',
+        startCheckout
+    );
+
+
+    /* Initial State */
 
     updateDonationSummary(false);
 

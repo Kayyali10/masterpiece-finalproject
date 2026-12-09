@@ -228,6 +228,8 @@
 
                         <option value="">جميع الحالات</option>
 
+                        <!-- <option value="pending">بانتظار الدفع</option> -->
+
                         <option value="paid">مدفوع</option>
 
                         <option value="failed">فشل الدفع</option>

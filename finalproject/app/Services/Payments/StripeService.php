@@ -1,0 +1,545 @@
+<?php
+
+namespace App\Services\Payments;
+
+use App\Models\Donation;
+use Illuminate\Support\Facades\DB;
+use App\Models\PaymentAttempt;
+use Illuminate\Support\Facades\Config;
+use InvalidArgumentException;
+use LogicException;
+use RuntimeException;
+use Stripe\Checkout\Session;
+use Stripe\Event;
+use Stripe\StripeClient;
+use Stripe\Webhook;
+
+class StripeService
+{
+    private ?StripeClient $client = null;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Stripe Configuration
+    |--------------------------------------------------------------------------
+    */
+
+    public function isEnabled(): bool
+    {
+        return (bool) config(
+            'services.stripe.enabled',
+            false
+        );
+    }
+
+
+    public function getCurrency(): string
+    {
+        return strtolower(
+            (string) config(
+                'services.stripe.currency',
+                'usd'
+            )
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Stripe Client
+    |--------------------------------------------------------------------------
+    */
+
+    private function getClient(): StripeClient
+    {
+        if ($this->client !== null) {
+            return $this->client;
+        }
+
+        $secret = (string) config(
+            'services.stripe.secret'
+        );
+
+        if ($secret === '') {
+            throw new RuntimeException(
+                'Stripe secret key is not configured.'
+            );
+        }
+
+        // Only allow test keys during development.
+        if (!str_starts_with($secret, 'sk_test_')) {
+            throw new RuntimeException(
+                'Only Stripe test keys are allowed.'
+            );
+        }
+
+        $this->client = new StripeClient($secret);
+
+        return $this->client;
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Payment Availability
+    |--------------------------------------------------------------------------
+    */
+
+    public function ensureAvailable(): void
+    {
+        if (!$this->isEnabled()) {
+            throw new RuntimeException(
+                'Online payments are currently disabled.'
+            );
+        }
+
+        if ($this->getCurrency() !== 'usd') {
+            throw new LogicException(
+                'Only USD is currently supported.'
+            );
+        }
+
+        $webhookSecret = (string) config(
+            'services.stripe.webhook_secret'
+        );
+
+        if (!str_starts_with($webhookSecret, 'whsec_')) {
+            throw new RuntimeException(
+                'Stripe webhook secret is not configured.'
+            );
+        }
+
+        $this->getClient();
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Convert USD to Minor Units
+    |--------------------------------------------------------------------------
+    */
+
+    public function toMinorUnits(
+        string $amount,
+        string $currency = 'usd'
+    ): int {
+        $currency = strtolower($currency);
+
+        if ($currency !== 'usd') {
+            throw new InvalidArgumentException(
+                'Unsupported payment currency.'
+            );
+        }
+
+        $amount = trim($amount);
+
+        if (
+            !preg_match(
+                '/\A[0-9]{1,6}(?:\.[0-9]{1,2})?\z/',
+                $amount
+            )
+        ) {
+            throw new InvalidArgumentException(
+                'Invalid payment amount.'
+            );
+        }
+
+        $parts = explode('.', $amount, 2);
+
+        $whole = (int) $parts[0];
+
+        $fraction = str_pad(
+            $parts[1] ?? '',
+            2,
+            '0'
+        );
+
+        $minorAmount =
+            ($whole * 100) + (int) $fraction;
+
+        if ($minorAmount <= 0) {
+            throw new InvalidArgumentException(
+                'Payment amount must be greater than zero.'
+            );
+        }
+
+        return $minorAmount;
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Convert Minor Units to USD
+    |--------------------------------------------------------------------------
+    */
+
+    public function fromMinorUnits(
+        int $amount,
+        string $currency = 'usd'
+    ): string {
+        if (strtolower($currency) !== 'usd') {
+            throw new InvalidArgumentException(
+                'Unsupported payment currency.'
+            );
+        }
+
+        if ($amount < 0) {
+            throw new InvalidArgumentException(
+                'Invalid payment amount.'
+            );
+        }
+
+        return sprintf(
+            '%d.%02d',
+            intdiv($amount, 100),
+            $amount % 100
+        );
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Create Checkout Session
+    |--------------------------------------------------------------------------
+    */
+
+    public function createCheckoutSession(
+        PaymentAttempt $attempt,
+        string $description,
+        string $successUrl,
+        string $cancelUrl
+    ): Session {
+        $this->ensureAvailable();
+
+        if (!$attempt->exists) {
+            throw new LogicException(
+                'Payment attempt must be saved first.'
+            );
+        }
+
+        if (
+            $attempt->provider !==
+            PaymentAttempt::PROVIDER_STRIPE
+        ) {
+            throw new LogicException(
+                'Invalid payment provider.'
+            );
+        }
+
+        if (
+            $attempt->status !==
+            PaymentAttempt::STATUS_PENDING
+        ) {
+            throw new LogicException(
+                'Payment attempt is not pending.'
+            );
+        }
+
+        $currency = strtolower($attempt->currency);
+
+        if ($currency !== $this->getCurrency()) {
+            throw new LogicException(
+                'Payment currency mismatch.'
+            );
+        }
+
+        if ($attempt->amount_minor < 50) {
+            throw new InvalidArgumentException(
+                'Payment amount is below the minimum.'
+            );
+        }
+
+
+        /*
+         * A payment attempt must belong to either
+         * an order payment or a donation.
+         */
+
+        $hasPayment = $attempt->payment_id !== null;
+
+        $hasDonation = $attempt->donation_id !== null;
+
+        if ($hasPayment === $hasDonation) {
+            throw new LogicException(
+                'Invalid payment attempt ownership.'
+            );
+        }
+
+
+        /*
+         * Reuse an existing Checkout Session.
+         */
+
+        if ($attempt->stripe_checkout_session_id) {
+            return $this->retrieveCheckoutSession(
+                $attempt->stripe_checkout_session_id
+            );
+        }
+
+        if (empty($attempt->idempotency_key)) {
+            throw new LogicException(
+                'Missing payment idempotency key.'
+            );
+        }
+
+
+        /*
+         * Internal payment metadata.
+         */
+
+        $metadata = [
+            'payment_attempt_id' => (string) $attempt->id,
+
+            'payment_type' => $hasDonation
+                ? 'donation'
+                : 'order',
+        ];
+
+        if ($hasDonation) {
+            $metadata['donation_id'] =
+                (string) $attempt->donation_id;
+        }
+
+        if ($hasPayment) {
+            $metadata['payment_id'] =
+                (string) $attempt->payment_id;
+        }
+
+
+        /*
+         * Stable expiration time for safe retries.
+         */
+
+        if (!$attempt->expires_at) {
+            throw new LogicException(
+                'Payment expiration time is required.'
+            );
+        }
+
+        $expiresAt = $attempt->expires_at->timestamp;
+
+
+        /*
+         * Create Stripe Hosted Checkout Session.
+         */
+
+        return $this->getClient()
+            ->checkout
+            ->sessions
+            ->create([
+
+                'mode' => 'payment',
+
+                'allowed_payment_method_types' => [
+                    'card',
+                ],  
+
+                'client_reference_id' =>
+                    (string) $attempt->id,
+
+                'line_items' => [
+                    [
+                        'price_data' => [
+                            'currency' => $currency,
+
+                            'product_data' => [
+                                'name' => $description,
+                            ],
+
+                            'unit_amount' =>
+                                $attempt->amount_minor,
+                        ],
+
+                        'quantity' => 1,
+                    ],
+                ],
+
+                'metadata' => $metadata,
+
+                'payment_intent_data' => [
+                    'metadata' => $metadata,
+                ],
+
+                'success_url' => $successUrl,
+
+                'cancel_url' => $cancelUrl,
+
+                'expires_at' => $expiresAt,
+
+            ], [
+
+                'idempotency_key' =>
+                    $attempt->idempotency_key,
+
+            ]);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Retrieve Checkout Session
+    |--------------------------------------------------------------------------
+    */
+
+    public function retrieveCheckoutSession(
+        string $sessionId,
+        bool $expandIntent = false
+    ): Session {
+        if (!str_starts_with($sessionId, 'cs_test_')) {
+            throw new InvalidArgumentException(
+                'Invalid Stripe test session ID.'
+            );
+        }
+
+        return $this->getClient()
+            ->checkout
+            ->sessions
+            ->retrieve($sessionId, $expandIntent ? ['expand' => ['payment_intent']] : []);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Expire Checkout Session
+    |--------------------------------------------------------------------------
+    */
+
+    public function expireCheckoutSession(
+        string $sessionId
+    ): Session {
+        $session = $this->retrieveCheckoutSession(
+            $sessionId
+        );
+
+        if ($session->status !== 'open') {
+            return $session;
+        }
+
+        return $this->getClient()
+            ->checkout
+            ->sessions
+            ->expire($sessionId, []);
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Verify Stripe Webhook Signature
+    |--------------------------------------------------------------------------
+    */
+
+    public function constructWebhookEvent(
+        string $payload,
+        string $signature
+    ): Event {
+        $secret = (string) config(
+            'services.stripe.webhook_secret'
+        );
+
+        if ($secret === '') {
+            throw new RuntimeException(
+                'Stripe webhook secret is not configured.'
+            );
+        }
+
+        $event = Webhook::constructEvent(
+            $payload,
+            $signature,
+            $secret
+        );
+
+        if ($event->livemode !== false) {
+            throw new LogicException(
+                'Live Stripe events are not allowed.'
+            );
+        }
+
+        return $event;
+    }
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Validate Completed Payment
+    |--------------------------------------------------------------------------
+    */
+
+    public function reconcileDonation(Session $session, int $attemptId, ?int $ownerId = null): Donation
+    {
+        return DB::transaction(function () use ($session, $attemptId, $ownerId) {
+            $attempt = PaymentAttempt::query()->lockForUpdate()->findOrFail($attemptId);
+            $donation = Donation::query()
+                ->when($ownerId !== null, fn ($query) => $query->where('user_id', $ownerId))
+                ->lockForUpdate()->findOrFail($attempt->donation_id);
+
+            if ($session->livemode !== false || $session->mode !== 'payment'
+                || !str_starts_with((string) $session->id, 'cs_test_')
+                || $attempt->provider !== PaymentAttempt::PROVIDER_STRIPE || $attempt->payment_id !== null
+                || $donation->payment_method !== Donation::METHOD_STRIPE
+                || ($session->metadata->payment_type ?? null) !== 'donation'
+                || ($session->metadata->payment_attempt_id ?? null) !== (string) $attemptId
+                || ($session->metadata->donation_id ?? null) !== (string) $donation->id
+                || $session->client_reference_id !== (string) $attemptId
+                || ($attempt->stripe_checkout_session_id !== null && $attempt->stripe_checkout_session_id !== $session->id)
+                || $session->currency !== 'usd' || strtolower($attempt->currency) !== 'usd'
+                || strtoupper($donation->currency) !== 'USD'
+                || $session->amount_total !== $attempt->amount_minor
+                || $this->toMinorUnits($donation->amount) !== $attempt->amount_minor) {
+                throw new LogicException('Donation checkout information mismatch.');
+            }
+
+            $paid = $this->isSessionPaid($session);
+            $intent = $session->payment_intent;
+            if ($paid && $ownerId !== null) {
+                if (!$intent instanceof \Stripe\PaymentIntent || $intent->livemode !== false
+                    || $intent->status !== 'succeeded' || $intent->currency !== 'usd'
+                    || $intent->amount_received !== $attempt->amount_minor
+                    || ($intent->metadata->donation_id ?? null) !== (string) $donation->id
+                    || ($intent->metadata->payment_attempt_id ?? null) !== (string) $attemptId) {
+                    throw new LogicException('Unverified donation payment intent.');
+                }
+                $intent = $intent->id;
+            }
+            if ($paid && (!is_string($intent) || !preg_match('/^pi_[A-Za-z0-9]+$/D', $intent)
+                || ($attempt->stripe_payment_intent_id !== null && $attempt->stripe_payment_intent_id !== $intent)
+                || ($donation->transaction_reference !== null && $donation->transaction_reference !== $intent))) {
+                throw new LogicException('Donation payment intent mismatch.');
+            }
+
+            if ($attempt->status !== PaymentAttempt::STATUS_PENDING || $donation->payment_status !== Donation::STATUS_PENDING) {
+                // A duplicate completion or stale expiration must preserve the recorded outcome.
+                if ($paid && $donation->payment_status !== Donation::STATUS_REFUNDED
+                    && ($donation->payment_status !== Donation::STATUS_PAID || $attempt->status !== PaymentAttempt::STATUS_PAID
+                        || $attempt->stripe_payment_intent_id !== $intent || $donation->transaction_reference !== $intent)) {
+                    throw new LogicException('Inconsistent confirmed donation.');
+                }
+                return $donation;
+            }
+
+            $attempt->stripe_checkout_session_id = $session->id;
+            if ($paid) {
+                $attempt->status = PaymentAttempt::STATUS_PAID;
+                $attempt->stripe_payment_intent_id = $intent;
+                $attempt->paid_at = now();
+                $donation->payment_status = Donation::STATUS_PAID;
+                $donation->transaction_reference = $intent;
+            } elseif ($session->status === 'expired' && $session->payment_status === 'unpaid') {
+                $attempt->status = PaymentAttempt::STATUS_EXPIRED;
+                $donation->payment_status = Donation::STATUS_CANCELLED;
+            }
+            if ($attempt->isDirty()) $attempt->saveOrFail();
+            if ($donation->isDirty()) $donation->saveOrFail();
+
+            return $donation;
+        }, 3);
+    }
+
+    public function isSessionPaid(
+        Session $session
+    ): bool {
+        return $session->livemode === false
+            && $session->status === 'complete'
+            && $session->payment_status === 'paid';
+    }
+}

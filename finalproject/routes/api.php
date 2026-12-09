@@ -22,6 +22,9 @@ use App\Http\Controllers\API\User\PaymentController as UserPaymentController;
 use App\Http\Controllers\API\User\IdentificationController;
 use App\Http\Controllers\API\User\ChatbotController;
 
+//Webhooks Controllers
+use App\Http\Controllers\API\Webhooks\StripeWebhookController;
+
 
 // Admin Controllers
 use App\Http\Controllers\API\Admin\AuthController as AdminAuthController;
@@ -116,7 +119,10 @@ Route::prefix('user')->group(function () {
             Route::get('/', [UserDonationController::class, 'index']);
             Route::get('/statistics', [UserDonationController::class, 'statistics']);
             Route::get('/payment-methods', [UserDonationController::class, 'paymentMethods']);
-            Route::get('/{id}', [UserDonationController::class, 'show'])->whereNumber('id');
+            Route::post('/confirm', [UserDonationController::class, 'confirm'])->middleware('throttle:20,1');
+              // Stripe Donation Checkout
+    Route::post('/checkout', [UserDonationController::class,'checkout'])->middleware('throttle:10,1');
+    Route::get('/{id}', [UserDonationController::class,'show'])->whereNumber('id');
         });
 
         // User Contact Messages Routes
@@ -353,3 +359,6 @@ Route::prefix('admin')->group(function () {
         });
     });
 });
+
+// Stripe Webhook
+Route::post( '/webhooks/stripe',[StripeWebhookController::class, 'handle']);

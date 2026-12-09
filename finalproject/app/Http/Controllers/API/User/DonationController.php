@@ -6,6 +6,13 @@ use App\Http\Controllers\Controller;
 use App\Models\Donation;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Models\PaymentAttempt;
+use App\Models\User;
+use App\Services\Payments\StripeService;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Stripe\Exception\ApiErrorException;
 
 class DonationController extends Controller
 {
@@ -73,6 +80,9 @@ class DonationController extends Controller
 
         // Only Authenticated User Donations
         $query = Donation::query()
+            ->withExists(['paymentAttempts as has_checkout_session' => fn ($attempt) => $attempt
+                ->where('provider', PaymentAttempt::PROVIDER_STRIPE)
+                ->whereNull('payment_id')->whereNotNull('stripe_checkout_session_id')])
             ->where(
                 'user_id',
                 $request->user()->id
@@ -410,5 +420,448 @@ class DonationController extends Controller
             'data' => $methods,
 
         ], 200);
+    }
+
+
+    public function confirm(Request $request, StripeService $stripe)
+    {
+        $input = $request->validate([
+            'session_id' => ['required_without:donation_id', 'prohibits:donation_id', 'string', 'max:255', 'regex:/^cs_test_[A-Za-z0-9]+$/D'],
+            'donation_id' => ['required_without:session_id', 'integer', 'min:1'],
+        ]);
+        $owner = $request->user()->id;
+        $query = PaymentAttempt::query()
+            ->where('provider', PaymentAttempt::PROVIDER_STRIPE)->whereNull('payment_id')
+            ->whereNotNull('stripe_checkout_session_id')
+            ->whereHas('donation', fn ($q) => $q->where('user_id', $owner));
+
+        if (isset($input['session_id'])) {
+            $query->where('stripe_checkout_session_id', $input['session_id']);
+        } else {
+            $query->where('donation_id', $input['donation_id']);
+        }
+        $attempt = $query->latest('id')->firstOrFail();
+        abort_if(isset($input['session_id']) && $input['session_id'] !== $attempt->stripe_checkout_session_id, 404);
+        try {
+            $session = $stripe->retrieveCheckoutSession($attempt->stripe_checkout_session_id, true);
+            if ($session->id !== $attempt->stripe_checkout_session_id) {
+                throw new \LogicException('Unexpected checkout session.');
+            }
+            $donation = $stripe->reconcileDonation($session, $attempt->id, $owner);
+        } catch (ApiErrorException $error) {
+            return response()->json(['success' => false, 'message' => 'Confirmation temporarily unavailable'], 503);
+        } catch (\LogicException $error) {
+            return response()->json(['success' => false, 'message' => 'Unable to verify checkout details'], 409);
+        }
+
+        return response()->json(['success' => true, 'data' => [
+            'donation_id' => $donation->id,
+            'payment_status' => $donation->payment_status,
+        ]]);
+    }
+
+    // 5. Create Donation Checkout Session
+    public function checkout(Request $request, StripeService $stripe)
+    {
+        // Validate Donation Request
+        $validated = $request->validate([
+
+            'amount' => [
+                'required',
+                'string',
+                'regex:/\A[0-9]{1,4}(?:\.[0-9]{1,2})?\z/',
+                'numeric',
+                'min:1',
+                'max:1000',
+            ],
+
+            'currency' => [
+                'required',
+                Rule::in(['USD']),
+            ],
+
+            'request_id' => [
+                'required',
+                'uuid',
+            ],
+
+        ]);
+
+
+        // Check Payment Availability
+        try {
+
+            $stripe->ensureAvailable();
+
+        } catch (\RuntimeException | \LogicException $exception) {
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' => 'Online payments are currently unavailable',
+
+                'data' => null,
+
+            ], 503);
+
+        }
+
+
+        // Convert Amount To Minor Units
+        $amountMinor = $stripe->toMinorUnits(
+            $validated['amount'],
+            'usd'
+        );
+
+        $amount = $stripe->fromMinorUnits(
+            $amountMinor,
+            'usd'
+        );
+
+
+        // Authenticated User
+        $userId = $request->user()->id;
+
+
+        // Generate Stable Idempotency Key
+        $idempotencyKey = sprintf(
+
+            'donation:%s:%s',
+
+            $userId,
+
+            strtolower($validated['request_id'])
+
+        );
+
+
+        // Create Or Reuse Donation Payment Attempt
+        $attempt = DB::transaction(function () use ($userId, $amount, $amountMinor, $idempotencyKey) {
+
+            // Serialize Checkout Creation For This User
+            User::query()
+                ->whereKey($userId)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+
+            // Check Existing Payment Attempt
+            $existingAttempt = PaymentAttempt::query()
+                ->where(
+                    'idempotency_key',
+                    $idempotencyKey
+                )
+                ->whereHas('donation', function ($query) use ($userId) {
+
+                    $query->where('user_id', $userId);
+
+                })
+                ->lockForUpdate()
+                ->first();
+
+
+            if ($existingAttempt) {
+
+                // Prevent Reusing Request ID With Different Amount
+                if (
+
+                    $existingAttempt->amount_minor !== $amountMinor ||
+
+                    strtolower($existingAttempt->currency) !== 'usd'
+
+                ) {
+
+                    throw ValidationException::withMessages([
+
+                        'request_id' => [
+                            'This request ID belongs to a different payment.',
+                        ],
+
+                    ]);
+
+                }
+
+                return $existingAttempt;
+
+            }
+
+
+            // Create Donation
+            $donation = Donation::create([
+
+                'user_id' => $userId,
+
+                'amount' => $amount,
+
+                'currency' => 'USD',
+
+                'payment_method' => Donation::METHOD_STRIPE,
+
+                'payment_status' => Donation::STATUS_PENDING,
+
+                'transaction_reference' => null,
+
+            ]);
+
+
+            // Create Payment Attempt
+            return PaymentAttempt::create([
+
+                'payment_id' => null,
+
+                'donation_id' => $donation->id,
+
+                'provider' => PaymentAttempt::PROVIDER_STRIPE,
+
+                'amount_minor' => $amountMinor,
+
+                'currency' => 'usd',
+
+                'status' => PaymentAttempt::STATUS_PENDING,
+
+                'idempotency_key' => $idempotencyKey,
+
+                'expires_at' => now()->addHour(),
+
+            ]);
+
+        }, 3);
+
+
+        // Ensure The Attempt Is Still Pending
+        if (
+
+            $attempt->status !== PaymentAttempt::STATUS_PENDING ||
+
+            $attempt->donation->payment_status !== Donation::STATUS_PENDING
+
+        ) {
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' => 'This payment attempt is no longer available',
+
+                'data' => [
+                    'donation_id' => $attempt->donation_id,
+                ],
+
+            ], 409);
+
+        }
+
+
+        // Protect Against Expired Session Creation
+        if (
+
+            !$attempt->stripe_checkout_session_id &&
+
+            $attempt->expires_at->lessThanOrEqualTo(
+                now()->addMinutes(31)
+            )
+
+        ) {
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' => 'Payment attempt requires reconciliation',
+
+                'data' => [
+                    'donation_id' => $attempt->donation_id,
+                ],
+
+            ], 409);
+
+        }
+
+
+        // Build Checkout Return URLs
+        $baseUrl = rtrim(
+            config('app.url'),
+            '/'
+        );
+
+        $successUrl = $baseUrl
+            . '/donations/my?checkout=returned'
+            . '&session_id={CHECKOUT_SESSION_ID}';
+
+        $cancelUrl = $baseUrl
+            . '/donations/my?checkout=cancelled'
+            . '&donation_id=' . $attempt->donation_id;
+
+
+        try {
+
+            // Create Or Retrieve Stripe Checkout Session
+            $session = $stripe->createCheckoutSession(
+
+                $attempt,
+
+                'WildGuard - Antivenom Donation',
+
+                $successUrl,
+
+                $cancelUrl
+
+            );
+
+
+            // Validate Stripe Session
+            if (
+
+                $session->livemode !== false ||
+
+                strtolower((string) $session->currency) !== 'usd' ||
+
+                (int) $session->amount_total !== $amountMinor ||
+
+                (string) $session->client_reference_id !== (string) $attempt->id
+
+            ) {
+
+                throw new \LogicException(
+                    'Stripe checkout session mismatch.'
+                );
+
+            }
+
+
+            // Store Stripe Session Information
+            $attempt = DB::transaction(function () use ($attempt, $session) {
+
+                $lockedAttempt = PaymentAttempt::query()
+                    ->whereKey($attempt->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+
+                if (
+
+                    $lockedAttempt->stripe_checkout_session_id &&
+
+                    $lockedAttempt->stripe_checkout_session_id !== $session->id
+
+                ) {
+
+                    throw new \LogicException(
+                        'Conflicting Stripe checkout session.'
+                    );
+
+                }
+
+
+                $lockedAttempt->stripe_checkout_session_id =
+                    $session->id;
+
+
+                if ($session->payment_intent) {
+
+                    $lockedAttempt->stripe_payment_intent_id =
+                        $session->payment_intent;
+
+                }
+
+                $lockedAttempt->save();
+
+                return $lockedAttempt;
+
+            }, 3);
+
+
+            // Ensure Session Can Still Accept Payment
+            if (
+
+                $session->status !== 'open' ||
+
+                empty($session->url) ||
+
+                $attempt->status !== PaymentAttempt::STATUS_PENDING
+
+            ) {
+
+                return response()->json([
+
+                    'success' => false,
+
+                    'message' => 'Checkout session is no longer open',
+
+                    'data' => [
+                        'donation_id' => $attempt->donation_id,
+                    ],
+
+                ], 409);
+
+            }
+
+
+            // Return Checkout Information
+            return response()->json([
+
+                'success' => true,
+
+                'message' => 'Donation checkout session created successfully',
+
+                'data' => [
+
+                    'donation_id' => $attempt->donation_id,
+
+                    'payment_attempt_id' => $attempt->id,
+
+                    'amount' => $amount,
+
+                    'currency' => 'USD',
+
+                    'payment_status' => $attempt->status,
+
+                    'checkout_url' => $session->url,
+
+                    'expires_at' => $attempt->expires_at->toIso8601String(),
+
+                ],
+
+            ], 200);
+
+
+        } catch (ApiErrorException $exception) {
+
+            // Do Not Mark Payment As Failed On Uncertain API Errors
+            report($exception);
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' => 'Unable to create checkout session. Retry using the same request ID.',
+
+                'data' => [
+
+                    'donation_id' => $attempt->donation_id,
+
+                    'retryable' => true,
+
+                ],
+
+            ], 503);
+
+
+        } catch (\RuntimeException | \LogicException $exception) {
+
+            report($exception);
+
+            return response()->json([
+
+                'success' => false,
+
+                'message' => 'Unable to prepare the payment session',
+
+                'data' => null,
+
+            ], 500);
+
+        }
     }
 }

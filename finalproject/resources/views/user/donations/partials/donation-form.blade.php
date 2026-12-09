@@ -1,6 +1,9 @@
-<section id="donation-form"
-         class="donation-form-section"
-         aria-labelledby="donation-form-title">
+<section
+    id="donation-form"
+    class="donation-form-section"
+    aria-labelledby="donation-form-title"
+    data-payment-enabled="{{ config('services.stripe.enabled') ? 'true' : 'false' }}"
+>
 
     <div class="site-container">
 
@@ -8,8 +11,7 @@
         <div class="donation-section-heading">
 
             <span class="donation-section-eyebrow">
-                <i data-lucide="heart-handshake"
-                   class="size-5">
+                <i data-lucide="heart-handshake" class="size-5">
                 </i>
 
                 كل مساهمة تصنع فرقًا
@@ -138,8 +140,7 @@
                 {{-- Medical Note --}}
                 <div class="donation-medical-note">
 
-                    <i data-lucide="info"
-                       class="size-5 shrink-0">
+                    <i data-lucide="info" class="size-5 shrink-0">
                     </i>
 
                     <p>
@@ -184,8 +185,7 @@
                 {{-- Donation Type --}}
                 <div class="donation-type">
 
-                    <i data-lucide="heart"
-                       class="size-4">
+                    <i data-lucide="heart" class="size-4">
                     </i>
 
                     تبرع لمرة واحدة
@@ -206,13 +206,8 @@
 
                             <label class="donation-amount-option">
 
-                                <input
-                                    type="radio"
-                                    name="donation_amount"
-                                    value="{{ $amount }}"
-                                    class="donation-amount-input"
-                                    @checked($amount === 20)
-                                >
+                                <input type="radio" name="donation_amount" value="{{ $amount }}"
+                                    class="donation-amount-input" @checked($amount === 20)>
 
                                 <span class="donation-amount-content">
 
@@ -221,7 +216,7 @@
                                     </strong>
 
                                     <small>
-                                        د.أ
+                                        USD
                                     </small>
 
                                 </span>
@@ -234,17 +229,11 @@
                         {{-- Custom Amount --}}
                         <label class="donation-amount-option">
 
-                            <input
-                                type="radio"
-                                name="donation_amount"
-                                value="custom"
-                                class="donation-amount-input"
-                            >
+                            <input type="radio" name="donation_amount" value="custom" class="donation-amount-input">
 
                             <span class="donation-amount-content">
 
-                                <i data-lucide="pencil"
-                                   class="size-5">
+                                <i data-lucide="pencil" class="size-5">
                                 </i>
 
                                 <small>
@@ -261,12 +250,9 @@
 
 
                 {{-- Custom Amount Field --}}
-                <div id="donation-custom-wrapper"
-                     class="donation-custom-wrapper"
-                     hidden>
+                <div id="donation-custom-wrapper" class="donation-custom-wrapper" hidden>
 
-                    <label for="donation-custom-amount"
-                           class="donation-field-label">
+                    <label for="donation-custom-amount" class="donation-field-label">
 
                         أدخل مبلغ التبرع
 
@@ -274,34 +260,21 @@
 
                     <div class="donation-custom-input-wrapper">
 
-                        <input
-                            id="donation-custom-amount"
-                            type="number"
-                            min="1"
-                            max="1000"
-                            step="0.001"
-                            inputmode="decimal"
-                            placeholder="0.000"
-                            aria-describedby="donation-amount-hint donation-amount-error"
-                            disabled
-                        >
+                        <input id="donation-custom-amount" type="number" min="1" max="1000" step="0.01"
+                            inputmode="decimal" placeholder="0.00"
+                            aria-describedby="donation-amount-hint donation-amount-error" disabled>
 
-                        <span>JOD</span>
+                        <span>USD</span>
 
                     </div>
 
-                    <p id="donation-amount-hint"
-                       class="donation-field-hint">
+                    <p id="donation-amount-hint" class="donation-field-hint">
 
-                        الحد الأدنى التجريبي 1 دينار،
-                        والحد الأعلى 1,000 دينار أردني.
-
+                        الحد الأدنى للتبرع دولار واحد،
+                        والحد الأعلى 1,000 دولار أمريكي.
                     </p>
 
-                    <p id="donation-amount-error"
-                       class="donation-field-error"
-                       role="alert"
-                       hidden>
+                    <p id="donation-amount-error" class="donation-field-error" role="alert" hidden>
                     </p>
 
                 </div>
@@ -312,8 +285,7 @@
 
                     <div class="donation-summary-header">
 
-                        <i data-lucide="receipt-text"
-                           class="size-5">
+                        <i data-lucide="receipt-text" class="size-5">
                         </i>
 
                         <h4>
@@ -343,7 +315,7 @@
                         </span>
 
                         <strong>
-                            الدينار الأردني
+                            الدولار الأمريكي
                         </strong>
 
                     </div>
@@ -364,7 +336,7 @@
                                 20.000
                             </span>
 
-                            <small>د.أ</small>
+                            <small>USD</small>
 
                         </strong>
 
@@ -374,42 +346,36 @@
 
 
                 {{-- Payment Button --}}
-                <button
-                    id="donation-checkout-button"
-                    type="button"
-                    class="donation-checkout-button"
-                    aria-describedby="donation-payment-notice"
-                    disabled
-                >
+                <button id="donation-checkout-button" type="button" class="donation-checkout-button"
+                    aria-describedby="donation-payment-notice" disabled>
 
-                    <i data-lucide="hand-heart"
-                       class="size-5">
-                    </i>
+                    <i data-lucide="hand-heart" class="size-5"></i>
 
-                    <span>
+                    <span id="donation-checkout-label">
                         متابعة إلى الدفع
                     </span>
 
-                    <i data-lucide="arrow-left"
-                       class="size-5">
-                    </i>
+                    <i data-lucide="arrow-left" class="size-5"></i>
 
                 </button>
 
 
-                {{-- Payment Notice --}}
-                <div id="donation-payment-notice"
-                     class="donation-payment-notice">
+                {{-- Checkout Error --}}
+                <p id="donation-checkout-error" class="mt-3 text-center text-sm text-red-600 dark:text-red-400"
+                    role="alert" hidden>
+                </p>
 
-                    <i data-lucide="lock-keyhole"
-                       class="size-4">
-                    </i>
+
+                {{-- Payment Notice --}}
+                <!-- <div id="donation-payment-notice" class="donation-payment-notice">
+
+                    <i data-lucide="lock-keyhole" class="size-4"></i>
 
                     <span>
-                        سيتم تفعيل الدفع الإلكتروني قريبًا.
+                        دفع تجريبي عبر Stripe — لن يتم خصم أموال حقيقية.
                     </span>
 
-                </div>
+                </div> -->
 
 
                 {{-- Donation History --}}
@@ -417,8 +383,7 @@
 
                     <a href="{{ route('user.donations.history') }}">
 
-                        <i data-lucide="history"
-                           class="size-4">
+                        <i data-lucide="history" class="size-4">
                         </i>
 
                         عرض سجل تبرعاتي
