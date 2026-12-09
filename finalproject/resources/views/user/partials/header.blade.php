@@ -4,9 +4,9 @@
         ['label' => 'الرئيسية', 'url' => route('user.home')],
         ['label' => 'الموسوعة', 'url' => route('user.encyclopedia.index')],
         ['label' => 'التعرف الذكي', 'url' => route('user.identification.index')],
-        ['label' => 'البلاغات','url' => route('user.reports.index')],
+        ['label' => 'البلاغات', 'url' => route('user.reports.index')],
         ['label' => 'المتجر', 'url' => route('user.store.index')],
-        ['label' => 'ادعم المبادرة', 'url' => route('user.home') . '#support'],
+        ['label' => 'التبرعات', 'url' => route('user.donations.index')],
         ['label' => 'تواصل معنا', 'url' => route('user.home') . '#contact'],
     ];
 @endphp
@@ -30,7 +30,8 @@
                 <i data-lucide="sun" class="hidden size-5 dark:block"></i>
             </button>
 
-            <button type="button" id="store-bag" class="header-icon relative" aria-label="سلة التسوق" aria-haspopup="dialog" aria-controls="store-cart-drawer">
+            <button type="button" id="store-bag" class="header-icon relative" aria-label="سلة التسوق"
+                aria-haspopup="dialog" aria-controls="store-cart-drawer">
                 <i data-lucide="shopping-bag" class="size-5"></i><span id="store-count" hidden></span>
             </button>
 
@@ -59,7 +60,13 @@
                         الملف الشخصي
                     </button>
 
-                    <a href="{{ route('user.store.orders.index') }}" class="dropdown-link"><i data-lucide="package" class="size-4"></i>طلباتي</a>
+                    <a href="{{ route('user.store.orders.index') }}" class="dropdown-link"><i data-lucide="package"
+                            class="size-4"></i>طلباتي</a>
+                            
+                    <a href="{{ route('user.donations.history') }}" class="dropdown-link">
+                        <i data-lucide="hand-heart" class="size-4"></i>
+                        تبرعاتي
+                    </a>
 
                     <button type="button" class="dropdown-link" disabled>
                         <i data-lucide="bell" class="size-4"></i>

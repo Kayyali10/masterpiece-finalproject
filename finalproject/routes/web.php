@@ -81,6 +81,17 @@ Route::prefix('store')->name('user.store.')->group(function () {
 
 });
 
+// Donations
+Route::prefix('donations')->name('user.donations.')->group(function () {
+
+        Route::view('/', 'user.donations.index')
+            ->name('index');
+
+        Route::view('/my', 'user.donations.history')
+            ->name('history');
+
+    });
+
 
 
 });

@@ -3,30 +3,89 @@ import './store/cart-drawer';
 import '@fontsource-variable/cairo';
 import '@fontsource-variable/outfit';
 import {
-    createIcons, ShieldCheck, Moon, Sun, ShoppingBag,
-    UserRound, ChevronDown, Package, Bell, LogOut,
-    Menu, Mail, HandHeart, Heart, ClipboardList, Binoculars,
+    createIcons,
+    ShieldCheck,
+    Moon,
+    Sun,
+    ShoppingBag,
+    UserRound,
+    ChevronDown,
+    Package,
+    Bell,
+    LogOut,
+    Menu,
+    Mail,
+    HandHeart,
+    Heart,
+    ClipboardList,
+    Binoculars,
     MapPin,
     HeartPulse,
     CheckCircle,
     ArrowLeft,
     History,
     ShieldAlert,
-    Search
+    Search,
+    
+
+    // Donations Icons
+    Syringe,
+    Hospital,
+    HeartHandshake,
+    HandCoins,
+    MessageCircleQuestion,
+    ReceiptText,
+    LockKeyhole,
+    Pencil,
+    Plus,
+    Minus,
+    Info,
+    Leaf,
+    Wallet,
+CalendarDays
+
 } from 'lucide';
 
 createIcons({
     icons: {
-        ShieldCheck, Moon, Sun, ShoppingBag,
-        UserRound, ChevronDown, Package, Bell, LogOut,
-        Menu, Mail, HandHeart, Heart, ClipboardList, Binoculars,
+        ShieldCheck,
+        Moon,
+        Sun,
+        ShoppingBag,
+        UserRound,
+        ChevronDown,
+        Package,
+        Bell,
+        LogOut,
+        Menu,
+        Mail,
+        HandHeart,
+        Heart,
+        ClipboardList,
+        Binoculars,
         MapPin,
         HeartPulse,
         CheckCircle,
         ArrowLeft,
         History,
         ShieldAlert,
-        Search
+        Search,
+
+        // Donations Icons
+        Syringe,
+        Hospital,
+        HeartHandshake,
+        HandCoins,
+        MessageCircleQuestion,
+        ReceiptText,
+        LockKeyhole,
+        Pencil,
+        Plus,
+        Minus,
+        Info,
+        Leaf,
+        Wallet,
+        CalendarDays
     }
 });
 

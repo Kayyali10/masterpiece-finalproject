@@ -38,10 +38,12 @@ export default defineConfig({
                  // User CSS 
                 'resources/css/user/app.css',
                 'resources/css/user/home.css',
-                 'resources/css/user/encyclopedia.css',
-                 'resources/css/user/identification.css',
-                 'resources/css/user/chatbot.css',
-                 'resources/css/user/reports.css',
+                'resources/css/user/encyclopedia.css',
+                'resources/css/user/identification.css',
+                'resources/css/user/chatbot.css',
+                'resources/css/user/reports.css',
+                'resources/css/user/donations.css',
+
 
                 // User JavaScript
                 'resources/js/user/layout.js',
@@ -60,6 +62,8 @@ export default defineConfig({
                 'resources/js/user/reports/bite.js',
                 'resources/js/user/reports/history.js',
                 'resources/js/user/reports/show.js',
+                'resources/js/user/donations/index.js',
+                'resources/js/user/donations/history.js',
 
 
             ],
