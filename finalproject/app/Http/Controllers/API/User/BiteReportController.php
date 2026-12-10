@@ -286,6 +286,8 @@ public function image(Request $request, $id)
                     'status' => 'pending',
                 ]);
 
+                NotificationService::sendToUser($biteReport->user_id, 'تم استلام البلاغ',
+                    "تم تسجيل بلاغك رقم {$biteReport->id}.", Notification::TYPE_BITE_REPORT);
                 NotificationService::sendToAllAdmins(
                     'New Bite Report',
 

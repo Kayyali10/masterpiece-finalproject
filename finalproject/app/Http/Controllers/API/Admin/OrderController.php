@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\Product;
-use App\Models\Notification;
 use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -318,12 +317,14 @@ class OrderController extends Controller
 
     private function notifyUser(Order $order): void
     {
-        NotificationService::sendToUser(
-            $order->user_id,
-            'Order Status Updated',
-            "Your order #{$order->order_number} is now {$order->status}.",
-            Notification::TYPE_SYSTEM
-        );
+        NotificationService::order($order, match ($order->status) {
+            Order::STATUS_CONFIRMED => 'تم تأكيد الطلب',
+            Order::STATUS_PROCESSING => 'جارٍ تجهيز الطلب',
+            Order::STATUS_SHIPPED => 'تم شحن الطلب',
+            Order::STATUS_DELIVERED => 'تم تسليم الطلب',
+            Order::STATUS_CANCELLED => 'تم إلغاء الطلب',
+            default => 'تم تحديث حالة الطلب',
+        });
     }
 
     private function notFound()

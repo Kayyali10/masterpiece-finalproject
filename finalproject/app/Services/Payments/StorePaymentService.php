@@ -114,6 +114,7 @@ class StorePaymentService
                 $attempt->fill(['stripe_payment_intent_id' => $intent->id, 'status' => 'paid', 'paid_at' => $paidAt]);
                 $payment->update(['payment_status' => 'paid', 'paid_at' => $paidAt, 'transaction_reference' => $intent->id]);
                 $order->update(['status' => 'confirmed']);
+                NotificationService::order($order, 'تم تأكيد الدفع والطلب');
                 NotificationService::sendToAllAdmins('New Order',
                     "A new order {$order->order_number} has been placed.", Notification::TYPE_SYSTEM);
             }
@@ -156,6 +157,7 @@ class StorePaymentService
             $attempt->update(['refund_requested_at' => now(), 'refund_idempotency_key' => 'store-refund-'.$attempt->id,
                 'refund_status' => 'pending', 'refund_amount_minor' => $attempt->amount_minor, 'refund_currency' => $attempt->currency]);
             $this->cancelAndRestock($order, 'إلغاء الطلب واسترداد المبلغ');
+            NotificationService::order($order, 'تم إلغاء الطلب وجارٍ استرداد المبلغ');
             NotificationService::sendToAllAdmins('Order Cancelled',
                 "Order {$order->order_number} has been cancelled by the customer.", Notification::TYPE_SYSTEM);
             return $attempt;
@@ -189,8 +191,11 @@ class StorePaymentService
                     $refunds[] = $existing;
                 }
                 if (!$refunds) {
-                    PaymentAttempt::whereKey($attempt->id)->where('refund_status', 'pending')
-                        ->whereNull('stripe_refund_id')->update(['refund_status' => 'failed']);
+                    DB::transaction(function () use ($attempt) {
+                        $changed = PaymentAttempt::whereKey($attempt->id)->where('refund_status', 'pending')
+                            ->whereNull('stripe_refund_id')->update(['refund_status' => 'failed']);
+                        if ($changed) NotificationService::order($attempt->payment->order, 'تعذر استرداد المبلغ');
+                    });
                     report($error);
                     return;
                 }
@@ -218,6 +223,13 @@ class StorePaymentService
             $attempt = $payment->paymentAttempts()->lockForUpdate()->findOrFail($attempt->id);
             if ($attempt->refund_status === 'succeeded' || ($status === 'pending' && in_array($attempt->refund_status, ['failed', 'review'], true))) {
                 return;
+            }
+            if ($attempt->refund_status !== $status && $status !== 'review') {
+                NotificationService::order($order, match ($status) {
+                    'succeeded' => 'تم استرداد المبلغ',
+                    'failed' => 'تعذر استرداد المبلغ',
+                    'pending' => 'جارٍ استرداد المبلغ',
+                });
             }
             $attempt->fill(['stripe_refund_id' => $refund->id, 'refund_status' => $status,
                 'refund_amount_minor' => $refund->amount, 'refund_currency' => $refund->currency]);

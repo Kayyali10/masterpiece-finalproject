@@ -12,10 +12,10 @@
 @endphp
 
 <header id="site-header" class="site-header {{ $isHome ? 'header-transparent' : 'header-solid' }}">
-    <div class="site-container flex h-20 items-center justify-between gap-5">
+    <div class="site-container flex h-20 items-center justify-between gap-1 sm:gap-5">
         <a href="{{ route('user.home') }}" class="flex shrink-0 items-center gap-2">
             <i data-lucide="shield-check" class="size-9"></i>
-            <span class="font-english text-2xl font-bold">WildGuard</span>
+            <span class="max-[480px]:sr-only font-english text-2xl font-bold">WildGuard</span>
         </a>
 
         <nav class="hidden items-center gap-5 xl:flex" aria-label="القائمة الرئيسية">
@@ -24,7 +24,7 @@
             @endforeach
         </nav>
 
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-1 sm:gap-3">
             <button id="theme-toggle" type="button" class="header-icon" aria-label="تغيير المظهر">
                 <i data-lucide="moon" class="size-5 dark:hidden"></i>
                 <i data-lucide="sun" class="hidden size-5 dark:block"></i>
@@ -35,6 +35,7 @@
                 <i data-lucide="shopping-bag" class="size-5"></i><span id="store-count" hidden></span>
             </button>
 
+            @include('user.partials.notification-bell')
             <div id="guest-actions">
                 <a href="{{ route('user.login') }}" class="btn-accent hidden sm:inline-flex">
                     تسجيل الدخول
@@ -48,17 +49,17 @@
                         <i data-lucide="user-round" class="size-5"></i>
                     </span>
                     <span id="header-user-name" class="hidden max-w-28 truncate text-sm font-semibold sm:block"></span>
-                    <i data-lucide="chevron-down" class="size-4"></i>
+                    <i data-lucide="chevron-down" class="hidden size-4 sm:block"></i>
                 </button>
 
                 <div id="account-menu" class="header-dropdown" hidden>
                     <p id="account-email" dir="ltr"
                         class="break-all border-b border-border px-4 py-3 text-xs text-muted"></p>
 
-                    <button type="button" class="dropdown-link" disabled>
+                    <a href="{{ route('user.profile') }}" class="dropdown-link">
                         <i data-lucide="user-round" class="size-4"></i>
                         الملف الشخصي
-                    </button>
+                    </a>
 
                     <a href="{{ route('user.store.orders.index') }}" class="dropdown-link"><i data-lucide="package"
                             class="size-4"></i>طلباتي</a>
@@ -68,10 +69,10 @@
                         تبرعاتي
                     </a>
 
-                    <button type="button" class="dropdown-link" disabled>
+                    <a href="{{ route('user.notifications') }}" class="dropdown-link">
                         <i data-lucide="bell" class="size-4"></i>
                         الإشعارات
-                    </button>
+                    </a>
 
                     <button id="logout-button" type="button" class="dropdown-link text-danger">
                         <i data-lucide="log-out" class="size-4"></i>

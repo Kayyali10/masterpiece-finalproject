@@ -221,6 +221,7 @@ class OrderController extends Controller
                     'provider' => 'stripe', 'status' => 'pending', 'idempotency_key' => $key, 'expires_at' => now()->addHours(2)]);
             }
 
+            NotificationService::order($order, 'تم إنشاء طلب الدفع عند الاستلام');
             DB::afterCommit(function () use ($order) {
                 try {
                     NotificationService::sendToAllAdmins(
@@ -362,6 +363,7 @@ class OrderController extends Controller
                 'cancellation_reason' => $validated['cancellation_reason'],
             ]);
 
+            NotificationService::order($order, 'تم إلغاء الطلب');
             DB::afterCommit(function () use ($order) {
                 try {
                     NotificationService::sendToAllAdmins(

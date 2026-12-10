@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Admin;
 use App\Models\Notification;
+use App\Models\Order;
 
 class NotificationService
 {
@@ -25,6 +26,11 @@ class NotificationService
         ]);
     }
 
+
+    public static function order(Order $order, string $title): void
+    {
+        self::sendToUser($order->user_id, $title, "الطلب #{$order->id} · {$order->order_number}", Notification::TYPE_ORDER);
+    }
 
     // 2. Send Notification to Admin
     public static function sendToAdmin(

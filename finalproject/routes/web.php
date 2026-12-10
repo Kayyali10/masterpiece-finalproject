@@ -10,6 +10,9 @@ Route::middleware('locale')->group(function () {
     Route::get('/', [HomeController::class, 'index'])
         ->name('user.home');
 
+    Route::view('/profile', 'user.profile')->name('user.profile');
+    Route::view('/notifications', 'user.notifications')->name('user.notifications');
+
     Route::get('/login', function () {
         return view('user.auth.login');
     })->name('user.login');

@@ -158,6 +158,9 @@ function renderAccount() {
 }
 
 renderAccount();
+window.addEventListener('profile-updated', renderAccount);
+if (document.querySelector('#profile-page')) import('./profile');
+if (document.querySelector('#notification-page') || sessionStorage.getItem('user_token')) import('./notifications');
 
 function closeAccountMenu() {
     accountMenu.hidden = true;

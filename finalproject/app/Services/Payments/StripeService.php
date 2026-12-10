@@ -3,6 +3,8 @@
 namespace App\Services\Payments;
 
 use App\Models\Donation;
+use App\Models\Notification;
+use App\Services\NotificationService;
 use Illuminate\Support\Facades\DB;
 use App\Models\PaymentAttempt;
 use Illuminate\Support\Facades\Config;
@@ -597,6 +599,10 @@ class StripeService
             }
             if ($attempt->isDirty()) $attempt->saveOrFail();
             if ($donation->isDirty()) $donation->saveOrFail();
+            if ($paid) {
+                NotificationService::sendToUser($donation->user_id, 'تم التبرع بنجاح',
+                    'شكرًا لمساهمتك في دعم مبادرة WildGuard.', Notification::TYPE_DONATION);
+            }
 
             return $donation;
         }, 3);

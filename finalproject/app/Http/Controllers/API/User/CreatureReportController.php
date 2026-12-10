@@ -236,6 +236,8 @@ class CreatureReportController extends Controller
                     'status' => 'pending',
                 ]);
 
+                NotificationService::sendToUser($report->user_id, 'تم استلام البلاغ',
+                    "تم تسجيل بلاغك رقم {$report->id}.", Notification::TYPE_CREATURE_REPORT);
                 NotificationService::sendToAllAdmins(
                     'New Creature Report',
 

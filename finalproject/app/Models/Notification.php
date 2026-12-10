@@ -13,6 +13,8 @@ class Notification extends Model
     public const TYPE_CONTACT_MESSAGE = 'contact_message';
     public const TYPE_SYSTEM = 'system';
 
+    public const TYPE_ORDER = 'order';
+
     public const TYPES = [
         self::TYPE_NEW_USER,
         self::TYPE_CREATURE_REPORT,
@@ -20,6 +22,7 @@ class Notification extends Model
         self::TYPE_DONATION,
         self::TYPE_CONTACT_MESSAGE,
         self::TYPE_SYSTEM,
+        self::TYPE_ORDER,
     ];
 
     protected $fillable = [
