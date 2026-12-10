@@ -120,10 +120,12 @@ export function summary(cart) {
     box.append(el('h2','ملخص الطلب'),el('p','عدد القطع: '+cart.total_quantity),el('strong','المجموع الفرعي: '+money(cart.subtotal)));
     return box;
 }
-export function confirmAction(title) {
+export function confirmAction(title, message = '', confirmLabel = 'تأكيد') {
     const d = el('dialog',null,'st-dialog');
     d.setAttribute('aria-label',title);
-    d.append(el('h2',title),button('تراجع',()=>d.close()),button('تأكيد',()=>d.close('yes'),'btn-primary'));
+    d.append(el('h2',title));
+    if (message) d.append(el('p',message));
+    d.append(button('تراجع',()=>d.close()),button(confirmLabel,()=>d.close('yes'),'btn-primary'));
     document.body.append(d);
     return new Promise(resolve => {
         d.onclose = () => { resolve(d.returnValue === 'yes'); d.remove(); };

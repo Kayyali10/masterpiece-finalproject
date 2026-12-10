@@ -8,6 +8,9 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
+use App\Models\PaymentAttempt;
+use App\Services\Payments\StripeService;
+use App\Services\Payments\StorePaymentService;
 use App\Models\ProductCategory;
 use App\Models\User;
 use App\Models\Notification;
@@ -54,6 +57,19 @@ class OrderController extends Controller
 
         if (!$order) return $this->error('Order not found', 404);
 
+        $attempt = $order->payment?->payment_method === 'online_payment'
+            ? $order->payment->paymentAttempts()->where('provider', 'stripe')->whereNull('donation_id')->latest('id')->first()
+            : null;
+        if ($attempt) {
+            $deadline = $attempt->paid_at?->copy()->addHours(24);
+            $order->stripe_payment = [
+                'charge_minor' => $attempt->amount_minor, 'currency' => strtoupper($attempt->currency),
+                'refund_status' => $attempt->refund_status, 'refund_amount_minor' => $attempt->refund_amount_minor,
+                'refund_currency' => $attempt->refund_currency, 'deadline' => $deadline, 'server_time' => now(),
+                'can_cancel' => $deadline && now()->lt($deadline) && !$attempt->refund_status
+                    && $attempt->status === 'paid' && in_array($order->status, ['confirmed','processing'], true),
+            ];
+        }
         return response()->json([
             'success' => true,
             'message' => 'Order retrieved successfully',
@@ -67,13 +83,32 @@ class OrderController extends Controller
             'address_id' => 'required|integer|min:1',
             'recipient_name' => 'required|string|max:255',
             'phone' => 'required|string|max:20|regex:/^\+?[0-9]{8,15}$/',
-            'payment_method' => 'required|in:cash_on_delivery',
+            'payment_method' => 'required|in:cash_on_delivery,online_payment',
             'notes' => 'nullable|string|max:2000',
+            'checkout_key' => 'exclude_unless:payment_method,online_payment|required|uuid',
         ]);
 
-        return DB::transaction(function () use ($request, $validated) {
+        $online = $validated['payment_method'] === 'online_payment';
+        if ($online && !app(StripeService::class)->storeAvailable()) {
+            return $this->error('الدفع الإلكتروني غير متاح.', 503);
+        }
+        if ($online) {
+            $limitKey = 'store-checkout-'.$request->user()->id;
+            if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($limitKey, 10)) {
+                return $this->error('يرجى الانتظار قبل المحاولة مجددًا.', 429);
+            }
+            \Illuminate\Support\Facades\RateLimiter::hit($limitKey, 60);
+        }
+        $result = DB::transaction(function () use ($request, $validated, $online) {
             $userId = $request->user()->id;
             $user = User::whereKey($userId)->lockForUpdate()->firstOrFail();
+            if ($online) {
+                $key = 'store-'.$userId.'-'.$validated['checkout_key'];
+                $previous = PaymentAttempt::where('idempotency_key', $key)->first();
+                if ($previous) {
+                    return $previous;
+                }
+            }
             $address = $user->addresses()->find($validated['address_id']);
 
             if (!$address) {
@@ -140,6 +175,12 @@ class OrderController extends Controller
 
             $total = $subtotal + self::SHIPPING_FEE;
 
+            if ($online) {
+                $charge = app(StripeService::class)->storeChargeMinor($total);
+                if ($charge > 99999999) {
+                    return $this->error('Order exceeds the Stripe charge limit.');
+                }
+            }
             $order = Order::create([
                 'user_id' => $userId,
                 'address_id' => $address->id,
@@ -164,7 +205,7 @@ class OrderController extends Controller
             $payment = $order->payment()->create([
                 'amount' => $order->total_amount,
                 'currency' => 'JOD',
-                'payment_method' => Payment::METHOD_CASH_ON_DELIVERY,
+                'payment_method' => $validated['payment_method'],
                 'payment_status' => Payment::STATUS_PENDING,
             ]);
 
@@ -174,6 +215,11 @@ class OrderController extends Controller
             }
 
             $cart->cartItems()->delete();
+
+            if ($online) {
+                return $payment->paymentAttempts()->create(['amount_minor' => $charge, 'currency' => 'usd',
+                    'provider' => 'stripe', 'status' => 'pending', 'idempotency_key' => $key, 'expires_at' => now()->addHours(2)]);
+            }
 
             DB::afterCommit(function () use ($order) {
                 try {
@@ -198,10 +244,69 @@ class OrderController extends Controller
                 ],
             ], 201);
         }, 3);
+        if (!$result instanceof PaymentAttempt) {
+            return $result;
+        }
+        if ($result->status !== 'pending') {
+            return $this->error('انتهت جلسة الدفع. راجع طلباتي.', 409);
+        }
+        return $this->checkoutResponse($result, app(StorePaymentService::class));
+    }
+
+    public function resume(Request $request, int $id, StorePaymentService $store)
+    {
+        $order = Order::where('user_id', $request->user()->id)->findOrFail($id);
+        $attempt = $order->payment()->where('payment_method', 'online_payment')->firstOrFail()
+            ->paymentAttempts()->where('status', 'pending')->firstOrFail();
+        return $this->checkoutResponse($attempt, $store);
+    }
+
+    private function checkoutResponse(PaymentAttempt $attempt, StorePaymentService $store)
+    {
+        try {
+            $data = $store->checkout($attempt);
+        } catch (\Stripe\Exception\ApiErrorException | \RuntimeException | \LogicException $error) {
+            report($error);
+            return $this->error('تعذر فتح جلسة الدفع. يمكنك متابعة الطلب من صفحة طلباتي.', 503);
+        }
+        return response()->json(['success' => true, 'message' => 'Checkout ready', 'data' => $data]);
+    }
+
+    public function confirm(Request $request, int $id, StripeService $stripe, StorePaymentService $store)
+    {
+        $data = $request->validate(['session_id' => 'required|string|max:255|starts_with:cs_test_']);
+        $order = Order::where('user_id', $request->user()->id)->findOrFail($id);
+        $payment = $order->payment()->where('payment_method', 'online_payment')->firstOrFail();
+        $attempt = $payment->paymentAttempts()->where('stripe_checkout_session_id', $data['session_id'])->firstOrFail();
+        try {
+            $session = $stripe->storeSession($attempt->stripe_checkout_session_id);
+            if ($session->id !== $attempt->stripe_checkout_session_id
+                || $session->metadata->payment_attempt_id !== (string) $attempt->id) {
+                throw new \UnexpectedValueException('Unexpected checkout session.');
+            }
+            $store->reconcile($session);
+        } catch (\Stripe\Exception\ApiErrorException $error) {
+            report($error);
+            return $this->error('تعذر الاتصال بخدمة الدفع.', 503);
+        } catch (\UnexpectedValueException $error) {
+            report($error);
+            return $this->error('تعذر التحقق من بيانات الدفع.', 409);
+        }
+        return $this->show($request, $id);
     }
 
     public function cancel(Request $request, $id)
     {
+        if (Order::whereKey($id)->where('user_id', $request->user()->id)
+            ->whereHas('payment', fn ($q) => $q->where('payment_method', 'online_payment')
+                ->whereHas('paymentAttempts', fn ($attempts) => $attempts->where('provider', 'stripe')->whereNull('donation_id')))->exists()) {
+            if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts('store-cancel-'.$request->user()->id, 15)) {
+                return $this->error('يرجى الانتظار قبل المحاولة مجددًا.', 429);
+            }
+            \Illuminate\Support\Facades\RateLimiter::hit('store-cancel-'.$request->user()->id, 60);
+            app(StorePaymentService::class)->cancel($request->user()->id, $id);
+            return $this->show($request, $id);
+        }
         $validated = $request->validate([
             'cancellation_reason' => 'required|string|max:2000',
         ]);
@@ -302,7 +407,7 @@ class OrderController extends Controller
 
     private function toMinor($amount): int
     {
-        return (int) round((float) $amount * 100);
+        return (int) str_replace('.', '', $amount);
     }
 
     private function money(int $amount): string

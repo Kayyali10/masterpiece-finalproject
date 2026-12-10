@@ -111,6 +111,10 @@ class OrderController extends Controller
         if (!$order) {
             return $this->notFound();
         }
+        if ($order->payment?->payment_method === Payment::METHOD_ONLINE_PAYMENT
+            && $order->payment->paymentAttempts()->exists()) {
+            $order->payment->load('paymentAttempts:id,payment_id,amount_minor,currency,refund_amount_minor,refund_currency,refund_status,stripe_refund_id');
+        }
 
         return response()->json([
             'success' => true,
@@ -158,6 +162,11 @@ class OrderController extends Controller
             $validCashPayment = $payment->payment_method === Payment::METHOD_CASH_ON_DELIVERY
                 && $payment->payment_status === Payment::STATUS_PENDING;
 
+            if ($payment->payment_method === Payment::METHOD_ONLINE_PAYMENT
+                && $payment->paymentAttempts()->exists()
+                && $payment->paymentAttempts()->whereNotNull('refund_status')->exists()) {
+                throw ValidationException::withMessages(['status' => 'Refund under review.']);
+            }
             if (!$isPaid && !$validCashPayment) {
                 throw ValidationException::withMessages([
                     'status' => 'Order payment is not eligible for processing.',

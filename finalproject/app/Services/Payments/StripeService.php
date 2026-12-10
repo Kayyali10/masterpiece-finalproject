@@ -302,6 +302,7 @@ class StripeService
         }
 
         if ($hasPayment) {
+            $metadata['order_id'] = (string) $attempt->payment->order_id;
             $metadata['payment_id'] =
                 (string) $attempt->payment_id;
         }
@@ -330,6 +331,7 @@ class StripeService
             ->create([
 
                 'mode' => 'payment',
+                ...($hasPayment ? ['adaptive_pricing' => ['enabled' => false]] : []),
 
                 'allowed_payment_method_types' => [
                     'card',
@@ -358,6 +360,7 @@ class StripeService
                 'metadata' => $metadata,
 
                 'payment_intent_data' => [
+                    ...($hasPayment ? ['capture_method' => 'automatic'] : []),
                     'metadata' => $metadata,
                 ],
 
@@ -404,6 +407,70 @@ class StripeService
     | Expire Checkout Session
     |--------------------------------------------------------------------------
     */
+
+    public function storeAvailable(): bool
+    {
+        try {
+            $this->ensureAvailable();
+            return config('services.stripe.store_rate') === '1.41'
+                && \Illuminate\Support\Facades\Schema::hasColumn('payment_attempts', 'refund_status');
+        } catch (\RuntimeException | \LogicException) {
+            return false;
+        }
+    }
+
+    public function storeChargeMinor(int $jodHundredths): int
+    {
+        $rate = (string) config('services.stripe.store_rate');
+        if ($rate !== '1.41' || $jodHundredths < 1 || $jodHundredths > 9999999999) {
+            throw new LogicException('Invalid sandbox store rate or amount.');
+        }
+        return intdiv($jodHundredths * (int) str_replace('.', '', $rate) + 50, 100);
+    }
+
+    public function storeSession(string $id): Session
+    {
+        if (!str_starts_with($id, 'cs_test_')) {
+            throw new LogicException('Expected a test checkout session.');
+        }
+        return $this->getClient()->checkout->sessions->retrieve($id, ['expand' => ['payment_intent.latest_charge']]);
+    }
+
+    public function findStoreSession(PaymentAttempt $attempt): ?Session
+    {
+        $sessions = $this->getClient()->checkout->sessions->all(['created' => [
+            'gte' => $attempt->created_at->copy()->subMinutes(5)->timestamp,
+            'lte' => $attempt->expires_at->timestamp,
+        ]]);
+        foreach ($sessions->autoPagingIterator() as $session) {
+            if (($session->metadata->payment_type ?? null) === 'order'
+                && $session->client_reference_id === (string) $attempt->id
+                && ($session->metadata->payment_id ?? null) === (string) $attempt->payment_id) {
+                return $this->storeSession($session->id);
+            }
+        }
+        return null;
+    }
+
+    public function intentIsStorePayment(string $id): bool
+    {
+        $intent = $this->getClient()->paymentIntents->retrieve($id);
+        return $intent->livemode === false && ($intent->metadata->payment_type ?? null) === 'order';
+    }
+
+    public function storeRefunds(PaymentAttempt $attempt): iterable
+    {
+        return $this->getClient()->refunds->all(['payment_intent' => $attempt->stripe_payment_intent_id])->autoPagingIterator();
+    }
+
+    public function refundStorePayment(PaymentAttempt $attempt): \Stripe\Refund
+    {
+        return $this->getClient()->refunds->create([
+            'payment_intent' => $attempt->stripe_payment_intent_id,
+            'amount' => $attempt->amount_minor,
+            'metadata' => ['payment_attempt_id' => (string) $attempt->id],
+        ], ['idempotency_key' => $attempt->refund_idempotency_key]);
+    }
 
     public function expireCheckoutSession(
         string $sessionId

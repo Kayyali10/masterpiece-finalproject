@@ -39,9 +39,12 @@ class PaymentAttempt extends Model
         'expires_at',
         'paid_at',
         'failure_code',
+        'refund_idempotency_key', 'stripe_refund_id', 'refund_amount_minor',
+        'refund_currency', 'refund_status', 'refund_requested_at', 'refunded_at',
     ];
 
     protected $hidden = [
+        'refund_idempotency_key',
         'idempotency_key',
     ];
 
@@ -50,6 +53,9 @@ class PaymentAttempt extends Model
         return [
             'amount_minor' => 'integer',
             'expires_at' => 'datetime',
+            'refund_amount_minor' => 'integer',
+            'refund_requested_at' => 'datetime',
+            'refunded_at' => 'datetime',
             'paid_at' => 'datetime',
         ];
     }

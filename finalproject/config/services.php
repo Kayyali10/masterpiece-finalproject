@@ -59,6 +59,7 @@ return [
 
     'stripe' => [
     'enabled' => env('STRIPE_ENABLED', false),
+    'store_rate' => env('STRIPE_STORE_JOD_TO_USD_RATE', '1.41'),
     'currency' => env('STRIPE_CURRENCY', 'usd'),
     'key' => env('STRIPE_KEY'),
     'secret' => env('STRIPE_SECRET'),

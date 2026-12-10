@@ -23,14 +23,26 @@ if(requireUser()) {
         e.preventDefault();if(submit.disabled)return;
         busy=true;sync();
         try{
-            if(!await confirmAction('تأكيد الطلب والدفع عند الاستلام؟'))return;
-            const data={address_id:address,recipient_name:form.recipient_name.value.trim(),phone:form.phone.value.trim(),notes:form.notes.value,payment_method:'cash_on_delivery'};
+            const method = form.payment_method.value;
+            if (!await confirmAction(method === 'online_payment' ? 'إنشاء الطلب ومراجعة المبلغ بالدولار؟' : 'تأكيد الطلب والدفع عند الاستلام؟')) return;
+            const data={address_id:address,recipient_name:form.recipient_name.value.trim(),phone:form.phone.value.trim(),notes:form.notes.value,payment_method:method};
+            if (method === 'online_payment') {
+                data.checkout_key = sessionStorage.getItem('store-checkout-key') || crypto.randomUUID();
+                sessionStorage.setItem('store-checkout-key', data.checkout_key);
+            }
             const {data:response}=await api.post('/orders',data);
-            uncertain=true;resetCart(response.data.cart_count);
+            uncertain=true;
+            if (method === 'online_payment') {
+                sessionStorage.removeItem('store-checkout-key');
+                location.assign(response.data.order_url);
+                return;
+            }
+            resetCart(response.data.cart_count);
             location.assign('/store/orders/'+Number(response.data.order.id)+'#created');
         }catch(error){
             uncertain=!error.response||error.response.status>=500;
             $('checkout-error').textContent=uncertain?'تعذّر التأكد من إنشاء الطلب. راجع طلباتي قبل محاولة الشراء مجددًا.':feedback(error);
+            if(!uncertain)sessionStorage.removeItem('store-checkout-key');
             if(!uncertain)await loadCart(true).catch(()=>{});
         }finally{busy=false;sync();}
     };

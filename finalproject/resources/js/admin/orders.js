@@ -306,6 +306,15 @@ function showOrderDetails(order) {
         })
     );
 
+    const attempt = order.payment?.payment_attempts?.[0];
+    if (attempt) {
+        content.append(detailsSection('Stripe', {
+            'مبلغ البطاقة': money(attempt.amount_minor / 100, attempt.currency.toUpperCase()),
+            'حالة الاسترداد': attempt.refund_status,
+            'مبلغ الاسترداد': attempt.refund_amount_minor == null ? null : money(attempt.refund_amount_minor / 100, attempt.refund_currency.toUpperCase()),
+            'مرجع الاسترداد': attempt.stripe_refund_id,
+        }));
+    }
     if (order.status === 'cancelled') {
         content.append(detailsSection('معلومات الإلغاء', {
             'تاريخ الإلغاء': formatDate(order.cancelled_at),

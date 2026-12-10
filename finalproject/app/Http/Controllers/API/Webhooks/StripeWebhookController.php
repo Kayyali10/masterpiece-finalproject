@@ -36,6 +36,36 @@ class StripeWebhookController extends Controller
         }
 
 
+        $object = $event->data->object;
+        $storeSession = in_array($event->type, ['checkout.session.completed', 'checkout.session.expired'], true)
+            && ($object->metadata->payment_type ?? null) === 'order';
+        $refundEvent = in_array($event->type, ['refund.created', 'refund.updated', 'refund.failed'], true);
+        if ($storeSession || $refundEvent) {
+            if ($event->livemode !== false) {
+                return response()->json(['message' => 'Invalid environment'], 400);
+            }
+            if (StripeWebhookEvent::where('stripe_event_id', $event->id)->whereNotNull('processed_at')->exists()) {
+                return response()->json(['received' => true]);
+            }
+            $store = app(\App\Services\Payments\StorePaymentService::class);
+            if ($storeSession) {
+                $session = $stripe->storeSession($object->id);
+                abort_unless($session->id === $object->id, 409);
+                $store->reconcile($session);
+            } elseif ($object->payment_intent) {
+                $attempt = \App\Models\PaymentAttempt::whereNotNull('payment_id')->whereNull('donation_id')
+                    ->where('stripe_payment_intent_id', $object->payment_intent)->first();
+                if ($attempt) {
+                    $store->syncRefund($attempt, false, $object->id);
+                } elseif ($stripe->intentIsStorePayment($object->payment_intent)) {
+                    return response()->json(['message' => 'Awaiting payment confirmation'], 503);
+                }
+            }
+            StripeWebhookEvent::query()->insertOrIgnore(['stripe_event_id' => $event->id,
+                'event_type' => $event->type, 'livemode' => false, 'processed_at' => now(), 'created_at' => now(), 'updated_at' => now()]);
+            return response()->json(['received' => true]);
+        }
+
         // Supported Events
         if (!in_array($event->type, [
             'checkout.session.completed',

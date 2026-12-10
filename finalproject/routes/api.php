@@ -171,6 +171,8 @@ Route::prefix('user')->group(function () {
         Route::prefix('orders')->group(function () {
             Route::get('/', [UserOrderController::class, 'index']);
             Route::post('/', [UserOrderController::class, 'store']);
+            Route::post('/{id}/resume-payment', [UserOrderController::class, 'resume'])->whereNumber('id')->middleware('throttle:15,1');
+            Route::post('/{id}/confirm-payment', [UserOrderController::class, 'confirm'])->whereNumber('id')->middleware('throttle:30,1');
             Route::get('/{id}', [UserOrderController::class, 'show'])->whereNumber('id');
             Route::patch('/{id}/cancel', [UserOrderController::class, 'cancel'])->whereNumber('id');
         });
