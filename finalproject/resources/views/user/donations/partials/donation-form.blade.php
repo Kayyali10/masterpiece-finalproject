@@ -216,7 +216,7 @@
                                     </strong>
 
                                     <small>
-                                        USD
+                                        JOD
                                     </small>
 
                                 </span>
@@ -264,14 +264,14 @@
                             inputmode="decimal" placeholder="0.00"
                             aria-describedby="donation-amount-hint donation-amount-error" disabled>
 
-                        <span>USD</span>
+                        <span>JOD</span>
 
                     </div>
 
                     <p id="donation-amount-hint" class="donation-field-hint">
 
-                        الحد الأدنى للتبرع دولار واحد،
-                        والحد الأعلى 1,000 دولار أمريكي.
+                        الحد الأدنى للتبرع دينار أردني واحد،
+                        والحد الأعلى 1,000 دينار أردني.
                     </p>
 
                     <p id="donation-amount-error" class="donation-field-error" role="alert" hidden>
@@ -315,7 +315,7 @@
                         </span>
 
                         <strong>
-                            الدولار الأمريكي
+                            الدينار الأردني
                         </strong>
 
                     </div>
@@ -333,10 +333,10 @@
                         <strong aria-live="polite">
 
                             <span id="donation-total">
-                                20.000
+                                20.00
                             </span>
 
-                            <small>USD</small>
+                            <small>JOD</small>
 
                         </strong>
 

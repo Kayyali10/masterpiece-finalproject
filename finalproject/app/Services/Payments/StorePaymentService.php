@@ -173,7 +173,7 @@ class StorePaymentService
         return $attempt->refresh();
     }
 
-    public function syncRefund(PaymentAttempt $attempt, bool $submit = false, ?string $eventRefundId = null): void
+    public function syncRefund(PaymentAttempt $attempt, bool $submit = false, ?string $eventRefundId = null, bool $expectRefund = false): void
     {
         $refunds = [];
         foreach ($this->stripe->storeRefunds($attempt) as $existing) {
@@ -202,25 +202,40 @@ class StorePaymentService
             }
         }
         if (!$refunds) {
+            if ($expectRefund) throw new \UnexpectedValueException('Awaiting Stripe refund records.');
             return;
         }
-        $refund = $refunds[0];
+        $seen = [];
+        $succeeded = 0;
+        $pending = 0;
         foreach ($refunds as $entry) {
-            if (!$entry->id || $entry->payment_intent !== $attempt->stripe_payment_intent_id || $entry->currency !== $attempt->currency) {
-                throw new \UnexpectedValueException('Refund ownership mismatch.');
+            if (!$entry->id || isset($seen[$entry->id]) || $entry->payment_intent !== $attempt->stripe_payment_intent_id
+                || $entry->currency !== $attempt->currency || !is_int($entry->amount)
+                || $entry->amount < 1 || $entry->amount > $attempt->amount_minor) {
+                throw new \UnexpectedValueException('Refund details mismatch.');
             }
+            $seen[$entry->id] = true;
+            if ($entry->status === 'succeeded') $succeeded += $entry->amount;
+            elseif (!in_array($entry->status, ['failed', 'canceled'], true)) $pending += $entry->amount;
         }
-        if ($attempt->stripe_refund_id && count($refunds) === 1 && $refund->id !== $attempt->stripe_refund_id) {
-            throw new \UnexpectedValueException('Stored refund identity mismatch.');
+        if ($succeeded + $pending > $attempt->amount_minor) {
+            throw new \UnexpectedValueException('Refunds exceed the captured amount.');
         }
-        $full = count($refunds) === 1 && $refund->amount === $attempt->amount_minor;
-        $status = !$full ? 'review' : match ($refund->status) {
-            'succeeded' => 'succeeded', 'failed', 'canceled' => 'failed', default => 'pending',
+        $status = match (true) {
+            $succeeded === $attempt->amount_minor => 'succeeded',
+            $succeeded > 0 => 'review',
+            $pending === $attempt->amount_minor => 'pending',
+            $pending > 0 => 'review',
+            default => 'failed',
         };
-        DB::transaction(function () use ($attempt, $refund, $status) {
+        $amount = $succeeded ?: ($pending ?: $refunds[0]->amount);
+        DB::transaction(function () use ($attempt, $refunds, $seen, $amount, $status) {
             $order = Order::lockForUpdate()->findOrFail($attempt->payment->order_id);
             $payment = $order->payment()->lockForUpdate()->firstOrFail();
             $attempt = $payment->paymentAttempts()->lockForUpdate()->findOrFail($attempt->id);
+            if ($attempt->stripe_refund_id && !isset($seen[$attempt->stripe_refund_id])) {
+                throw new \UnexpectedValueException('Stored refund missing from Stripe response.');
+            }
             if ($attempt->refund_status === 'succeeded' || ($status === 'pending' && in_array($attempt->refund_status, ['failed', 'review'], true))) {
                 return;
             }
@@ -231,8 +246,8 @@ class StorePaymentService
                     'pending' => 'جارٍ استرداد المبلغ',
                 });
             }
-            $attempt->fill(['stripe_refund_id' => $refund->id, 'refund_status' => $status,
-                'refund_amount_minor' => $refund->amount, 'refund_currency' => $refund->currency]);
+            $attempt->fill(['stripe_refund_id' => $attempt->stripe_refund_id ?? $refunds[0]->id, 'refund_status' => $status,
+                'refund_amount_minor' => $amount, 'refund_currency' => $attempt->currency]);
             if ($status === 'succeeded') {
                 $attempt->status = 'refunded';
                 $attempt->refunded_at ??= now();

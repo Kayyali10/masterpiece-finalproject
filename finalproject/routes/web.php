@@ -103,12 +103,12 @@ Route::prefix('donations')->name('user.donations.')->group(function () {
 Route::get('/auth/google/redirect', [
     AuthController::class,
     'googleRedirect'
-]);
+])->middleware('throttle:20,1,oauth');
 
 Route::get('/auth/google/callback', [
     AuthController::class,
     'googleCallback'
-]);
+])->middleware('throttle:20,1,oauth');
 
 // Language
 Route::post('/language/{locale}', function (string $locale) {

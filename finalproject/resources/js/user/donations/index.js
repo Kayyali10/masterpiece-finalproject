@@ -6,9 +6,7 @@ import api from '../api';
 ========================================= */
 
 const donationConfig = Object.freeze({
-    minAmount: 1,
-    maxAmount: 1000,
-    currency: 'USD'
+    currency: 'JOD'
 });
 
 
@@ -53,20 +51,6 @@ function initializeDonationPage() {
 
 
     /* =====================================
-       Format Amount
-    ===================================== */
-
-    function formatAmount(amount) {
-
-        return new Intl.NumberFormat('en-US', {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }).format(amount);
-
-    }
-
-
-    /* =====================================
        Validate Amount
     ===================================== */
 
@@ -88,22 +72,18 @@ function initializeDonationPage() {
             };
         }
 
-        const amount = Number(value);
-
-        if (
-            !Number.isFinite(amount) ||
-            amount < donationConfig.minAmount ||
-            amount > donationConfig.maxAmount
-        ) {
+        const [whole, fraction = ''] = value.split('.');
+        const hundredths = BigInt(whole + fraction.padEnd(2, '0'));
+        if (hundredths < 100n || hundredths > 100000n) {
             return {
                 valid: false,
-                message: 'مبلغ التبرع يجب أن يكون بين 1 و1,000 دولار.'
+                message: 'مبلغ التبرع يجب أن يكون بين 1 و1,000 دينار أردني.'
             };
         }
 
         return {
             valid: true,
-            amount: amount.toFixed(2)
+            amount: BigInt(whole).toString() + '.' + fraction.padEnd(2, '0')
         };
 
     }
@@ -214,7 +194,7 @@ function initializeDonationPage() {
         showAmountError();
 
         donationTotal.textContent =
-            formatAmount(Number(selectedAmount));
+            selectedAmount;
 
         updateCheckoutButton();
 
@@ -378,6 +358,8 @@ function initializeDonationPage() {
 
             /* Redirect To Stripe */
 
+            const quote = result.data;
+            if (!window.confirm(`مبلغ التبرع: ${quote.amount} ${quote.currency}\nالمبلغ الذي سيخصمه Stripe: ${quote.charge_amount} ${quote.charge_currency}`)) return;
             window.location.assign(checkoutUrl.href);
 
             redirecting = true;
@@ -394,7 +376,7 @@ function initializeDonationPage() {
                 pendingRequest = null;
 
                 showCheckoutError(
-                    'يرجى التأكد من صحة مبلغ التبرع.'
+                    'يرجى التأكد من صحة مبلغ التبرع بالدينار الأردني.'
                 );
 
             } else if (status === 409) {

@@ -282,47 +282,36 @@ function actionButton(action, icon, title, id) {
    Report Image
 ========================================= */
 
-function reportImage(path) {
+let imageRequest;
+let imageUrl;
 
-    const fallback = element(
-        'div',
-        'image-placeholder',
-        'لا توجد صورة متاحة'
-    );
+function clearReportImage() {
+    imageRequest?.abort();
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+    imageUrl = null;
+}
 
-    if (!path) return fallback;
+function reportImage(report) {
+    clearReportImage();
+    const container = element('div', 'image-placeholder', 'لا توجد صورة متاحة');
+    if (!report.image) return container;
 
-    const cleanPath = String(path)
-        .replace(/^\/+/, '')
-        .replace(/^storage\//, '');
-
-    const segments = cleanPath.split('/');
-
-    if (segments.some(part => part === '..' || part === '.')) {
-
-        return fallback;
-
-    }
-
-    const image = document.createElement('img');
-
-    image.src = '/storage/' +
-        segments.map(encodeURIComponent).join('/');
-
-    image.alt = 'صورة بلاغ اللدغة';
-
-    image.loading = 'lazy';
-
-    image.className = 'report-image';
-
-    image.addEventListener('error', () => {
-
-        image.replaceWith(fallback);
-
-    }, { once: true });
-
-    return image;
-
+    const controller = new AbortController();
+    imageRequest = controller;
+    container.textContent = 'جارٍ تحميل الصورة…';
+    api.get('/bite-reports/' + report.id + '/image', { responseType: 'blob', signal: controller.signal })
+        .then(({ data }) => {
+            if (controller.signal.aborted) return;
+            const image = document.createElement('img');
+            image.alt = 'صورة بلاغ اللدغة';
+            image.className = 'report-image';
+            imageUrl = URL.createObjectURL(data);
+            image.src = imageUrl;
+            container.replaceChildren(image);
+        }).catch(() => {
+            if (!controller.signal.aborted) container.textContent = 'تعذر تحميل الصورة.';
+        });
+    return container;
 }
 
 
@@ -960,7 +949,7 @@ function renderDetails(report) {
     // Report Image
 
     container.appendChild(
-        reportImage(report.image)
+        reportImage(report)
     );
 
 
@@ -1358,6 +1347,7 @@ function registerEvents() {
     // Ignore Outdated Detail Requests
 
     detailsModal.addEventListener('close', () => {
+        clearReportImage();
 
         detailsVersion++;
 

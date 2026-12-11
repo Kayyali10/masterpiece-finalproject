@@ -63,7 +63,7 @@ loginForm.addEventListener('submit', async function (event) {
         ]);
 
         errorMessage.textContent =
-            (messages.get(message) ?? message) ||
+            (error.response?.status === 429 ? 'محاولات كثيرة. يرجى المحاولة لاحقًا.' : messages.get(message)) ||
             'تعذّر الاتصال بالخادم.';
 
         errorMessage.style.display = 'block';

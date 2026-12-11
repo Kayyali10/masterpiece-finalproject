@@ -73,7 +73,9 @@ export function formatDonationAmount(amount, currency = 'JOD') {
         return new Intl.NumberFormat('en-JO', {
             style: 'currency',
             currency: currencyCode,
-            currencyDisplay: 'code'
+            currencyDisplay: 'code',
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
         }).format(value);
 
     } catch {

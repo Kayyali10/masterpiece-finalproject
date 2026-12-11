@@ -80,7 +80,9 @@ function initializeDonationHistory() {
                 const response = await api.post('/donations/confirm', payload, { timeout: 10000 });
                 const status = response.data.data.payment_status;
                 if (status === 'paid') {
-                    message('تم التبرع بنجاح، شكرًا لمساهمتك في دعم توفير الأمصال المضادة للسموم ومساندة المصابين.');
+                    const details = response.data.data;
+                    message('تم التبرع بنجاح: ' + formatDonationAmount(details.amount, details.currency)
+                        + ' · المبلغ المدفوع: ' + formatDonationAmount(details.charge_amount, details.charge_currency));
                     return;
                 }
                 if (status !== 'pending') {
@@ -158,7 +160,7 @@ function initializeDonationHistory() {
 
                 ).join(' / ')
 
-                : '0.00 USD';
+                : 'لا توجد تبرعات مدفوعة';
 
 
             $('donation-success-count').textContent =
@@ -217,6 +219,7 @@ function initializeDonationHistory() {
             page: pageNumber,
 
             per_page: 10,
+            currency: $('donation-currency-filter').value || undefined,
 
             search:
                 $('donation-search').value.trim()

@@ -16,7 +16,7 @@ export function clearAuth() {
 
 export function saveAuth(data) {
     sessionStorage.setItem('user_token', data.token);
-    sessionStorage.setItem('user_data', JSON.stringify(data.user));
+    sessionStorage.setItem('user_data', JSON.stringify({ id: data.user.id, name: data.user.name, email: data.user.email }));
 }
 
 api.interceptors.request.use(config => {
@@ -28,9 +28,10 @@ api.interceptors.request.use(config => {
 api.interceptors.response.use(response => response, error => {
     const isAuthRequest = ['/login', '/register'].includes(error.config?.url);
 
-    if (error.response?.status === 401 && !isAuthRequest) {
+    const wrongRole = error.response?.status === 403 && error.response.data?.message === 'Unauthorized. User access only.';
+    if ((error.response?.status === 401 || wrongRole) && !isAuthRequest) {
         clearAuth();
-        window.location.href = '/login';
+        window.location.replace('/login');
     }
 
     return Promise.reject(error);

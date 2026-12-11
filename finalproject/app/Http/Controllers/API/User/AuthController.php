@@ -3,112 +3,62 @@
 namespace App\Http\Controllers\API\User;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\User;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
     public function register(Request $request)
     {
-        // Validate user input
-        $validator = Validator::make($request->all(), [
+        $data = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
+            'email' => 'required|string|email|max:255|unique:users,email',
             'phone' => 'nullable|string|max:20',
             'password' => 'required|string|min:8|confirmed',
         ]);
-
-        // Return validation errors
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
+        try {
+            return DB::transaction(function () use ($data) {
+                return $this->authenticated(User::create($data), 201);
+            });
+        } catch (UniqueConstraintViolationException $exception) {
+            throw ValidationException::withMessages(['email' => __('validation.unique', ['attribute' => 'email'])]);
         }
-
-        // Get validated data
-        $validated = $validator->validated();
-
-        // Create new user
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'phone' => $validated['phone'] ?? null,
-            'password' => $validated['password'],
-        ]);
-
-        // Generate API token
-        $token = $user->createToken('wildguard-user-token')->plainTextToken;
-
-        // Return response
-        return response()->json([
-            'success' => true,
-            'message' => 'Account created successfully',
-            'user' => $user,
-            'token' => $token,
-        ], 201);
     }
 
     public function login(Request $request)
     {
-        // Validate user input
-        $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
-            'password' => 'required|string',
-        ]);
+        $data = $request->validate(['email' => 'required|string|email|max:255', 'password' => 'required|string']);
+        return DB::transaction(function () use ($data) {
+            $user = User::where('email', $data['email'])->lockForUpdate()->first();
+            if (!$user?->password || !Hash::check($data['password'], $user->password)) {
+                return response()->json(['success' => false, 'message' => 'Invalid email or password'], 401);
+            }
+            return $this->authenticated($user);
+        });
+    }
 
-        if ($validator->fails()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Validation failed',
-                'errors' => $validator->errors()
-            ], 422);
-        }
-
-        $validated = $validator->validated();
-
-        // Find user by email
-        $user = User::where('email', $validated['email'])->first();
-
-        // Check user credentials
-        if (
-            !$user || !$user->password ||
-            !Hash::check($validated['password'], $user->password)
-        ) {
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid email or password'
-            ], 401);
-        }
-
-        // Generate API token
-        $token = $user->createToken('wildguard-user-token')->plainTextToken;
-
+    private function authenticated(User $user, int $status = 200)
+    {
         return response()->json([
             'success' => true,
-            'message' => 'Login successful',
-            'user' => $user,
-            'token' => $token,
-        ], 200);
+            'message' => $status === 201 ? 'Account created successfully' : 'Login successful',
+            'user' => $user->only(['id', 'name', 'email', 'phone', 'email_verified_at']),
+            'token' => $user->createToken('wildguard-user-token')->plainTextToken,
+        ], $status);
     }
 
     public function logout(Request $request)
     {
-        // Delete current access token
         $request->user()->currentAccessToken()->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Logged out successfully'
-        ], 200);
+        return response()->json(['success' => true, 'message' => 'Logged out successfully']);
     }
 
-    // يحوّل المستخدم إلى صفحة تسجيل الدخول الخاصة بـ Google
     public function googleRedirect()
     {
         return Socialite::driver('google')->redirect();
@@ -117,55 +67,38 @@ class AuthController extends Controller
     public function googleCallback()
     {
         try {
-            // Get user information from Google
-            $googleUser = Socialite::driver('google')->user();
-
-            if (!$googleUser->getEmail() || !$googleUser->user['email_verified']) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Google email must be verified.'
-                ], 403);
+            // Socialite consumes the state in the browser's web session before exchanging the code.
+            $identity = Socialite::driver('google')->user();
+            $subject = $identity->getId();
+            $email = Str::lower(trim((string) $identity->getEmail()));
+            if (!is_string($subject) || $subject === '' || strlen($subject) > 255
+                || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255
+                || !in_array($identity->user['email_verified'] ?? null, [true, 'true'], true)) {
+                return response()->json(['success' => false, 'message' => 'Verified Google identity required.'], 403);
             }
-
-            // Find user by Google ID
-            $user = User::where('google_id', $googleUser->getId())->first();
-
-            // If user does not exist, check email
-            if (!$user) {
-
-                $existingUser = User::where('email', $googleUser->getEmail())->first();
-
-                // Prevent automatic account linking
-                if ($existingUser) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'An account with this email already exists. Please login using your email and password first.'
-                    ], 409);
+            return DB::transaction(function () use ($identity, $email, $subject) {
+                $user = User::withTrashed()->where('google_id', $subject)->lockForUpdate()->first();
+                if ($user?->trashed()) {
+                    return response()->json(['success' => false, 'message' => 'Google authentication failed'], 403);
                 }
-
-                // Create new Google user
-                $user = User::create([
-                    'name' => $googleUser->getName(),
-                    'email' => $googleUser->getEmail(),
-                    'google_id' => $googleUser->getId(),
-                    'password' => null,
-                ]);
-            }
-
-            // Generate API token
-            $token = $user->createToken('wildguard-user-token')->plainTextToken;
-
-            return response()->view('user.auth.google-callback', [
-                'user' => $user->only(['id', 'name', 'email', 'phone']),
-                'token' => $token,
-            ])->header('Cache-Control', 'no-store');
-            
-        } catch (\Exception $e) {
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Google authentication failed'
-            ], 401);
+                if (!$user) {
+                    if (User::withTrashed()->where('email', $email)->exists()) {
+                        return response()->json(['success' => false, 'message' => 'Unable to link this Google account.'], 409);
+                    }
+                    $user = new User(['name' => Str::limit($identity->getName() ?: $email, 255, ''),
+                        'email' => $email, 'google_id' => $subject]);
+                }
+                if (!$user->email_verified_at && Str::lower($user->email) === $email) {
+                    $user->email_verified_at = now();
+                }
+                $user->save();
+                return response()->view('user.auth.google-callback', [
+                    'user' => $user->only(['id', 'name', 'email']),
+                    'token' => $user->createToken('wildguard-user-token')->plainTextToken,
+                ])->header('Cache-Control', 'no-store');
+            });
+        } catch (\Exception $exception) {
+            return response()->json(['success' => false, 'message' => 'Google authentication failed'], 401);
         }
     }
 }

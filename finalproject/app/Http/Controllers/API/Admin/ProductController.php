@@ -76,8 +76,10 @@ class ProductController extends Controller
             default => null,
         };
 
+        $sort = $request->input('sort_by') ?? 'created_at';
+        $direction = $request->input('sort_order') ?? 'desc';
         $products = $query
-            ->orderBy($request->input('sort_by') ?? 'created_at', $request->input('sort_order') ?? 'desc')
+            ->orderBy($sort === 'price' ? DB::raw('COALESCE(sale_price, price)') : $sort, $direction)
             ->orderByDesc('id')
             ->paginate($request->integer('per_page', 10))
             ->withQueryString();
@@ -349,7 +351,7 @@ class ProductController extends Controller
             'low_stock_threshold' => 'sometimes|required|integer|min:0|max:1000000',
             'is_active' => 'sometimes|required|boolean',
             'is_featured' => 'sometimes|required|boolean',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120|dimensions:max_width=8192,max_height=8192',
         ];
 
         if ($id) {

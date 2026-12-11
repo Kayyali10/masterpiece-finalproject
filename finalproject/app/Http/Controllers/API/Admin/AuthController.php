@@ -15,7 +15,7 @@ class AuthController extends Controller
     {
         // Validate input
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email',
+            'email' => 'required|string|email|max:255',
             'password' => 'required|string',
         ]);
 
@@ -46,7 +46,7 @@ class AuthController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Admin login successful',
-            'admin' => $admin,
+            'admin' => $admin->only(['id', 'name', 'email']),
             'token' => $token,
         ], 200);
     }

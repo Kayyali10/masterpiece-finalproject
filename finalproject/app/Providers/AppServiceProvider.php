@@ -24,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         
+        if ($this->app->environment('production')) {
+            config(['app.debug' => false]);
+        }
+
 RateLimiter::for('species-identification', function (Request $request) {
     $key = 'user:'.$request->user()->id;
 

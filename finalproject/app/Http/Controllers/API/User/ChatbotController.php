@@ -42,10 +42,7 @@ class ChatbotController extends Controller
         } catch (Throwable $exception) {
             Log::error('Chatbot request failed', [
                 'exception_type' => get_class($exception),
-                'message' => $exception->getMessage(),
-                'user_id' => $request->user()?->id,
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine()
+                'user_id' => $request->user()?->id
             ]);
 
             return response()->json([

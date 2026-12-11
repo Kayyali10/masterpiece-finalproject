@@ -553,3 +553,7 @@ export function reflectAppliedFilters(form, params) {
 document.querySelector('.page-size select[form]')?.addEventListener('change', event => {
     event.currentTarget.form.requestSubmit();
 });
+
+window.addEventListener('pageshow', event => {
+    if (event.persisted) window.location.reload();
+});

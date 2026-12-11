@@ -39,7 +39,7 @@ class StripeWebhookController extends Controller
         $object = $event->data->object;
         $storeSession = in_array($event->type, ['checkout.session.completed', 'checkout.session.expired'], true)
             && ($object->metadata->payment_type ?? null) === 'order';
-        $refundEvent = in_array($event->type, ['refund.created', 'refund.updated', 'refund.failed'], true);
+        $refundEvent = in_array($event->type, ['refund.created', 'refund.updated', 'refund.failed', 'charge.refunded'], true);
         if ($storeSession || $refundEvent) {
             if ($event->livemode !== false) {
                 return response()->json(['message' => 'Invalid environment'], 400);
@@ -53,12 +53,21 @@ class StripeWebhookController extends Controller
                 abort_unless($session->id === $object->id, 409);
                 $store->reconcile($session);
             } elseif ($object->payment_intent) {
-                $attempt = \App\Models\PaymentAttempt::whereNotNull('payment_id')->whereNull('donation_id')
+                $attempt = \App\Models\PaymentAttempt::where('provider', 'stripe')
                     ->where('stripe_payment_intent_id', $object->payment_intent)->first();
-                if ($attempt) {
-                    $store->syncRefund($attempt, false, $object->id);
-                } elseif ($stripe->intentIsStorePayment($object->payment_intent)) {
-                    return response()->json(['message' => 'Awaiting payment confirmation'], 503);
+                $chargeEvent = $event->type === 'charge.refunded';
+                if ($attempt?->donation_id && !$attempt->payment_id) {
+                    if ($attempt->status === 'pending') {
+                        return response()->json(['message' => 'Awaiting payment confirmation'], 503);
+                    }
+                    $stripe->syncDonationRefund($attempt, $chargeEvent ? null : $object->id);
+                } elseif ($attempt?->payment_id && !$attempt->donation_id) {
+                    $store->syncRefund($attempt, false, $chargeEvent ? null : $object->id, $chargeEvent);
+                } else {
+                    $type = $stripe->managedIntentType($object->payment_intent);
+                    if (in_array($type, ['donation', 'order'], true)) {
+                        return response()->json(['message' => 'Awaiting payment confirmation'], 503);
+                    }
                 }
             }
             StripeWebhookEvent::query()->insertOrIgnore(['stripe_event_id' => $event->id,

@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
 
 class OrderController extends Controller
 {
-    private const SHIPPING_FEE = 300;
+    public const SHIPPING_FEE = 300;
     private const MAX_AMOUNT = 9999999999;
 
     public function index(Request $request)
@@ -85,7 +85,7 @@ class OrderController extends Controller
             'phone' => 'required|string|max:20|regex:/^\+?[0-9]{8,15}$/',
             'payment_method' => 'required|in:cash_on_delivery,online_payment',
             'notes' => 'nullable|string|max:2000',
-            'checkout_key' => 'exclude_unless:payment_method,online_payment|required|uuid',
+            'checkout_key' => 'required_if:payment_method,online_payment|uuid',
         ]);
 
         $online = $validated['payment_method'] === 'online_payment';
@@ -102,6 +102,20 @@ class OrderController extends Controller
         $result = DB::transaction(function () use ($request, $validated, $online) {
             $userId = $request->user()->id;
             $user = User::whereKey($userId)->lockForUpdate()->firstOrFail();
+            // The order number is already unique. A keyed COD replay can resolve the
+            // original receipt even if the customer has since started another cart.
+            $cashNumber = !$online && isset($validated['checkout_key'])
+                ? 'WG-C-' . strtoupper(substr(hash('sha256', $userId . ':' . strtolower($validated['checkout_key'])), 0, 26))
+                : null;
+            if ($cashNumber) {
+                $previous = $user->orders()->where('order_number', $cashNumber)->first();
+                if ($previous) {
+                    return response()->json(['success' => true, 'message' => 'Order already placed', 'data' => [
+                        'order' => $previous, 'order_items' => $previous->orderItems, 'payment' => $previous->payment,
+                        'cart_count' => (int) ($user->cart?->cartItems()->sum('quantity') ?? 0),
+                    ]]);
+                }
+            }
             if ($online) {
                 $key = 'store-'.$userId.'-'.$validated['checkout_key'];
                 $previous = PaymentAttempt::where('idempotency_key', $key)->first();
@@ -184,7 +198,7 @@ class OrderController extends Controller
             $order = Order::create([
                 'user_id' => $userId,
                 'address_id' => $address->id,
-                'order_number' => 'WG-' . strtoupper((string) Str::ulid()),
+                'order_number' => $cashNumber ?? ('WG-' . strtoupper((string) Str::ulid())),
                 'recipient_name' => $validated['recipient_name'],
                 'subtotal' => $this->money($subtotal),
                 'shipping_fee' => $this->money(self::SHIPPING_FEE),

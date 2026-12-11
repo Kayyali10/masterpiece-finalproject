@@ -187,6 +187,7 @@ function getStatusRestriction(order) {
     const payment = order.payment;
     if (!payment) return 'سجل الدفع لهذا الطلب غير موجود.';
 
+    if (payment.has_refund) return 'توجد عملية استرداد لهذا الطلب.';
     const paid = payment.payment_status === 'paid';
     const pendingCash = payment.payment_method === 'cash_on_delivery'
         && payment.payment_status === 'pending';
@@ -254,7 +255,7 @@ function renderOrders() {
         cell('status').append(statusBadge(order.status));
         cell('date').textContent = formatDate(order.created_at);
 
-        row.querySelector('[data-action="status"]').disabled = !transitions[order.status];
+        row.querySelector('[data-action="status"]').disabled = !transitions[order.status] || Boolean(order.payment?.has_refund);
         row.querySelector('[data-action="cancel"]').disabled = !canCancel(order);
 
         tbody.append(row);

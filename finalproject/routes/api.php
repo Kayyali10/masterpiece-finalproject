@@ -46,8 +46,8 @@ use App\Http\Controllers\API\Admin\PaymentController as AdminPaymentController;
 // User API Routes
 Route::prefix('user')->group(function () {
     // Public Authentication Routes
-    Route::post('/register', [UserAuthController::class, 'register']);
-    Route::post('/login', [UserAuthController::class, 'login']);
+    Route::post('/register', [UserAuthController::class, 'register'])->middleware(['account.email', 'throttle:10,1,register']);
+    Route::post('/login', [UserAuthController::class, 'login'])->middleware(['account.email', 'throttle:10,1,login']);
 
     // Public Species Categories Routes
     Route::prefix('species-categories')->group(function () {
@@ -94,14 +94,14 @@ Route::prefix('user')->group(function () {
         Route::prefix('profile')->group(function () {
             Route::get('/', [UserProfileController::class, 'show']);
             Route::patch('/', [UserProfileController::class, 'update']);
-            Route::patch('/password', [UserProfileController::class, 'changePassword']);
+            Route::patch('/password', [UserProfileController::class, 'changePassword'])->middleware('throttle:10,1,password');
         });
 
         // User Creature Reports Routes
         Route::prefix('creature-reports')->group(function () {
             Route::get('/', [UserCreatureReportController::class, 'index']);
             Route::get('/statistics', [UserCreatureReportController::class, 'statistics']);
-            Route::post('/', [UserCreatureReportController::class, 'store']);
+            Route::post('/', [UserCreatureReportController::class, 'store'])->middleware('throttle:10,1,submissions');
             Route::get('/{id}', [UserCreatureReportController::class, 'show'])->whereNumber('id');
         });
 
@@ -109,7 +109,7 @@ Route::prefix('user')->group(function () {
         Route::prefix('bite-reports')->group(function () {
             Route::get('/', [UserBiteReportController::class, 'index']);
             Route::get('/statistics', [UserBiteReportController::class, 'statistics']);
-            Route::post('/', [UserBiteReportController::class, 'store']);
+            Route::post('/', [UserBiteReportController::class, 'store'])->middleware('throttle:10,1,submissions');
             Route::get('/{id}', [UserBiteReportController::class, 'show'])->whereNumber('id');
             Route::get('/{id}/image', [UserBiteReportController::class,'image'])->whereNumber('id');
         });
@@ -129,7 +129,7 @@ Route::prefix('user')->group(function () {
         Route::prefix('contact-messages')->group(function () {
             Route::get('/', [UserContactMessageController::class, 'index']);
             Route::get('/statistics', [UserContactMessageController::class, 'statistics']);
-            Route::post('/', [UserContactMessageController::class, 'store']);
+            Route::post('/', [UserContactMessageController::class, 'store'])->middleware('throttle:10,1,submissions');
             Route::get('/{id}', [UserContactMessageController::class, 'show'])->whereNumber('id');
         });
 
@@ -196,7 +196,7 @@ Route::prefix('user')->group(function () {
 // Admin API Routes
 Route::prefix('admin')->group(function () {
     // Public Authentication Routes
-    Route::post('/login', [AdminAuthController::class, 'login']);
+    Route::post('/login', [AdminAuthController::class, 'login'])->middleware(['account.email', 'throttle:10,1,login']);
 
     // Protected Admin Routes
     Route::middleware(['auth:sanctum', 'admin'])->group(function () {
@@ -220,9 +220,9 @@ Route::prefix('admin')->group(function () {
         Route::prefix('users')->group(function () {
             Route::get('/', [AdminUserController::class, 'index']);
             Route::get('/trashed', [AdminUserController::class, 'trashed']);
-            Route::post('/', [AdminUserController::class, 'store']);
+            Route::post('/', [AdminUserController::class, 'store'])->middleware('account.email');
             Route::get('/{id}', [AdminUserController::class, 'show'])->whereNumber('id');
-            Route::patch('/{id}', [AdminUserController::class, 'update'])->whereNumber('id');
+            Route::patch('/{id}', [AdminUserController::class, 'update'])->middleware('account.email')->whereNumber('id');
             Route::delete('/{id}', [AdminUserController::class, 'destroy'])->whereNumber('id');
             Route::patch('/{id}/restore', [AdminUserController::class, 'restore'])->whereNumber('id');
         });

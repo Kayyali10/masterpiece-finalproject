@@ -5,13 +5,13 @@ function line(item) {
     const row = el('article',null,'st-line');
     const info = el('div',null,'st-stack');
     info.append(el('strong',item.name || 'منتج غير متاح'),el('span',money(item.unit_price)));
-    if (!item.is_available) info.append(el('small','غير متاح بهذه الكمية. عدّل الكمية أو احذف المنتج.'));
+    if (!item.is_available) info.append(el('small',item.can_adjust_quantity ? 'غير متاح بهذه الكمية. عدّل الكمية أو احذف المنتج.' : 'المنتج غير متاح. احذفه للمتابعة.'));
     const controls = el('div',null,'st-controls');
     for (const delta of [-1,1]) {
         const next = delta < 0 ? Math.min(item.quantity-1,item.stock_quantity) : item.quantity+1;
         const b = button(delta < 0 ? '−' : '+', b => action(b,()=>changeCart('patch','items/'+item.id,{quantity:next}),'حُدّثت الكمية.'));
         b.setAttribute('aria-label',(delta < 0 ? 'تقليل كمية ' : 'زيادة كمية ')+item.name);
-        b.disabled = next < 1 || next > Math.min(item.stock_quantity,1000000);
+        b.disabled = !item.can_adjust_quantity || next < 1 || next > Math.min(item.stock_quantity,1000000);
         if (delta > 0) controls.append(el('span',item.quantity));
         controls.append(b);
     }

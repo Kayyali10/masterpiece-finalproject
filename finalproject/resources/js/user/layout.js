@@ -191,7 +191,7 @@ logoutButton?.addEventListener('click', async () => {
         const { default: api, clearAuth } = await import('./api');
         await api.post('/logout');
         clearAuth();
-        window.location.href = '/';
+        window.location.replace('/');
     } catch {
         alert('تعذر تسجيل الخروج، يرجى المحاولة مرة أخرى.');
         logoutButton.disabled = false;

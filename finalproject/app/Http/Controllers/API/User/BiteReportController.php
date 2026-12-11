@@ -235,6 +235,7 @@ public function image(Request $request, $id)
                 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
+                'dimensions:max_width=8192,max_height=8192',
                 'max:5120',
             ],
         ]);

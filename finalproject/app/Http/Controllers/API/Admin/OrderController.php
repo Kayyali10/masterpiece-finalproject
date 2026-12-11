@@ -43,7 +43,7 @@ class OrderController extends Controller
 
         $query = Order::with([
             'user' => fn ($q) => $q->withTrashed()->select('id', 'name', 'email', 'phone', 'deleted_at'),
-            'payment',
+            'payment' => fn ($q) => $q->withExists(['paymentAttempts as has_refund' => fn ($attempt) => $attempt->whereNotNull('refund_status')]),
         ])->withCount('orderItems');
 
         if ($request->filled('search')) {

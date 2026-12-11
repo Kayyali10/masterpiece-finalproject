@@ -39,7 +39,7 @@ class CartController extends Controller
             $item = $cart?->cartItems()->where('product_id', $product->id)->first();
             $quantity = ($item?->quantity ?? 0) + $validated['quantity'];
 
-            if ($quantity > $product->stock_quantity) {
+            if ($quantity > min(1000000, $product->stock_quantity)) {
                 return $this->error('Requested quantity exceeds available stock');
             }
 
@@ -173,13 +173,11 @@ class CartController extends Controller
         $cartItems = $items->map(function ($item) use (&$subtotal, &$hasUnavailable) {
             $product = $item->product;
             $price = $product?->sale_price ?? $product?->price ?? 0;
-            $unitPrice = (int) round((float) $price * 100);
+            $unitPrice = (int) str_replace('.', '', (string) $price);
             $itemSubtotal = $unitPrice * $item->quantity;
 
-            $available = $product
-                && $product->is_active
-                && $product->category?->is_active
-                && $product->stock_quantity >= $item->quantity;
+            $listed = $product && $product->is_active && $product->category?->is_active;
+            $available = $listed && $product->stock_quantity >= $item->quantity;
 
             if ($available) {
                 $subtotal += $itemSubtotal;
@@ -199,7 +197,8 @@ class CartController extends Controller
                 'quantity' => $item->quantity,
                 'stock_quantity' => $product?->stock_quantity ?? 0,
                 'subtotal' => $this->money($itemSubtotal),
-                'is_available' => (bool) $available,
+                'is_available' => $available,
+                'can_adjust_quantity' => $listed && $product->stock_quantity > 0,
             ];
         });
 
@@ -212,6 +211,8 @@ class CartController extends Controller
                 'total_quantity' => (int) $items->sum('quantity'),
                 'subtotal' => $this->money($subtotal),
                 'currency' => 'JOD',
+                'shipping_fee' => $this->money(OrderController::SHIPPING_FEE),
+                'checkout_total' => $this->money($subtotal + OrderController::SHIPPING_FEE),
                 'has_unavailable_items' => $hasUnavailable,
                 'can_checkout' => $items->isNotEmpty() && !$hasUnavailable,
             ],

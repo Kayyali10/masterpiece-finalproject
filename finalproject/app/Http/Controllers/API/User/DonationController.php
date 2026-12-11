@@ -457,6 +457,8 @@ class DonationController extends Controller
         return response()->json(['success' => true, 'data' => [
             'donation_id' => $donation->id,
             'payment_status' => $donation->payment_status,
+            'amount' => $donation->amount, 'currency' => $donation->currency,
+            'charge_amount' => $stripe->fromMinorUnits($attempt->amount_minor), 'charge_currency' => 'USD',
         ]]);
     }
 
@@ -477,7 +479,7 @@ class DonationController extends Controller
 
             'currency' => [
                 'required',
-                Rule::in(['USD']),
+                Rule::in(['JOD', 'USD']),
             ],
 
             'request_id' => [
@@ -485,7 +487,7 @@ class DonationController extends Controller
                 'uuid',
             ],
 
-        ]);
+        ], ['amount.*' => 'أدخل مبلغًا بين 1 و1,000 دينار أردني (JOD) بمنزلتين عشريتين كحد أقصى.']);
 
 
         // Check Payment Availability
@@ -508,17 +510,9 @@ class DonationController extends Controller
         }
 
 
-        // Convert Amount To Minor Units
-        $amountMinor = $stripe->toMinorUnits(
-            $validated['amount'],
-            'usd'
-        );
-
-        $amount = $stripe->fromMinorUnits(
-            $amountMinor,
-            'usd'
-        );
-
+        $currency = $validated['currency'];
+        $parts = explode('.', $validated['amount'], 2);
+        $amount = (int) $parts[0] . '.' . str_pad($parts[1] ?? '', 2, '0');
 
         // Authenticated User
         $userId = $request->user()->id;
@@ -537,7 +531,7 @@ class DonationController extends Controller
 
 
         // Create Or Reuse Donation Payment Attempt
-        $attempt = DB::transaction(function () use ($userId, $amount, $amountMinor, $idempotencyKey) {
+        $attempt = DB::transaction(function () use ($userId, $amount, $currency, $stripe, $idempotencyKey) {
 
             // Serialize Checkout Creation For This User
             User::query()
@@ -566,7 +560,7 @@ class DonationController extends Controller
                 // Prevent Reusing Request ID With Different Amount
                 if (
 
-                    $existingAttempt->amount_minor !== $amountMinor ||
+                    $existingAttempt->donation->amount !== $amount || $existingAttempt->donation->currency !== $currency ||
 
                     strtolower($existingAttempt->currency) !== 'usd'
 
@@ -587,6 +581,16 @@ class DonationController extends Controller
             }
 
 
+            if ($currency !== 'JOD') {
+                throw ValidationException::withMessages(['currency' => 'التبرعات الجديدة بالدينار الأردني (JOD).']);
+            }
+            $hundredths = (int) str_replace('.', '', $amount);
+            try {
+                $chargeMinor = $stripe->storeChargeMinor($hundredths);
+            } catch (\LogicException $error) {
+                abort(503, 'Donation conversion is unavailable.');
+            }
+
             // Create Donation
             $donation = Donation::create([
 
@@ -594,7 +598,7 @@ class DonationController extends Controller
 
                 'amount' => $amount,
 
-                'currency' => 'USD',
+                'currency' => $currency,
 
                 'payment_method' => Donation::METHOD_STRIPE,
 
@@ -614,7 +618,7 @@ class DonationController extends Controller
 
                 'provider' => PaymentAttempt::PROVIDER_STRIPE,
 
-                'amount_minor' => $amountMinor,
+                'amount_minor' => $chargeMinor,
 
                 'currency' => 'usd',
 
@@ -717,7 +721,9 @@ class DonationController extends Controller
 
                 strtolower((string) $session->currency) !== 'usd' ||
 
-                (int) $session->amount_total !== $amountMinor ||
+                $session->amount_total !== $attempt->amount_minor ||
+                $session->mode !== 'payment' || !str_starts_with((string) $session->id, 'cs_test_') ||
+                !$stripe->matchesDonationMetadata($session->metadata, $attempt, $attempt->donation) ||
 
                 (string) $session->client_reference_id !== (string) $attempt->id
 
@@ -759,10 +765,12 @@ class DonationController extends Controller
 
 
                 if ($session->payment_intent) {
-
-                    $lockedAttempt->stripe_payment_intent_id =
-                        $session->payment_intent;
-
+                    $intent = $session->payment_intent;
+                    if (!is_string($intent) || !preg_match('/^pi_[A-Za-z0-9]+$/D', $intent)
+                        || ($lockedAttempt->stripe_payment_intent_id && $lockedAttempt->stripe_payment_intent_id !== $intent)) {
+                        throw new \LogicException('Conflicting donation payment intent.');
+                    }
+                    $lockedAttempt->stripe_payment_intent_id = $intent;
                 }
 
                 $lockedAttempt->save();
@@ -813,7 +821,9 @@ class DonationController extends Controller
 
                     'amount' => $amount,
 
-                    'currency' => 'USD',
+                    'currency' => $currency,
+                    'charge_amount' => $stripe->fromMinorUnits($attempt->amount_minor),
+                    'charge_currency' => 'USD',
 
                     'payment_status' => $attempt->status,
 

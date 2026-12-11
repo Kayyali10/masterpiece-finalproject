@@ -175,9 +175,8 @@ class UserController extends Controller
     // 5. Soft Delete User
     public function destroy($id)
     {
-        $user = User::findOrFail($id);
-
-        DB::transaction(function () use ($user) {
+        DB::transaction(function () use ($id) {
+            $user = User::lockForUpdate()->findOrFail($id);
             $user->tokens()->delete();
             $user->delete();
         });

@@ -88,6 +88,7 @@ const labels = new Map([
     ['refunded', 'مسترد'],
     ['pending', 'قيد الانتظار'],
     ['JOD', 'دينار أردني'],
+    ['USD', 'دولار أمريكي'],
     ['card', 'بطاقة دفع'],
     ['credit_card', 'بطاقة ائتمان'],
     ['bank_transfer', 'تحويل مصرفي'],
@@ -350,7 +351,7 @@ async function loadPaymentMethods() {
         const data = responseData(response);
 
         const methods = new Map();
-        const currencies = new Set();
+        const currencies = new Set(['JOD', 'USD']);
 
         data.forEach(item => {
             if (item.payment_method) {

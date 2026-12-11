@@ -3,8 +3,6 @@ import { $, el, money, summary, confirmAction, feedback, link, retry } from './c
 import { loadCart, snapshot, cartEvents, requireUser, resetCart } from './cart-service';
 import { addresses } from './address';
 
-// OrderController uses 300 minor units. The order response supplies the final charge.
-const expectedShipping=3;
 if(requireUser()) {
     const form=$('checkout-form'),submit=$('place-order'),host=$('checkout-summary');
     let address, busy=false, uncertain=false;
@@ -13,7 +11,7 @@ if(requireUser()) {
         const cart=snapshot();sync();if(!cart)return;
         const box=summary(cart);
         for(const item of cart.items)box.append(el('p',item.name+' × '+item.quantity+' · '+money(item.subtotal)));
-        if(cart.can_checkout)box.append(el('p','التوصيل المتوقع: '+money(expectedShipping)),el('strong','الإجمالي التقديري: '+money((Math.round(Number(cart.subtotal)*100)+expectedShipping*100)/100)));
+        if(cart.can_checkout)box.append(el('p','التوصيل المتوقع: '+money(cart.shipping_fee)),el('strong','الإجمالي التقديري: '+money(cart.checkout_total)));
         else box.append(el('p',cart.items.length?'راجع المنتجات غير المتاحة.':'سلتك فارغة.'));
         box.append(link('مراجعة السلة','/store/cart'));host.replaceChildren(box);
     }
@@ -26,23 +24,22 @@ if(requireUser()) {
             const method = form.payment_method.value;
             if (!await confirmAction(method === 'online_payment' ? 'إنشاء الطلب ومراجعة المبلغ بالدولار؟' : 'تأكيد الطلب والدفع عند الاستلام؟')) return;
             const data={address_id:address,recipient_name:form.recipient_name.value.trim(),phone:form.phone.value.trim(),notes:form.notes.value,payment_method:method};
-            if (method === 'online_payment') {
-                data.checkout_key = sessionStorage.getItem('store-checkout-key') || crypto.randomUUID();
-                sessionStorage.setItem('store-checkout-key', data.checkout_key);
-            }
-            const {data:response}=await api.post('/orders',data);
+            const keyName = method === 'online_payment' ? 'store-checkout-key' : 'store-cash-checkout-key';
+            data.checkout_key = sessionStorage.getItem(keyName) || crypto.randomUUID();
+            sessionStorage.setItem(keyName, data.checkout_key);
+            const {data:response,status}=await api.post('/orders',data);
+            sessionStorage.removeItem(keyName);
             uncertain=true;
             if (method === 'online_payment') {
-                sessionStorage.removeItem('store-checkout-key');
                 location.assign(response.data.order_url);
                 return;
             }
             resetCart(response.data.cart_count);
-            location.assign('/store/orders/'+Number(response.data.order.id)+'#created');
+            location.assign('/store/orders/'+Number(response.data.order.id)+(status===201?'#created':''));
         }catch(error){
             uncertain=!error.response||error.response.status>=500;
             $('checkout-error').textContent=uncertain?'تعذّر التأكد من إنشاء الطلب. راجع طلباتي قبل محاولة الشراء مجددًا.':feedback(error);
-            if(!uncertain)sessionStorage.removeItem('store-checkout-key');
+            if(!uncertain && error.response.status !== 429)sessionStorage.removeItem(form.payment_method.value === 'online_payment' ? 'store-checkout-key' : 'store-cash-checkout-key');
             if(!uncertain)await loadCart(true).catch(()=>{});
         }finally{busy=false;sync();}
     };

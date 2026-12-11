@@ -243,6 +243,13 @@
                 </div>
 
 
+                <label class="block text-sm font-semibold">العملة
+                    <select id="donation-currency-filter" class="mt-2 min-h-12 w-full rounded-xl border border-border bg-surface px-3">
+                        <option value="">جميع العملات</option>
+                        <option value="JOD">JOD — دينار أردني</option>
+                        <option value="USD">USD — دولار أمريكي</option>
+                    </select>
+                </label>
                 {{-- Sort --}}
                 <div>
 
