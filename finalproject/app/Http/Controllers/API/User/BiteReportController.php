@@ -4,13 +4,9 @@ namespace App\Http\Controllers\API\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\BiteReport;
-use App\Models\Notification;
-use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Throwable;
 
 class BiteReportController extends Controller
 {
@@ -21,7 +17,7 @@ class BiteReportController extends Controller
         'closed',
     ];
 
-    public function index(Request $request)
+    private function filteredReports(Request $request)
     {
         $request->validate([
             'search' => 'nullable|string|max:255',
@@ -119,6 +115,13 @@ class BiteReportController extends Controller
             );
         }
 
+        return $query;
+    }
+
+    public function index(Request $request)
+    {
+        $query = $this->filteredReports($request);
+
         $sortBy = $request->input('sort_by') ?? 'created_at';
         $sortOrder = $request->input('sort_order') ?? 'desc';
 
@@ -201,6 +204,7 @@ public function image(Request $request, $id)
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'submission_key' => 'sometimes|required|uuid',
             'creature_type' => 'required|string|max:150',
 
             'incident_date' => 'required|date|before_or_equal:now',
@@ -240,92 +244,12 @@ public function image(Request $request, $id)
             ],
         ]);
 
-        $user = $request->user();
-
-        $imagePath = null;
-
-        try {
-            if ($request->hasFile('image')) {
-                $imagePath = $request
-                    ->file('image')
-                    ->store('', 'bite_reports');
-
-                if (!$imagePath) {
-                    throw new \RuntimeException(
-                        'Unable to store bite report image.'
-                    );
-                }
-            }
-
-            $biteReport = DB::transaction(function () use ($validated, $user, $imagePath) {
-                $biteReport = BiteReport::create([
-                    'user_id' => $user->id,
-
-                    'creature_type' => $validated['creature_type'],
-
-                    'incident_date' => $validated['incident_date'],
-
-                    'governorate' => $validated['governorate'],
-
-                    'area' => $validated['area'],
-
-                    'landmark' => $validated['landmark'] ?? null,
-
-                    'latitude' => $validated['latitude'] ?? null,
-
-                    'longitude' => $validated['longitude'] ?? null,
-
-                    'description' => $validated['description'],
-
-                    'symptoms' => $validated['symptoms'] ?? null,
-
-                    'received_medical_care' =>
-                        $validated['received_medical_care'] ?? null,
-
-                    'image' => $imagePath,
-
-                    'status' => 'pending',
-                ]);
-
-                NotificationService::sendToUser($biteReport->user_id, 'تم استلام البلاغ',
-                    "تم تسجيل بلاغك رقم {$biteReport->id}.", Notification::TYPE_BITE_REPORT);
-                NotificationService::sendToAllAdmins(
-                    'New Bite Report',
-
-                    "A new bite report #{$biteReport->id} "
-                    . "has been submitted by {$user->name}.",
-
-                    Notification::TYPE_BITE_REPORT
-                );
-
-                return $biteReport;
-            });
-
-        } catch (Throwable $exception) {
-            if ($imagePath) {
-                Storage::disk('bite_reports')->delete($imagePath);
-            }
-
-            report($exception);
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Unable to submit bite report',
-                'data' => null,
-            ], 500);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Bite report submitted successfully',
-            'data' => $biteReport,
-        ], 201);
+        return app(\App\Services\ReportSubmission::class)->store($request->user(), $validated, true);
     }
 
     public function statistics(Request $request)
     {
-        $query = BiteReport::query()
-            ->where('user_id', $request->user()->id);
+        $query = $this->filteredReports($request);
 
         $totalReports = (clone $query)->count();
 

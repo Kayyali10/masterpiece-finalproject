@@ -1,3 +1,4 @@
+import { prepareSubmission } from './submission';
 
 import api from '../api';
 
@@ -1019,8 +1020,7 @@ function buildFormData() {
     if (observedAt) {
         formData.append(
             'observed_at',
-            observedAt.replace('T', ' ') +
-                (observedAt.length === 16 ? ':00' : '')
+            new Date(observedAt).toISOString().slice(0, 19).replace('T', ' ')
         );
     }
 
@@ -1206,6 +1206,7 @@ form.addEventListener('submit', async event => {
     });
 
     try {
+        const completed = await prepareSubmission('creature', formData);
         const response = await api.post(
             '/creature-reports',
             formData,
@@ -1223,6 +1224,7 @@ form.addEventListener('submit', async event => {
             throw new Error('Invalid report response.');
         }
 
+        completed();
         renderSuccess(report);
 
     } catch (error) {

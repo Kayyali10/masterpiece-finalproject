@@ -21,7 +21,7 @@ class CreatureReportController extends Controller
     ];
 
     // 1. Display All Creature Reports
-    public function index(Request $request)
+    private function filteredReports(Request $request)
     {
         $request->validate([
             'search' => 'nullable|string|max:255',
@@ -29,7 +29,7 @@ class CreatureReportController extends Controller
             'creature_type' => 'nullable|string|max:150',
             'governorate' => 'nullable|string|max:100',
             'from_date' => 'nullable|date',
-            'to_date' => 'nullable|date|after_or_equal:from_date',
+            'to_date' => ['nullable', 'date_format:Y-m-d', Rule::when($request->filled('from_date'), 'after_or_equal:from_date')],
             'per_page' => 'nullable|integer|min:1|max:100',
         ]);
 
@@ -84,6 +84,13 @@ class CreatureReportController extends Controller
             $query->whereDate('created_at', '<=', $request->to_date);
         }
 
+        return $query;
+    }
+
+    public function index(Request $request)
+    {
+        $query = $this->filteredReports($request);
+
         $reports = $query
             ->latest()
             ->orderByDesc('id')
@@ -120,6 +127,7 @@ class CreatureReportController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', Rule::in(self::STATUSES)],
+            'expected_status' => ['sometimes', 'required', Rule::in(self::STATUSES)],
         ]);
 
         $report = DB::transaction(function () use ($id, $validated) {
@@ -129,6 +137,10 @@ class CreatureReportController extends Controller
                 ->findOrFail($id);
 
             $oldStatus = $report->status;
+            if ($oldStatus === $validated['status']) return $report;
+            if (isset($validated['expected_status']) && $validated['expected_status'] !== $oldStatus) {
+                abort(409, 'تغيّرت حالة البلاغ. حدّث القائمة قبل حفظ التغيير.');
+            }
 
             $report->update([
                 'status' => $validated['status'],
@@ -159,9 +171,10 @@ class CreatureReportController extends Controller
 
 
     // 4. Creature Reports Statistics
-    public function statistics()
+    public function statistics(Request $request)
     {
-        $statusCounts = CreatureReport::query()
+        $query = $this->filteredReports($request)->setEagerLoads([])->select([]);
+        $statusCounts = (clone $query)
             ->selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
@@ -172,13 +185,13 @@ class CreatureReportController extends Controller
             $byStatus[$status] = (int) $statusCounts->get($status, 0);
         }
 
-        $byCreatureType = CreatureReport::query()
+        $byCreatureType = (clone $query)
             ->selectRaw('creature_type, COUNT(*) as total')
             ->groupBy('creature_type')
             ->orderByDesc('total')
             ->get();
 
-        $byGovernorate = CreatureReport::query()
+        $byGovernorate = (clone $query)
             ->selectRaw('governorate, COUNT(*) as total')
             ->groupBy('governorate')
             ->orderByDesc('total')

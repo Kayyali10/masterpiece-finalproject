@@ -4,13 +4,9 @@ namespace App\Http\Controllers\API\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\CreatureReport;
-use App\Models\Notification;
-use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Throwable;
 
 class CreatureReportController extends Controller
 {
@@ -22,7 +18,7 @@ class CreatureReportController extends Controller
         'resolved',
     ];
 
-    public function index(Request $request)
+    private function filteredReports(Request $request)
     {
         $request->validate([
             'search' => 'nullable|string|max:255',
@@ -107,6 +103,13 @@ class CreatureReportController extends Controller
             );
         }
 
+        return $query;
+    }
+
+    public function index(Request $request)
+    {
+        $query = $this->filteredReports($request);
+
         $sortBy = $request->input('sort_by') ?? 'created_at';
         $sortOrder = $request->input('sort_order') ?? 'desc';
 
@@ -152,6 +155,7 @@ class CreatureReportController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'submission_key' => 'sometimes|required|uuid',
             'creature_type' => 'required|string|max:150',
 
             'observed_at' => 'nullable|date|before_or_equal:now',
@@ -189,93 +193,12 @@ class CreatureReportController extends Controller
             ],
         ]);
 
-        $user = $request->user();
-
-        $imagePath = null;
-
-        try {
-            if ($request->hasFile('image')) {
-                $imagePath = $request
-                    ->file('image')
-                    ->store('creature-reports', 'public');
-
-                if (!$imagePath) {
-                    throw new \RuntimeException(
-                        'Unable to store report image.'
-                    );
-                }
-            }
-
-            $report = DB::transaction(function () use (
-                $validated,
-                $user,
-                $imagePath
-            ) {
-                $report = CreatureReport::create([
-                    'user_id' => $user->id,
-
-                    'creature_type' => $validated['creature_type'],
-
-                    'observed_at' => $validated['observed_at'] ?? null,
-
-                    'governorate' => $validated['governorate'],
-
-                    'area' => $validated['area'],
-
-                    'landmark' => $validated['landmark'] ?? null,
-
-                    'latitude' => $validated['latitude'] ?? null,
-
-                    'longitude' => $validated['longitude'] ?? null,
-
-                    'description' => $validated['description'],
-
-                    'quantity' => $validated['quantity'] ?? null,
-
-                    'image' => $imagePath,
-
-                    'status' => 'pending',
-                ]);
-
-                NotificationService::sendToUser($report->user_id, 'تم استلام البلاغ',
-                    "تم تسجيل بلاغك رقم {$report->id}.", Notification::TYPE_CREATURE_REPORT);
-                NotificationService::sendToAllAdmins(
-                    'New Creature Report',
-
-                    "A new creature report #{$report->id} "
-                    . "has been submitted by {$user->name}.",
-
-                    Notification::TYPE_CREATURE_REPORT
-                );
-
-                return $report;
-            });
-
-        } catch (Throwable $exception) {
-            if ($imagePath) {
-                Storage::disk('public')->delete($imagePath);
-            }
-
-            report($exception);
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Unable to submit creature report',
-                'data' => null,
-            ], 500);
-        }
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Creature report submitted successfully',
-            'data' => $report,
-        ], 201);
+        return app(\App\Services\ReportSubmission::class)->store($request->user(), $validated, false);
     }
 
     public function statistics(Request $request)
     {
-        $query = CreatureReport::query()
-            ->where('user_id', $request->user()->id);
+        $query = $this->filteredReports($request);
 
         $totalReports = (clone $query)->count();
 

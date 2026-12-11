@@ -584,7 +584,7 @@ function renderMedicalStatistics(statistics) {
 
 function renderSelectedStatistics() {
     const statistics =
-        state.statistics[state.activeType];
+        hasActiveFilters() ? state.statistics.filtered : state.statistics[state.activeType];
 
     renderStatusBreakdown(statistics);
     renderCreatureBreakdown(statistics);
@@ -611,21 +611,17 @@ async function loadStatistics() {
     renderSelectedStatistics();
 
     try {
-        const results = await Promise.allSettled([
-            api.get('/creature-reports/statistics', {
-                signal
-            }),
-
-            api.get('/bite-reports/statistics', {
-                signal
-            })
-        ]);
+        const types = ['creature', 'bite'];
+        const requests = types.map(type => api.get('/' + type + '-reports/statistics', { signal }));
+        if (hasActiveFilters()) {
+            types.push('filtered');
+            requests.push(api.get('/' + state.activeType + '-reports/statistics', { params: state.filters, signal }));
+        }
+        const results = await Promise.allSettled(requests);
 
         if (requestId !== statisticsRequestId) {
             return;
         }
-
-        const types = ['creature', 'bite'];
 
         let failed = 0;
 
@@ -849,6 +845,7 @@ function applyFilters() {
     state.currentPage = 1;
 
     loadReports(1);
+    loadStatistics();
 }
 
 function resetFilters(load = true) {
@@ -864,6 +861,7 @@ function resetFilters(load = true) {
 
     if (load) {
         loadReports(1);
+        loadStatistics();
     }
 }
 
@@ -944,6 +942,7 @@ function selectTab(type) {
     renderSelectedStatistics();
 
     loadReports(1);
+    loadStatistics();
 }
 
 tabs.forEach(tab => {

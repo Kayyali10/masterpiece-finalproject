@@ -20,7 +20,7 @@ class BiteReportController extends Controller
     ];
 
     // 1. Display All Bite Reports
-    public function index(Request $request)
+    private function filteredReports(Request $request)
     {
         $request->validate([
             'search' => 'nullable|string|max:255',
@@ -119,6 +119,13 @@ class BiteReportController extends Controller
             );
         }
 
+        return $query;
+    }
+
+    public function index(Request $request)
+    {
+        $query = $this->filteredReports($request);
+
         $reports = $query
             ->latest()
             ->orderByDesc('id')
@@ -187,6 +194,7 @@ public function image($id)
     {
         $validated = $request->validate([
             'status' => ['required', Rule::in(self::STATUSES)],
+            'expected_status' => ['sometimes', 'required', Rule::in(self::STATUSES)],
         ]);
 
         $report = DB::transaction(function () use ($id, $validated) {
@@ -196,6 +204,10 @@ public function image($id)
                 ->findOrFail($id);
 
             $oldStatus = $report->status;
+            if ($oldStatus === $validated['status']) return $report;
+            if (isset($validated['expected_status']) && $validated['expected_status'] !== $oldStatus) {
+                abort(409, 'تغيّرت حالة البلاغ. حدّث القائمة قبل حفظ التغيير.');
+            }
 
             $report->update([
                 'status' => $validated['status'],
@@ -230,9 +242,10 @@ public function image($id)
 
 
     // 4. Bite Reports Statistics
-    public function statistics()
+    public function statistics(Request $request)
     {
-        $statusCounts = BiteReport::query()
+        $query = $this->filteredReports($request)->setEagerLoads([])->select([]);
+        $statusCounts = (clone $query)
             ->selectRaw('status, COUNT(*) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
@@ -243,13 +256,13 @@ public function image($id)
             $byStatus[$status] = (int) $statusCounts->get($status, 0);
         }
 
-        $byCreatureType = BiteReport::query()
+        $byCreatureType = (clone $query)
             ->selectRaw('creature_type, COUNT(*) as total')
             ->groupBy('creature_type')
             ->orderByDesc('total')
             ->get();
 
-        $byGovernorate = BiteReport::query()
+        $byGovernorate = (clone $query)
             ->selectRaw('governorate, COUNT(*) as total')
             ->groupBy('governorate')
             ->orderByDesc('total')
@@ -268,15 +281,15 @@ public function image($id)
                 'by_governorate' => $byGovernorate,
 
                 'medical_care' => [
-                    'received' => BiteReport::where(
+                    'received' => (clone $query)->where(
                         'received_medical_care', true
                     )->count(),
 
-                    'not_received' => BiteReport::where(
+                    'not_received' => (clone $query)->where(
                         'received_medical_care', false
                     )->count(),
 
-                    'unknown' => BiteReport::whereNull(
+                    'unknown' => (clone $query)->whereNull(
                         'received_medical_care'
                     )->count(),
                 ],

@@ -103,6 +103,7 @@ export function createReportMap(container, options = {}) {
             }).addTo(map);
 
             if (!readOnly) {
+                marker.on('dragstart', () => { locationRequest++; });
                 marker.on('dragend', () => {
                     const current = marker.getLatLng();
                     const wrapped = current.wrap();

@@ -325,6 +325,7 @@ function fillFilter(id, items, key, placeholder) {
 
     const previous = select.value;
 
+    if (Object.keys(appliedParams).some(key => key !== 'per_page' && appliedParams[key] !== '')) return;
     select.replaceChildren(
         new Option(placeholder, '')
     );
@@ -356,14 +357,17 @@ function fillFilter(id, items, key, placeholder) {
    Statistics & Charts
 ========================================= */
 
+let statisticsVersion = 0;
 async function loadStatistics() {
+    const version = ++statisticsVersion;
 
     try {
 
         const response = await api.get(
-            `${endpoint}/statistics`
+            `${endpoint}/statistics`, { params: appliedParams }
         );
 
+        if (version !== statisticsVersion) return;
         const data = responseData(response);
 
 
@@ -453,6 +457,7 @@ async function loadStatistics() {
 
     } catch (error) {
 
+        if (version !== statisticsVersion) return;
         console.error('Bite statistics error:', error);
 
         document.querySelectorAll('[data-report-stat]')
@@ -1001,7 +1006,8 @@ function renderDetails(report) {
 
         ['المنطقة', report.area],
 
-        ['أقرب معلم', report.landmark || 'لم يُذكر']
+        ['أقرب معلم', report.landmark || 'لم يُذكر'],
+        ['الإحداثيات', report.latitude != null && report.longitude != null ? report.latitude + ', ' + report.longitude : 'لم تُذكر']
 
     ]);
 
@@ -1164,7 +1170,7 @@ async function updateStatus(event) {
 
             `${endpoint}/${selectedReport.id}/status`,
 
-            { status }
+            { status, expected_status: selectedReport.status }
 
         );
 
@@ -1236,6 +1242,7 @@ function registerEvents() {
         appliedParams = readFilters();
 
         loadReports(1);
+            loadStatistics();
 
     });
 
@@ -1251,6 +1258,7 @@ function registerEvents() {
             appliedParams = readFilters();
 
             loadReports(1);
+            loadStatistics();
 
         }, 0);
 

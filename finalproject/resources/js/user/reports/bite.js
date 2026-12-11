@@ -1,3 +1,4 @@
+import { prepareSubmission } from './submission';
 
 import api from '../api';
 
@@ -1022,8 +1023,7 @@ function buildFormData() {
     if (incidentDate) {
         formData.append(
             'incident_date',
-            incidentDate.replace('T', ' ') +
-                (incidentDate.length === 16 ? ':00' : '')
+            new Date(incidentDate).toISOString().slice(0, 19).replace('T', ' ')
         );
     }
 
@@ -1245,6 +1245,7 @@ form.addEventListener('submit', async event => {
     });
 
     try {
+        const completed = await prepareSubmission('bite', formData);
         const response = await api.post(
             '/bite-reports',
             formData,
@@ -1264,6 +1265,7 @@ form.addEventListener('submit', async event => {
             );
         }
 
+        completed();
         renderSuccess(report);
 
     } catch (error) {
