@@ -1,37 +1,38 @@
+@php
+    $en = request()->cookie('user_locale') === 'en';
+    $admin = $themeKey === 'admin_theme';
+@endphp
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme-key="{{ $themeKey }}">
+<html lang="{{ $en ? 'en' : 'ar' }}" dir="{{ $en ? 'ltr' : 'rtl' }}" data-theme-key="{{ $themeKey }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @stack('auth-meta')
     <title>@yield('title') | WildGuard</title>
     <script>
-        try {
-            document.documentElement.classList.toggle('dark', localStorage.getItem(document.documentElement.dataset.themeKey) === 'dark');
-            document.documentElement.classList.toggle('motion-paused', localStorage.getItem('auth_motion_paused') === 'true');
-        } catch {}
+        try { document.documentElement.classList.toggle('dark', localStorage.getItem(document.documentElement.dataset.themeKey) === 'dark'); } catch {}
     </script>
     @vite($authEntry)
 </head>
 <body class="auth-page">
-    <div class="auth-scene" aria-hidden="true">
-        <img src="{{ asset('assets/shared/images/auth/auth-landscape-light.png') }}" alt="">
-        @foreach([5, 18, 29, 73, 86, 95] as $position)
-            <i data-lucide="leaf" style="--x: {{ $position }}%; --duration: {{ 27 + $loop->index * 3 }}s; --delay: -{{ 3 + $loop->index * 7 }}s; --size: {{ 11 + $loop->index % 3 * 3 }}px"></i>
-        @endforeach
-    </div>
-    <header class="auth-header">
-        <a href="{{ route('user.home') }}" class="auth-back"><i data-lucide="arrow-right"></i> الرئيسية</a>
-        <a href="{{ route('user.home') }}" class="auth-brand" dir="ltr"><i data-lucide="shield-check"></i>WildGuard</a>
-        <div class="auth-tools">
-            <button type="button" id="auth-theme" aria-label="المظهر الداكن" title="المظهر الداكن"><i data-lucide="moon"></i><i data-lucide="sun"></i></button>
-            <button type="button" id="auth-motion" aria-label="إيقاف حركة الأوراق" title="إيقاف حركة الأوراق"><i data-lucide="pause"></i><i data-lucide="play"></i></button>
+    <main class="auth-shell">
+        <div class="auth-main">
+            <header class="auth-header">
+                <a href="{{ route('user.home') }}" class="auth-brand" dir="ltr"><i data-lucide="shield-check"></i>WildGuard</a>
+                <div class="auth-tools">
+                    <form action="{{ route('user.language', $en ? 'ar' : 'en') }}" method="POST">@csrf
+                        <button type="submit" lang="{{ $en ? 'ar' : 'en' }}">{{ $en ? 'العربية' : 'English' }}</button>
+                    </form>
+                    <button type="button" id="auth-theme" aria-label="{{ $en ? 'Dark theme' : 'المظهر الداكن' }}"><i data-lucide="moon"></i><i data-lucide="sun"></i></button>
+                </div>
+            </header>
+            <section class="auth-card @yield('card-class')" aria-labelledby="auth-title"><span class="auth-symbol" aria-hidden="true"><i data-lucide="{{ $admin ? 'shield-check' : (request()->routeIs('user.register') ? 'user-plus' : 'log-in') }}"></i></span>
+                @yield('content')
+            </section>
+            <a href="{{ route('user.home') }}" class="auth-back"><i data-lucide="arrow-right"></i>{{ $en ? 'Back to home' : 'العودة إلى الرئيسية' }}</a>
         </div>
-    </header>
-    <main class="auth-main">
-        <section class="auth-card @yield('card-class')" aria-labelledby="auth-title">
-            @yield('content')
-        </section>
+        @include('auth.showcase')
     </main>
 </body>
 </html>

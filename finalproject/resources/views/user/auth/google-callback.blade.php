@@ -1,15 +1,10 @@
-
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="referrer" content="no-referrer">
-    <title>تسجيل الدخول | WildGuard</title>
-</head>
-<body>
-    <p id="callback-message">جاري إكمال تسجيل الدخول...</p>
-
+@extends('auth.layout', ['themeKey' => 'user_theme', 'authEntry' => 'resources/js/user/auth.js'])
+@push('auth-meta')<meta name="referrer" content="no-referrer">@endpush
+@section('title', 'WildGuard')
+@section('content')
+    @php($en = request()->cookie('user_locale') === 'en')
+    <h1 id="auth-title">{{ $en ? 'Google sign-in' : 'تسجيل الدخول عبر Google' }}</h1>
+    <p id="callback-message" role="status">{{ $en ? 'Completing sign-in…' : 'جارٍ إكمال تسجيل الدخول…' }}</p>
     <script>
         try {
             sessionStorage.setItem('user_token', {{ \Illuminate\Support\Js::from($token) }});
@@ -17,8 +12,7 @@
             window.location.replace({{ \Illuminate\Support\Js::from(route('user.home')) }});
         } catch {
             document.getElementById('callback-message').textContent =
-                'تعذر حفظ بيانات تسجيل الدخول في المتصفح.';
+                {{ \Illuminate\Support\Js::from($en ? 'Unable to save sign-in information in this browser.' : 'تعذر حفظ بيانات تسجيل الدخول في المتصفح.') }};
         }
     </script>
-</body>
-</html>
+@endsection

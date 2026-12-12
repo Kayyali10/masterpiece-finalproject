@@ -1,6 +1,7 @@
 
 import axios from 'axios';
 import '../auth-ui';
+const english = document.documentElement.lang === 'en';
 
 const loginForm = document.getElementById('login-form');
 const loginButton = document.getElementById('login-button');
@@ -17,7 +18,7 @@ loginForm.addEventListener('submit', async function (event) {
     errorMessage.style.display = 'none';
 
     loginButton.disabled = true;
-    loginButton.textContent = 'جارٍ تسجيل الدخول…';
+    loginButton.textContent = (english ? 'Signing in…' : 'جارٍ تسجيل الدخول…');
 
     try {
 
@@ -49,7 +50,7 @@ loginForm.addEventListener('submit', async function (event) {
 
         } else {
 
-            errorMessage.textContent = 'تعذّر تسجيل الدخول.';
+            errorMessage.textContent = (english ? 'Unable to sign in.' : 'تعذّر تسجيل الدخول.');
             errorMessage.style.display = 'block';
 
         }
@@ -58,20 +59,20 @@ loginForm.addEventListener('submit', async function (event) {
 
         const message = error.response?.data?.message;
         const messages = new Map([
-            ['Invalid email or password', 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'],
-            ['Validation failed', 'يرجى التحقق من بيانات تسجيل الدخول.']
+            ['Invalid email or password', (english ? 'Incorrect email or password.' : 'البريد الإلكتروني أو كلمة المرور غير صحيحة.')],
+            ['Validation failed', (english ? 'Please check your login details.' : 'يرجى التحقق من بيانات تسجيل الدخول.')]
         ]);
 
         errorMessage.textContent =
-            (error.response?.status === 429 ? 'محاولات كثيرة. يرجى المحاولة لاحقًا.' : messages.get(message)) ||
-            'تعذّر الاتصال بالخادم.';
+            (error.response?.status === 429 ? (english ? 'Too many attempts. Try again later.' : 'محاولات كثيرة. يرجى المحاولة لاحقًا.') : messages.get(message)) ||
+            (english ? 'Unable to reach the server.' : 'تعذّر الاتصال بالخادم.');
 
         errorMessage.style.display = 'block';
 
     } finally {
 
         loginButton.disabled = false;
-        loginButton.textContent = 'تسجيل الدخول';
+        loginButton.textContent = (english ? 'Sign in' : 'تسجيل الدخول');
 
     }
 

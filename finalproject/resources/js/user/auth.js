@@ -1,10 +1,11 @@
 import '../auth-ui';
+const english = document.documentElement.lang === 'en';
 import api, { saveAuth } from './api';
 
 const form = document.getElementById('auth-form');
 const submitButton = document.getElementById('auth-submit');
 const errorBox = document.getElementById('auth-error');
-const isRegister = form.dataset.mode === 'register';
+const isRegister = form?.dataset.mode === 'register';
 
 
 function showError(message) {
@@ -12,7 +13,7 @@ function showError(message) {
     errorBox.hidden = false;
 }
 
-form.addEventListener('submit', async event => {
+form?.addEventListener('submit', async event => {
     event.preventDefault();
     errorBox.hidden = true;
 
@@ -20,12 +21,12 @@ form.addEventListener('submit', async event => {
     const originalText = submitButton.textContent;
 
     if (isRegister && data.password !== data.password_confirmation) {
-        showError('كلمتا المرور غير متطابقتين.');
+        showError((english ? 'The passwords do not match.' : 'كلمتا المرور غير متطابقتين.'));
         return;
     }
 
     submitButton.disabled = true;
-    submitButton.textContent = 'يرجى الانتظار...';
+    submitButton.textContent = (english ? 'Please wait…' : 'يرجى الانتظار...');
 
     try {
         const response = await api.post(isRegister ? '/register' : '/login', data);
@@ -42,13 +43,13 @@ form.addEventListener('submit', async event => {
         const errors = error.response?.data?.errors;
 
         if (status === 401) {
-            showError('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+            showError((english ? 'Incorrect email or password.' : 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'));
         } else if (status === 422 && errors) {
             showError(Object.values(errors).flat().join(' — '));
         } else if (status === 429) {
-            showError('محاولات كثيرة، يرجى المحاولة لاحقًا.');
+            showError((english ? 'Too many attempts. Try again later.' : 'محاولات كثيرة، يرجى المحاولة لاحقًا.'));
         } else {
-            showError('حدث خطأ، يرجى المحاولة مرة أخرى.');
+            showError((english ? 'Something went wrong. Please try again.' : 'حدث خطأ، يرجى المحاولة مرة أخرى.'));
         }
     } finally {
         submitButton.disabled = false;

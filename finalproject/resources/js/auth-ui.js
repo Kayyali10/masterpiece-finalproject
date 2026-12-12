@@ -1,8 +1,9 @@
 import '@fontsource-variable/cairo';
+import '@fontsource-variable/outfit';
 import '../css/auth.css';
-import { createIcons, ArrowRight, ShieldCheck, Moon, Sun, Pause, Play, Eye, EyeOff, Leaf } from 'lucide';
+import { createIcons, BookOpen, ClipboardList, Users, ScanLine, ShoppingBag, UserPlus, LogIn, Mail, LockKeyhole, Phone, UserRound, ArrowRight, ShieldCheck, Moon, Sun, Eye, EyeOff } from 'lucide';
 
-createIcons({ icons: { ArrowRight, ShieldCheck, Moon, Sun, Pause, Play, Eye, EyeOff, Leaf },
+createIcons({ icons: { BookOpen, ClipboardList, Users, ScanLine, ShoppingBag, UserPlus, LogIn, Mail, LockKeyhole, Phone, UserRound, ArrowRight, ShieldCheck, Moon, Sun, Eye, EyeOff },
     attrs: { 'aria-hidden': 'true' } });
 
 const root = document.documentElement;
@@ -17,7 +18,6 @@ function bindPreference(id, className, key, enabled, disabled) {
 }
 
 bindPreference('auth-theme', 'dark', root.dataset.themeKey, 'dark', 'light');
-bindPreference('auth-motion', 'motion-paused', 'auth_motion_paused', 'true', 'false');
 
 for (const button of document.querySelectorAll('.auth-password button')) {
     button.addEventListener('click', () => {
