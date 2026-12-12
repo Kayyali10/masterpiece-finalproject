@@ -23,12 +23,12 @@
         <div class="site-container hero-content">
             <span class="hero-eyebrow">
                 <i data-lucide="leaf" class="size-4"></i>
-                نحو تعايش آمن مع الطبيعة
+                اكتشف الحياة البرية في الأردن
             </span>
 
             <h1 class="hero-title">
-                معرفة أكثر،
-                <span>حياة أكثر أمانًا.</span>
+                عالمٌ من الطبيعة.
+                <span>معرفةٌ تحمي حياتك.</span>
             </h1>
 
             <p class="hero-description">
@@ -37,7 +37,7 @@
             </p>
 
             <div class="hero-actions">
-                <a href="#ai" class="btn-accent">
+                <a href="{{ route('user.identification.index') }}" class="btn-accent">
                     <i data-lucide="scan-line" class="size-5"></i>
                     تعرّف على كائن
                 </a>
@@ -74,15 +74,15 @@
             @php
                 $services = [
                     ['icon' => 'scan-line', 'title' => 'التعرف الذكي', 'description' => 'تعرّف على الكائنات باستخدام تقنيات الذكاء الاصطناعي.', 'href' => '#ai'],
-                    ['icon' => 'map-pin', 'title' => 'الإبلاغ عن كائن', 'description' => 'ساهم في توثيق مشاهدات الكائنات البرية في منطقتك.', 'href' => url('/report-creature')],
-                    ['icon' => 'heart-pulse', 'title' => 'الإبلاغ عن لدغة', 'description' => 'وثّق حوادث اللدغ بعد الحصول على الرعاية الطبية اللازمة.', 'href' => url('/report-bite')],
+                    ['icon' => 'map-pin', 'title' => 'الإبلاغ عن كائن', 'description' => 'ساهم في توثيق مشاهدات الكائنات البرية في منطقتك.', 'href' => route('user.reports.creature')],
+                    ['icon' => 'heart-pulse', 'title' => 'الإبلاغ عن لدغة', 'description' => 'وثّق حوادث اللدغ بعد الحصول على الرعاية الطبية اللازمة.', 'href' => route('user.reports.bite')],
                     ['icon' => 'book-open', 'title' => 'الموسوعة العلمية', 'description' => 'اكتشف خصائص الكائنات ومواطنها ودرجات خطورتها.', 'href' => '#wildlife'],
                     ['icon' => 'shopping-bag', 'title' => 'متجر الحماية', 'description' => 'تصفّح منتجات الوقاية والسلامة الشخصية والمنزلية.', 'href' => route('user.store.index')],
                     ['icon' => 'shield-check', 'title' => 'دليل السلامة', 'description' => 'تعلّم طرق الوقاية والتصرف الآمن عند مواجهة الكائنات.', 'href' => '#safety'],
                 ];
             @endphp
 
-            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="grid auto-rows-fr gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach($services as $service)
                     <a href="{{ $service['href'] }}" class="service-card">
                         <div class="flex items-start justify-between gap-4">
@@ -113,7 +113,7 @@
                 </p>
             </div>
 
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="wildlife-gallery">
                 @forelse($categories as $category)
                     <a href="{{ route('user.encyclopedia.index', ['category_id' => $category->id]) }}" class="wildlife-card">
                         @if($category->cover_image)
@@ -201,12 +201,12 @@
 
                     <p class="mt-5 text-xs leading-loose text-[#B0CFC1]">
                         نتائج الذكاء الاصطناعي تقديرية، ولا يمكن الاعتماد عليها
-                        لتأكيد أن الكائن آمن أو غير سام.
+                        لتأكيد أن الكائن آمن أو غير سام. ولا تُعدّ تشخيصًا طبيًا.
                     </p>
                 </div>
 
                 <div class="ai-visual">
-                    <img src="{{ asset('assets/user/images/hero/hero-poster.webp') }}" alt="" loading="lazy"
+                    <img src="{{ asset('assets/user/images/donations/snake.jpg') }}" alt="" loading="lazy"
                         decoding="async">
 
                     <div class="ai-scan-frame">
@@ -237,7 +237,7 @@
             </div>
 
             <div class="grid gap-6 lg:grid-cols-2">
-                <article class="fact-card">
+                <article class="fact-card editorial-feature">
                     <span class="icon-box">
                         <i data-lucide="lightbulb" class="size-6"></i>
                     </span>
@@ -324,21 +324,11 @@
                 @endforeach
             </div>
 
-            <div class="safety-notice">
-                <i data-lucide="heart-pulse" class="size-7 shrink-0"></i>
-                <div>
-                    <h3 class="font-bold text-inherit">في حال التعرض للدغة أفعى</h3>
-                    <p class="mt-1 text-sm leading-loose">
-                        اطلب الرعاية الطبية الطارئة فورًا.
-                        لا تنتظر نتيجة التعرف الذكي أو الرد على البلاغ.
-                    </p>
-                </div>
-            </div>
         </div>
     </section>
 
     <!-- Featured Products -->
-    <section id="products" class="site-section bg-surface">
+    <section id="products" @class(['site-section bg-surface', 'products-empty' => $products->isEmpty()])>
         <div class="site-container">
             <div class="section-header">
                 <span class="section-eyebrow">متجر WildGuard</span>
@@ -348,10 +338,10 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 lg:grid-cols-3">
                 @forelse($products as $product)
                     <article class="home-product-card">
-                        <a href="{{ route('user.store.show', $product->slug) }}" class="product-image-wrapper">
+                        <a href="{{ route('user.store.show', $product->slug) }}" class="product-image-wrapper" aria-label="{{ $product->name }}">
 
                             @if($product->image)
                                 <img src="{{ asset('storage/' . $product->image) }}" alt="{{ $product->name }}" loading="lazy"
@@ -401,7 +391,7 @@
             </div>
 
             <div class="mt-10 text-center">
-                <a href="{{ url('/store') }}" class="btn-primary">
+                <a href="{{ route('user.store.index') }}" class="btn-primary">
                     تصفّح المتجر
                     <i data-lucide="arrow-left" class="size-4"></i>
                 </a>
@@ -470,10 +460,13 @@
                     الحياة البرية. معًا نبني مجتمعًا أكثر معرفة ومسؤولية.
                 </p>
 
-                <a href="#contact" class="btn-accent mt-8">
+                <div class="support-actions">
+                <a href="{{ route('user.donations.index') }}" class="btn-accent">تقديم تبرّع</a>
+                <a href="#contact" class="support-contact">
                     تواصل معنا لدعم المبادرة
                     <i data-lucide="arrow-left" class="size-4"></i>
                 </a>
+                </div>
             </div>
         </div>
     </section>
@@ -536,7 +529,7 @@
             <div class="grid items-start gap-12 lg:grid-cols-2">
                 <div>
                     <span class="section-eyebrow">تواصل معنا</span>
-                    <h2 class="section-title">خلينا على تواصل</h2>
+                    <h2 class="section-title">تواصل مع WildGuard</h2>
 
                     <p class="mt-6 max-w-lg leading-loose text-muted">
                         لديك استفسار أو اقتراح؟ يسعدنا سماع أفكارك

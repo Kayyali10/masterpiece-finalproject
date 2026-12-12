@@ -17,6 +17,15 @@ createIcons({
     }
 });
 
+// The shared masthead wraps at intermediate widths and can resize after fonts load.
+const header = document.getElementById('site-header');
+const hero = document.getElementById('hero');
+function syncHeroHeight() {
+    hero.style.setProperty('--home-header-height', header.getBoundingClientRect().height + 'px');
+}
+syncHeroHeight();
+new ResizeObserver(syncHeroHeight).observe(header);
+
 // Hero Video
 const video = document.getElementById('hero-video');
 const videoToggle = document.getElementById('hero-video-toggle');

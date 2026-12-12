@@ -1,5 +1,6 @@
 
 @import "tailwindcss";
+@import "../shared/design-tokens.css";
 
 @source "../../views/admin/**/*.blade.php";
 @source "../../js/admin/**/*.js";
@@ -11,29 +12,29 @@
 @theme static  {
 
     /* Font Family */
-    --font-cairo: "Cairo Variable", sans-serif;
+    --font-cairo: var(--wg-font-ar);
 
     /* Brand Colors */
-    --color-primary: #14532D;
-    --color-secondary: #16A34A;
-    --color-accent: #DCFCE7;
+    --color-primary: var(--wg-primary);
+    --color-secondary: var(--wg-secondary);
+    --color-accent: var(--wg-accent-soft);
 
     /* Layout Colors */
-    --color-dashboard-bg: #F8FAFC;
-    --color-card: #FFFFFF;
-    --color-heading: #1E293B;
-    --color-muted: #64748B;
-    --color-border: #E2E8F0;
+    --color-dashboard-bg: var(--wg-background);
+    --color-card: var(--wg-surface);
+    --color-heading: var(--wg-heading);
+    --color-muted: var(--wg-muted);
+    --color-border: var(--wg-border);
 
     /* Status Colors */
-    --color-success: #16A34A;
-    --color-warning: #F59E0B;
-    --color-danger: #DC2626;
-    --color-info: #2563EB;
+    --color-success: var(--wg-success);
+    --color-warning: var(--wg-warning);
+    --color-danger: var(--wg-danger);
+    --color-info: var(--wg-info);
 
     /* Border Radius */
-    --radius-card: 16px;
-    --radius-button: 8px;
+    --radius-card: var(--wg-card);
+    --radius-button: var(--wg-control);
 
     /* Layout Dimensions */
     --spacing-sidebar: 280px;
@@ -68,31 +69,31 @@
 
     .btn-primary {
         @apply inline-flex items-center justify-center gap-2
-               bg-primary text-white rounded-button
+               bg-primary text-[var(--wg-on-primary)] rounded-button
                px-4 py-2.5 font-medium
                transition-colors duration-200
-               hover:bg-green-800;
+               hover:bg-secondary;
     }
 
     .btn-secondary {
         @apply inline-flex items-center justify-center gap-2
-               bg-white text-heading border border-border
+               bg-card text-heading border border-border
                rounded-button px-4 py-2.5 font-medium
                transition-colors duration-200
-               hover:bg-slate-100;
+               hover:bg-accent;
     }
 
     .btn-danger {
         @apply inline-flex items-center justify-center gap-2
-               bg-danger text-white rounded-button
+               bg-danger text-[var(--wg-on-primary)] rounded-button
                px-4 py-2.5 font-medium
                transition-colors duration-200
-               hover:bg-red-700;
+               hover:brightness-95;
     }
 
     .form-input {
-        @apply w-full border border-border rounded-button
-               bg-white px-4 py-2.5 text-sm
+        @apply w-full border border-[var(--wg-control-border)] rounded-button
+               bg-card px-4 py-2.5 text-sm
                outline-none transition-colors duration-200
                focus:border-secondary focus:ring-2
                focus:ring-secondary/20;
@@ -383,29 +384,7 @@
    Forest Green Dark Mode
 ========================================= */
 
-.dark {
 
-    color-scheme: dark;
-
-    /* Brand Colors */
-    --color-primary: #14532D;
-    --color-secondary: #4ADE80;
-    --color-accent: #28543B;
-
-    /* Layout Colors */
-    --color-dashboard-bg: #10251D;
-    --color-card: #19382C;
-    --color-heading: #E8F3EC;
-    --color-muted: #A3BFAE;
-    --color-border: #345648;
-
-    /* Status Colors */
-    --color-success: #4ADE80;
-    --color-warning: #FBBF24;
-    --color-danger: #F87171;
-    --color-info: #60A5FA;
-
-}
 
 
 /* Active Sidebar Item */
@@ -447,11 +426,9 @@
 /* Form Inputs */
 
 .dark .form-input {
-
-    background-color: #10251D;
-    color: var(--color-heading);
-    border-color: var(--color-border);
-
+    background-color: var(--wg-surface);
+    color: var(--wg-body);
+    border-color: var(--wg-control-border);
 }
 
 .dark .form-input::placeholder {
@@ -462,59 +439,16 @@
 
 .dark .form-input:focus {
 
-    border-color: #4ADE80;
+    border-color: var(--wg-secondary);
 
 }
 
 
 /* Primary Button */
 
-.dark .btn-primary {
-
-    background-color: #166534;
-    color: #FFFFFF;
-
-}
-
-.dark .btn-primary:hover {
-
-    background-color: #15803D;
-
-}
-
-
 /* Secondary Button */
 
-.dark .btn-secondary {
-
-    background-color: #254638;
-    color: var(--color-heading);
-    border-color: var(--color-border);
-
-}
-
-.dark .btn-secondary:hover {
-
-    background-color: #345648;
-
-}
-
-
 /* Danger Button */
-
-.dark .btn-danger {
-
-    background-color: #B91C1C;
-    color: #FFFFFF;
-
-}
-
-.dark .btn-danger:hover {
-
-    background-color: #991B1B;
-
-}
-
 
 /* Icons With Accent Background */
 
@@ -1474,7 +1408,7 @@
 .pagination-button.active {
     background-color: var(--color-primary);
     border-color: var(--color-primary);
-    color: #FFFFFF;
+    color: var(--wg-on-primary);
 }
 
 
@@ -1886,27 +1820,6 @@
    Species Danger Levels
 ========================================= */
 
-.danger-low {
-    background-color: #DCFCE7;
-    color: #15803D;
-}
-
-.danger-medium {
-    background-color: #FEF3C7;
-    color: #92400E;
-}
-
-.danger-high {
-    background-color: #FFEDD5;
-    color: #C2410C;
-}
-
-.danger-critical {
-    background-color: #FEE2E2;
-    color: #B91C1C;
-}
-
-
 /* =========================================
    Category Actions
 ========================================= */
@@ -1933,27 +1846,6 @@
 /* =========================================
    Forest Green Dark Mode
 ========================================= */
-
-.dark .danger-low {
-    background-color: #28543B;
-    color: #86EFAC;
-}
-
-.dark .danger-medium {
-    background-color: #493C20;
-    color: #FCD34D;
-}
-
-.dark .danger-high {
-    background-color: #59351F;
-    color: #FDBA74;
-}
-
-.dark .danger-critical {
-    background-color: #4C2525;
-    color: #FCA5A5;
-}
-
 
 /* =========================================
    Article Editor
@@ -2377,23 +2269,7 @@
     margin-bottom: 12px;
 }
 
-.btn-danger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 18px;
-    border-radius: 8px;
-    background: #DC2626;
-    color: white;
-    font-weight: 500;
-    transition: background 0.2s;
-    cursor: pointer;
-}
 
-.btn-danger:hover {
-    background: #B91C1C;
-}
 
 .btn-danger:disabled {
     opacity: 0.5;
@@ -2418,7 +2294,7 @@
 }
 
 .table-action-confirm:hover:not(:disabled) {
-    color: white;
+    color: var(--wg-on-primary);
     background: var(--color-primary);
 }
 
@@ -2436,28 +2312,28 @@
 }
 /* Authenticated workspace */
 .admin-workspace {
-    --color-primary: #063b30;
-    --color-secondary: #0a6b52;
-    --color-dashboard-bg: #eaf3ed;
-    --color-accent: #dcefe5;
-    --color-heading: #19382e;
-    --color-muted: #536b60;
-    --color-border: #d5e3da;
+    --color-primary: var(--wg-primary);
+    --color-secondary: var(--wg-secondary);
+    --color-dashboard-bg: var(--wg-background);
+    --color-accent: var(--wg-accent-soft);
+    --color-heading: var(--wg-heading);
+    --color-muted: var(--wg-muted);
+    --color-border: var(--wg-border);
     --spacing-sidebar: 244px;
     --spacing-header: 64px;
     --sidebar-current-width: var(--spacing-sidebar);
-    --radius-card: 13px;
+    --radius-card: var(--wg-card);
     background: linear-gradient(140deg, var(--color-accent), var(--color-dashboard-bg) 48%, var(--color-dashboard-bg));
 }
 .dark .admin-workspace {
-    --color-dashboard-bg: #091c16;
-    --color-card: #102820;
-    --color-heading: #e4f1e9;
-    --color-muted: #abc4b8;
-    --color-primary: #125643;
-    --color-secondary: #70e2bb;
-    --color-accent: #1a4033;
-    --color-border: #29493c;
+    --color-dashboard-bg: var(--wg-background);
+    --color-card: var(--wg-surface);
+    --color-heading: var(--wg-heading);
+    --color-muted: var(--wg-muted);
+    --color-primary: var(--wg-primary);
+    --color-secondary: var(--wg-secondary);
+    --color-accent: var(--wg-accent-soft);
+    --color-border: var(--wg-border);
 }
 .admin-workspace #admin-shell { isolation: isolate; }
 .forest-leaves { pointer-events: none; position: fixed; inset: 0; overflow: hidden; z-index: -1; color: var(--color-secondary); }
@@ -2471,7 +2347,7 @@
 @media (prefers-reduced-motion: reduce) { .forest-leaves svg { animation: none; } }
 .admin-workspace main { min-inline-size: 0; }
 .admin-workspace main h1 { font-size: clamp(1.35rem, 2vw, 1.65rem); }
-.admin-workspace .dashboard-card { padding: clamp(14px, 1.45vw, 21px); min-width: 0; box-shadow: 0 2px 8px rgb(6 59 48 / 4%); }
+.admin-workspace .dashboard-card { padding: clamp(14px, 1.45vw, 21px); min-width: 0; box-shadow: var(--wg-elevation-1); }
 .admin-workspace .sidebar-link { padding-block: 8px; font-size: 13px; }
 .admin-workspace .sidebar-link.active { box-shadow: inset -3px 0 var(--color-secondary); }
 .admin-workspace .sidebar-group { margin-block-end: 20px; }

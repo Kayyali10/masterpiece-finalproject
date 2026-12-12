@@ -91,22 +91,6 @@
     @apply absolute start-4 top-4 rounded-full border px-3 py-1 text-xs font-bold;
 }
 
-.danger-low {
-    @apply border-green-200 bg-green-50 text-green-800;
-}
-
-.danger-medium {
-    @apply border-amber-200 bg-amber-50 text-amber-800;
-}
-
-.danger-high {
-    @apply border-orange-200 bg-orange-50 text-orange-800;
-}
-
-.danger-critical {
-    @apply border-red-200 bg-red-50 text-red-800;
-}
-
 .danger-unknown {
     @apply border-border bg-surface text-muted;
 }

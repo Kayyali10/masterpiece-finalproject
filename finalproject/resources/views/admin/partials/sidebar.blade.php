@@ -127,7 +127,7 @@
 
             <div class="flex h-10 w-10 shrink-0 items-center
                         justify-center rounded-xl bg-primary
-                        text-xl font-bold text-white">
+                        text-xl font-bold text-[var(--wg-on-primary)]">
 
                 W
 

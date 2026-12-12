@@ -33,12 +33,12 @@ class HomeController extends Controller
         $products = Product::query()
             ->select('id', 'category_id', 'name', 'slug', 'image', 'price', 'sale_price')
             ->where('is_active', true)
-            ->where('is_featured', true)
-            ->where('stock_quantity', '>', 0)
             ->whereHas('category', fn ($query) => $query->where('is_active', true))
             ->with('category:id,name')
+            ->orderByRaw('CASE WHEN is_featured = 1 AND stock_quantity > 0 THEN 0 WHEN stock_quantity > 0 THEN 1 ELSE 2 END')
             ->latest()
-            ->limit(4)
+            ->orderByDesc('id')
+            ->limit(3)
             ->get();
 
         return view('user.home.index', compact('categories', 'products'));

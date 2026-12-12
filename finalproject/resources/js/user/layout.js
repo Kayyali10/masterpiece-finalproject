@@ -13,7 +13,7 @@ import {
     Package,
     Bell,
     LogOut,
-    Menu,
+    Languages, X, Menu,
     Mail,
     HandHeart,
     Heart,
@@ -57,7 +57,7 @@ createIcons({
         Package,
         Bell,
         LogOut,
-        Menu,
+        Languages, X, Menu,
         Mail,
         HandHeart,
         Heart,
@@ -107,16 +107,6 @@ themeToggle?.addEventListener('click', () => {
     themeToggle.setAttribute('aria-pressed', String(dark));
 });
 
-// Header Scroll
-if (header?.classList.contains('header-transparent')) {
-    const updateHeader = () => {
-        header.classList.toggle('is-scrolled', window.scrollY > 40);
-    };
-
-    updateHeader();
-    window.addEventListener('scroll', updateHeader, { passive: true });
-}
-
 // Mobile Menu
 function closeMobileMenu() {
     if (!mobileMenu) return;
@@ -129,13 +119,27 @@ mobileToggle?.addEventListener('click', () => {
     mobileMenu.hidden = !mobileMenu.hidden;
     header.classList.toggle('is-menu-open', !mobileMenu.hidden);
     mobileToggle.setAttribute('aria-expanded', String(!mobileMenu.hidden));
+    if (!mobileMenu.hidden) mobileMenu.querySelector('a')?.focus();
 });
 
 mobileMenu?.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', closeMobileMenu);
 });
 
-window.matchMedia('(min-width: 1280px)').addEventListener('change', closeMobileMenu);
+window.matchMedia('(min-width: 1024px)').addEventListener('change', closeMobileMenu);
+
+// The contact section shares the home route.
+const homeLinks = [...header.querySelectorAll('nav a[aria-current]')];
+function updateContactLink() {
+    if (!homeLinks.some(link => link.href === new URL('/', location.origin).href)) return;
+    for (const link of header.querySelectorAll('nav a')) {
+        if (link.hash === '#contact' && location.hash === '#contact') link.setAttribute('aria-current', 'location');
+        else if (homeLinks.includes(link) && location.hash !== '#contact') link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+    }
+}
+window.addEventListener('hashchange', updateContactLink);
+updateContactLink();
 
 // Account
 function renderAccount() {
@@ -173,11 +177,14 @@ accountToggle?.addEventListener('click', () => {
 });
 
 document.addEventListener('click', event => {
+    if (!event.target.closest('#mobile-menu, #mobile-menu-toggle')) closeMobileMenu();
     if (!event.target.closest('#user-actions')) closeAccountMenu();
 });
 
 document.addEventListener('keydown', event => {
     if (event.key === 'Escape') {
+        if (!accountMenu.hidden) accountToggle.focus();
+        if (!mobileMenu.hidden) mobileToggle.focus();
         closeAccountMenu();
         closeMobileMenu();
     }

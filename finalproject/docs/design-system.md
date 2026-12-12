@@ -1,0 +1,59 @@
+# WildGuard design system
+
+WildGuard pairs forest tones and warm neutral surfaces with restrained highlights for wildlife education and public safety. Keep the existing logo, licensed photography, copy and scientific labels. The CSS source of truth is `resources/css/shared/design-tokens.css`. Public, admin and standalone authentication bundles import it. Page styles that use Tailwind `@reference` inherit tokens from their layout at runtime.
+
+## Color
+
+Brand swatches are forest #103D32, emerald #167D59, mint #35D6A0, sand #E9DFC9, ivory #F8F7F2 and deep forest #081C16. Choose semantic tokens for components. The public accent is interactive mint. The dashboard accent is a selected surface and maps to accent-soft.
+
+| CSS token | Light | Dark |
+|---|---|---|
+| `--wg-primary` | #103D32 | #35D6A0 |
+| `--wg-secondary` | #167D59 | #6EE7B7 |
+| `--wg-accent` | #35D6A0 | #35D6A0 |
+| `--wg-accent-soft` | #E3F5EC | #173D31 |
+| `--wg-background` | #F8F7F2 | #081C16 |
+| `--wg-surface` | #FFFFFF | #102C24 |
+| `--wg-surface-hover` | #EEF4EF | #17382E |
+| `--wg-heading` | #102C24 | #F0F9F5 |
+| `--wg-body` | #253D34 | #D9E9E1 |
+| `--wg-muted` | #52645D | #A3BFAE |
+| `--wg-border` | #DCE7E2 | #25483C |
+| `--wg-on-primary` | #FFFFFF | #081C16 |
+| `--wg-on-accent` | #081C16 | #081C16 |
+| `--wg-success` | #15803D | #4ADE80 |
+| `--wg-warning` | #B45309 | #FBBF24 |
+| `--wg-danger` | #B91C1C | #F87171 |
+| `--wg-info` | #0369A1 | #38BDF8 |
+| `--wg-high` | #C2410C | #FDBA74 |
+| `--wg-success-soft` | #F2FBF5 | #143624 |
+| `--wg-warning-soft` | #FFF9ED | #382D17 |
+| `--wg-danger-soft` | #FFF5F5 | #402425 |
+| `--wg-info-soft` | #F0F9FF | #123145 |
+| `--wg-high-soft` | #FFF7ED | #39291E |
+
+Pair primary and accent fills with their on-colors. For status messages use the matching foreground and soft background. The lowest contrast among the five tested status pairs is 4.75:1 in light mode and 5.07:1 in dark mode. Borders that identify standalone inputs use control-border. Decorative separators use border. Present low, medium, high and critical as visible localized labels with the success, warning, high and danger color pairs respectively.
+
+## Type and layout
+
+Use locally bundled Cairo for Arabic and Outfit for English. Allow Arabic body copy a line height around 1.8. Use display (40–56px), page (32–40px), section (28–32px), subsection (22–24px), card title (18–20px), body (16px), supporting (14px) and caption (13px) tokens according to role. Apply heading sizes to shared components individually. Preserve article and table typography.
+
+Use 4, 8, 12, 16, 24, 32, 40, 48, 64, 80 and 96px spacing. Public `.site-container` caps at 1320px with 16/24/32px inline padding across mobile/tablet/desktop. Compose with `.site-section`, `.section-header` and `.section-title`. Use inline and block properties, honor inherited direction and isolate scientific names, identifiers and numbers when mixing scripts.
+
+## Components
+
+- **Actions.** Use `.btn-primary` for the main action, secondary or outline for alternatives, ghost for low emphasis and danger for destructive actions. Use `.btn-accent` for public highlights. Give `.btn-icon` a localized accessible name. Public actions target 48px height. Keep compact dashboard actions distinct. Preserve keyboard focus, provide visible loading text and set disabled while duplicate submission is unsafe.
+- **Forms.** Use `.form-label`, `.form-input`, `.form-help` and `.field-error`. Pair required and invalid indicators with semantic attributes. Associate error text using aria-describedby. Preserve read-only values and visible checked, focused and disabled states.
+- **Cards.** Use `.site-card` or `.dashboard-card` for content, products, reports and metrics. Use `.interactive-card` for actionable cards with a keyboard-accessible link or button. Default radii are 8px for small elements, 12px for controls, 16px for cards and 24px for panels. Reserve pills for short badges. Use elevation 1 for controls, 2 for raised cards and menus, and 3 for dialogs.
+- **Feedback.** Pair `.status-badge` and status variants or `.feedback-*` with readable text. Use `.danger-low`, `.danger-medium`, `.danger-high` and `.danger-critical` with actual level labels. Empty states explain what the list contains. Pair skeletons and loading indicators with an accessible status. Keep existing Toastify and SweetAlert2 behavior. Tooltips supplement visible or accessible control names.
+- **Acceptance.** Test foreground and background together (4.5:1 for normal text, 3:1 for large text and identifying control boundaries). Keep focus visible. Respect reduced motion, use short transitions, and check 360, 390, 768, 1024 and 1440px with both directions and themes before shipping page-specific changes.
+
+## Public navigation
+
+Use one sticky public masthead across the store and public modules. The shield wordmark precedes seven primary destinations and a separate utility group. At 1280px and above they share a row. At 1024–1279px links occupy a second row. Smaller widths use a non-modal disclosure with labeled icons, language selection and guest actions. Focus moves into the opened menu and Escape returns it to the trigger. The current destination has a visible edge and aria-current. Use logical positioning for bounded account and notification panels. The deep-forest footer groups exploration, services and platform information, with the brand and copyright in separate regions. Keep standalone authentication and admin navigation independent.
+
+## Public home page
+
+Lead with the local wildlife poster and deferred video. Align the two-line heading to the reading edge with identification and encyclopedia actions below it. Keep playback and skip-to-services controls clear of the copy. Size the hero against the viewport minus the rendered header, allowing extra height for short screens. Service tiles share equal default styling and row heights. Category photography fills equal-width gallery frames, with the database count and label on a dark lower overlay. Use a forest surface for the identification workflow and its estimate disclaimer.
+
+At wide widths, place editorial introductions beside the evidence cards and FAQ rows. Keep scientific source links with their claim. Keep the home safety guide focused on its prevention cards. Up to three public products use a contained 4:3 image, aligned pricing and a full-width details action. Stack the mission photograph, support actions and account-aware contact form naturally at narrow widths. Preserve native disclosures, localized navigation direction and reduced-motion poster fallback.
