@@ -153,40 +153,18 @@ class NotificationController extends Controller
     // 5. Mark Notification as Read
     public function markAsRead(Request $request, $id)
     {
-        $notification = Notification::query()
-            ->where('admin_id', $request->user()->id)
-            ->whereNull('user_id')
-            ->findOrFail($id);
+        $notification = Notification::setReadState(Notification::query()->where('admin_id', $request->user()->id)->whereNull('user_id'), $id, true);
 
-        $notification->update([
-            'is_read' => true,
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Notification marked as read successfully',
-            'data' => $notification,
-        ], 200);
+        return response()->json(['success' => true, 'message' => 'Notification marked as read', 'data' => $notification]);
     }
 
 
     // 6. Mark Notification as Unread
     public function markAsUnread(Request $request, $id)
     {
-        $notification = Notification::query()
-            ->where('admin_id', $request->user()->id)
-            ->whereNull('user_id')
-            ->findOrFail($id);
+        $notification = Notification::setReadState(Notification::query()->where('admin_id', $request->user()->id)->whereNull('user_id'), $id, false);
 
-        $notification->update([
-            'is_read' => false,
-        ]);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Notification marked as unread successfully',
-            'data' => $notification,
-        ], 200);
+        return response()->json(['success' => true, 'message' => 'Notification marked as unread', 'data' => $notification]);
     }
 
 
@@ -199,6 +177,7 @@ class NotificationController extends Controller
             ->where('is_read', false)
             ->update([
                 'is_read' => true,
+                'read_at' => now(),
             ]);
 
         return response()->json([
@@ -215,18 +194,9 @@ class NotificationController extends Controller
     // 8. Delete a Specific Notification
     public function destroy(Request $request, $id)
     {
-        $notification = Notification::query()
-            ->where('admin_id', $request->user()->id)
-            ->whereNull('user_id')
-            ->findOrFail($id);
+        Notification::dismiss(Notification::query()->where('admin_id', $request->user()->id)->whereNull('user_id'), $id);
 
-        $notification->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Notification deleted successfully',
-            'data' => null,
-        ], 200);
+        return response()->noContent();
     }
 
 

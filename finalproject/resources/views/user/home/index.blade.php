@@ -604,7 +604,7 @@
                         <div>
                             <label for="contact-message" class="form-label">رسالتك</label>
                             <textarea id="contact-message" name="message" class="form-input min-h-36 resize-y"
-                                maxlength="2000" placeholder="اكتب رسالتك هنا..." required></textarea>
+                                maxlength="10000" placeholder="اكتب رسالتك هنا..." required></textarea>
                         </div>
 
                         <button id="contact-submit" type="submit" class="btn-primary w-full">

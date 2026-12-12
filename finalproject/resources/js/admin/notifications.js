@@ -9,6 +9,7 @@ import {
     ClipboardList,
     HeartPulse,
     HandHeart,
+    Trash2,
     Mail,
     Bell
 } from 'lucide';
@@ -337,7 +338,19 @@ export function initializeNotifications() {
 
         }
 
-        return item;
+        if (!isRead) return item;
+        const row = document.createElement('div');
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'notification-action';
+        remove.dataset.dismiss = notification.id;
+        remove.setAttribute('aria-label', 'حذف الإشعار');
+        const iconNode = document.createElement('i');
+        iconNode.dataset.lucide = 'trash-2';
+        remove.append(iconNode);
+        remove.onclick = () => dismiss(notification.id);
+        row.append(item, remove);
+        return row;
 
     }
 
@@ -377,6 +390,7 @@ export function initializeNotifications() {
         createIcons({
 
             icons: {
+                Trash2,
                 Users,
                 ClipboardList,
                 HeartPulse,
@@ -852,6 +866,28 @@ export function initializeNotifications() {
         }
     );
 
+
+    const clearRead = document.getElementById('clear-read-notifications');
+    const feedback = document.getElementById('dismiss-feedback');
+    async function dismiss(id) {
+        if (isUpdating || stopped) return;
+        if (!id && !window.confirm('هل أنت متأكد من حذف جميع الإشعارات المقروءة من قائمتك؟ ستبقى الإشعارات غير المقروءة دون تغيير.')) return;
+        isUpdating = true;
+        const actions = [clearRead, ...notificationList.querySelectorAll('[data-dismiss]')];
+        actions.forEach(action => action.disabled = true);
+        feedback.textContent = 'جارٍ الحذف…';
+        try {
+            const response = await api.delete('/notifications/' + (id || 'clear-read'));
+            feedback.textContent = response.data?.data?.deleted_count === 0 ? 'لا توجد إشعارات مقروءة لحذفها' : 'تم الحذف بنجاح';
+        } catch (error) {
+            feedback.textContent = error.response?.status === 409 ? 'يجب قراءة الإشعار قبل حذفه' : 'تعذر حذف الإشعارات';
+        } finally {
+            isUpdating = false;
+            actions.forEach(action => action.disabled = false);
+            await refreshNotifications(true);
+        }
+    }
+    clearRead.onclick = () => dismiss();
 
     markAllButton.addEventListener(
         'click',

@@ -10,6 +10,7 @@
                 <option value="all">جميع الإشعارات</option><option value="unread">غير المقروءة</option>
             </select>
             <button type="button" data-read-all class="btn-primary">تحديد الكل كمقروء</button>
+            <button type="button" data-clear-read class="text-sm text-secondary">حذف جميع الإشعارات المقروءة</button>
         </div>
         <div id="notification-list" class="grid gap-3" aria-live="polite"></div>
         <nav id="notification-pages" hidden class="mt-5 flex items-center justify-between" aria-label="صفحات الإشعارات">

@@ -119,6 +119,11 @@ contactForm.addEventListener('submit', async event => {
         return;
     }
 
+    if (Array.from(message).length > 10000) {
+        showContactResult('الحد الأقصى للرسالة ١٠٬٠٠٠ حرف.');
+        return;
+    }
+
     const buttonText = contactSubmit.querySelector('span');
 
     contactSubmit.disabled = true;

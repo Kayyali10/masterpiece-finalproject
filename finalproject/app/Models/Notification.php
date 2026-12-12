@@ -4,8 +4,14 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
+
 class Notification extends Model
 {
+    use SoftDeletes;
+
     public const TYPE_NEW_USER = 'new_user';
     public const TYPE_CREATURE_REPORT = 'creature_report';
     public const TYPE_BITE_REPORT = 'bite_report';
@@ -42,7 +48,33 @@ class Notification extends Model
     {
         return [
             'is_read' => 'boolean',
+            'read_at' => 'datetime',
         ];
+    }
+
+    public static function setReadState(Builder $owned, $id, bool $read): self
+    {
+        return DB::transaction(function () use ($owned, $id, $read) {
+            $notification = $owned->lockForUpdate()->findOrFail($id);
+            if ($notification->is_read !== $read) {
+                $notification->is_read = $read;
+                $notification->read_at = $read ? now() : null;
+                $notification->save();
+            }
+
+            return $notification;
+        });
+    }
+
+    public static function dismiss(Builder $owned, $id): void
+    {
+        DB::transaction(function () use ($owned, $id) {
+            $notification = $owned->withTrashed()->lockForUpdate()->findOrFail($id);
+            if (!$notification->trashed()) {
+                abort_unless($notification->is_read, 409, 'Notification must be read before dismissal.');
+                $notification->delete();
+            }
+        });
     }
 
     public function user()

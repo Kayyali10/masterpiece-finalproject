@@ -29,7 +29,8 @@ api.interceptors.response.use(response => response, error => {
     const isAuthRequest = ['/login', '/register'].includes(error.config?.url);
 
     const wrongRole = error.response?.status === 403 && error.response.data?.message === 'Unauthorized. User access only.';
-    if ((error.response?.status === 401 || wrongRole) && !isAuthRequest) {
+    if ((error.response?.status === 401 || wrongRole) && !isAuthRequest
+        && error.config?.headers?.Authorization === 'Bearer ' + sessionStorage.getItem('user_token')) {
         clearAuth();
         window.location.replace('/login');
     }

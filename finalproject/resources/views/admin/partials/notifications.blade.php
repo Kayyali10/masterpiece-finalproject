@@ -59,6 +59,8 @@
 
                 </p>
 
+                <button id="clear-read-notifications" type="button" class="notification-action">حذف جميع الإشعارات المقروءة</button>
+                <span id="dismiss-feedback" role="status" class="text-xs"></span>
                 <button id="mark-all-notifications"
                         type="button"
                         class="notification-action"

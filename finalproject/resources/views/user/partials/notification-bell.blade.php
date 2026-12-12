@@ -10,8 +10,15 @@
     <section id="bell-menu" hidden class="absolute inset-x-2 top-full ms-auto max-h-[70dvh] max-w-sm overflow-auto rounded-card border border-border bg-surface p-4 text-heading shadow-xl sm:end-[8%]">
         <div class="flex items-center justify-between gap-2">
             <strong>الإشعارات</strong><button type="button" data-read-all class="text-sm text-secondary">تحديد الكل كمقروء</button>
+            <button type="button" data-clear-read class="text-sm text-secondary">حذف جميع الإشعارات المقروءة</button>
         </div>
         <div id="bell-list" class="my-3 grid gap-2" aria-live="polite"></div>
         <a href="{{ route('user.notifications') }}" class="text-sm font-semibold text-secondary">عرض جميع الإشعارات</a>
     </section>
 </div>
+
+<dialog id="contact-reply" class="m-auto w-11/12 max-w-lg rounded-card bg-surface p-5 text-heading" aria-labelledby="contact-reply-title">
+    <h2 id="contact-reply-title">تفاصيل رسالة الاتصال</h2>
+    <div data-details class="my-4 grid gap-2 whitespace-pre-wrap break-words" aria-live="polite"></div>
+    <form method="dialog"><button class="btn-primary">إغلاق</button></form>
+</dialog>

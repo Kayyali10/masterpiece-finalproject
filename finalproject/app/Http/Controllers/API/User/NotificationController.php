@@ -257,44 +257,9 @@ class NotificationController extends Controller
     // 5. Mark Specific Notification As Read
     public function markAsRead(Request $request, $id)
     {
-        $notification = $this
-            ->userNotificationsQuery($request)
-            ->where('id', $id)
-            ->first();
+        $notification = Notification::setReadState($this->userNotificationsQuery($request), $id, true);
 
-
-        if (!$notification) {
-
-            return response()->json([
-                'success' => false,
-
-                'message' => 'Notification not found',
-
-                'data' => null,
-
-            ], 404);
-
-        }
-
-
-        // Update Only If Unread
-        if (!$notification->is_read) {
-
-            $notification->update([
-                'is_read' => true,
-            ]);
-
-        }
-
-
-        return response()->json([
-            'success' => true,
-
-            'message' => 'Notification marked as read',
-
-            'data' => $notification,
-
-        ], 200);
+        return response()->json(['success' => true, 'message' => 'Notification marked as read', 'data' => $notification]);
     }
 
 
@@ -303,44 +268,9 @@ class NotificationController extends Controller
     // 6. Mark Specific Notification As Unread
     public function markAsUnread(Request $request, $id)
     {
-        $notification = $this
-            ->userNotificationsQuery($request)
-            ->where('id', $id)
-            ->first();
+        $notification = Notification::setReadState($this->userNotificationsQuery($request), $id, false);
 
-
-        if (!$notification) {
-
-            return response()->json([
-                'success' => false,
-
-                'message' => 'Notification not found',
-
-                'data' => null,
-
-            ], 404);
-
-        }
-
-
-        // Update Only If Read
-        if ($notification->is_read) {
-
-            $notification->update([
-                'is_read' => false,
-            ]);
-
-        }
-
-
-        return response()->json([
-            'success' => true,
-
-            'message' => 'Notification marked as unread',
-
-            'data' => $notification,
-
-        ], 200);
+        return response()->json(['success' => true, 'message' => 'Notification marked as unread', 'data' => $notification]);
     }
 
 
@@ -354,6 +284,7 @@ class NotificationController extends Controller
             ->where('is_read', false)
             ->update([
                 'is_read' => true,
+                'read_at' => now(),
             ]);
 
 
@@ -377,34 +308,9 @@ class NotificationController extends Controller
     // 8. Delete Specific User Notification
     public function destroy(Request $request, $id)
     {
-        $deletedCount = $this
-            ->userNotificationsQuery($request)
-            ->where('id', $id)
-            ->delete();
+        Notification::dismiss($this->userNotificationsQuery($request), $id);
 
-
-        if (!$deletedCount) {
-
-            return response()->json([
-                'success' => false,
-
-                'message' => 'Notification not found',
-
-                'data' => null,
-
-            ], 404);
-
-        }
-
-
-        return response()->json([
-            'success' => true,
-
-            'message' => 'Notification deleted successfully',
-
-            'data' => null,
-
-        ], 200);
+        return response()->noContent();
     }
 
 
