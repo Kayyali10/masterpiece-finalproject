@@ -1,5 +1,6 @@
 
 import api from '../api';
+import { categoryLabel } from './categories';
 import {
     createIcons, ChevronLeft, ChevronDown, BookOpen, Layers,
     ShieldAlert, Clock, List, Share2, Link, Printer, ArrowRight
@@ -54,7 +55,7 @@ function createElement(tag, className, text) {
 
 // Species Information
 function renderSpecies(species) {
-    const category = species.category?.name || 'الحياة البرية';
+    const category = categoryLabel(species.category);
     const danger = getDanger(species.danger_level);
 
     document.title = `${species.name} | WildGuard`;
@@ -63,6 +64,12 @@ function renderSpecies(species) {
     setText('species-name', species.name);
     setText('scientific-name', species.scientific_name);
     setText('species-category', category);
+    const crumb = $('breadcrumb-category');
+    if (species.category?.id) {
+        crumb.textContent = category;
+        crumb.href = '/encyclopedia?category_id=' + encodeURIComponent(species.category.id);
+        crumb.hidden = false;
+    }
     setText('info-category', category);
     setText('info-danger', danger.label);
 
@@ -129,6 +136,7 @@ function renderArticle(article) {
     setText('article-description', article?.description);
     setText('reading-time', calculateReadingTime(article, sections));
 
+    setText('specimen-intro', article?.description);
     $('article-introduction').hidden = !hasDescription;
     $('article-unavailable').hidden = hasArticle;
 
@@ -145,10 +153,25 @@ function renderArticle(article) {
         const wrapper = createElement('section', 'article-section');
         wrapper.id = id;
 
-        wrapper.append(
-            createElement('h3', '', title),
-            createElement('p', 'article-text', section.content || '')
-        );
+        const body = createElement('p', 'article-text');
+        const content = section.content || '';
+        if (/المراجع|المصادر|references/i.test(title)) {
+            wrapper.classList.add('reference-section');
+            let end = 0;
+            for (const match of content.matchAll(/https?:\/\/[^\s<>"']+/gu)) {
+                body.append(content.slice(end, match.index));
+                const address = match[0].replace(/[.,،؛]+$/u, '');
+                const link = createElement('a', 'source-link', address);
+                link.href = address;
+                link.dir = 'ltr';
+                body.append(link, match[0].slice(address.length));
+                end = match.index + match[0].length;
+            }
+            body.append(content.slice(end));
+        } else {
+            body.textContent = content;
+        }
+        wrapper.append(createElement('h3', '', title), body);
 
         fragment.appendChild(wrapper);
         addTocLink(id, title);
@@ -175,11 +198,12 @@ function updateReadingPosition() {
 
     const article = $('scientific-article');
     const rect = article.getBoundingClientRect();
-    const headerOffset = 100;
+    const headerOffset = document.getElementById('site-header').offsetHeight;
 
     const distance = Math.max(1, rect.height - window.innerHeight + headerOffset);
     const progress = Math.max(0, Math.min(1, (headerOffset - rect.top) / distance));
 
+    $('reading-progress').style.top = headerOffset + 'px';
     $('reading-progress').style.transform = `scaleX(${progress})`;
 
     let activeIndex = 0;
@@ -257,7 +281,7 @@ function createRelatedCard(item) {
     const category = createElement(
         'span',
         'species-category',
-        species.category?.name || 'الحياة البرية'
+        categoryLabel(species.category)
     );
 
     const name = createElement('h3', 'mt-3 text-xl', species.name);

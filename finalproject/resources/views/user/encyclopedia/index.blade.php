@@ -9,6 +9,7 @@
 @endpush
 
 @section('content')
+    @php($en = app()->getLocale() === 'en')
     <!-- Encyclopedia Hero -->
     <section class="encyclopedia-hero">
         <div class="site-container text-center">
@@ -18,19 +19,18 @@
             </span>
 
             <h1 class="mt-5 text-4xl font-extrabold text-white md:text-6xl">
-                موسوعة الحياة البرية
+                {{ $en ? 'Discover Jordan’s Wildlife' : 'اكتشف الحياة البرية في الأردن' }}
             </h1>
 
             <p class="mx-auto mt-5 max-w-2xl leading-loose text-[#DFF9F0]">
-                اكتشف الكائنات البرية في الأردن، وتعرّف على خصائصها
-                ومواطنها ودرجات خطورتها من خلال مقالات علمية وتوعوية.
+                {{ $en ? 'Your scientific guide to wildlife and natural habitats in Jordan.' : 'دليلك العلمي للتعرّف على الكائنات وخصائصها وموائلها في الطبيعة الأردنية.' }}
             </p>
 
             <div class="encyclopedia-search">
                 <i data-lucide="search" class="size-5 shrink-0 text-muted"></i>
 
                 <input id="species-search" type="search"
-                    placeholder="ابحث باسم الكائن أو الاسم العلمي..."
+                    placeholder="{{ $en ? 'Search by common or scientific name…' : 'ابحث بالاسم العربي أو العلمي…' }}"
                     aria-label="البحث عن كائن"
                     autocomplete="off" maxlength="100">
             </div>
@@ -38,16 +38,11 @@
     </section>
 
     <!-- Encyclopedia Content -->
-    <section class="site-section">
+    <section class="encyclopedia-explore">
         <div class="site-container">
 
             <!-- Categories -->
-            <div id="species-categories" class="category-tabs" aria-label="التصنيفات">
-                <button type="button" class="category-tab is-active"
-                    data-category="" aria-pressed="true">
-                    جميع الكائنات
-                </button>
-            </div>
+            <div id="species-categories" class="category-tabs" aria-label="التصنيفات"></div>
 
             <p id="categories-error" class="mt-3 text-sm text-danger" hidden>
                 تعذر تحميل التصنيفات.
@@ -56,11 +51,18 @@
                 </button>
             </p>
 
+            <header class="explore-heading"><i data-lucide="book-open" aria-hidden="true"></i>
+                <h2>{{ $en ? 'Explore Species' : 'استكشف الكائنات' }}</h2>
+                <p>{{ $en ? 'Browse the encyclopedia and discover the science behind each species.' : 'تصفّح الكائنات في موسوعة WildGuard واكتشف تفاصيلها العلمية.' }}</p>
+            </header>
             <!-- Filters -->
             <div class="encyclopedia-toolbar">
                 <p id="species-results" class="text-sm text-muted" aria-live="polite"></p>
 
                 <div class="flex flex-wrap items-center gap-3">
+                    <select id="category-filter" class="encyclopedia-filter" aria-label="{{ $en ? 'Category' : 'التصنيف' }}">
+                        <option value="">{{ $en ? 'All categories' : 'جميع التصنيفات' }}</option>
+                    </select>
                     <select id="danger-filter" class="encyclopedia-filter"
                         aria-label="درجة الخطورة">
                         <option value="">جميع درجات الخطورة</option>

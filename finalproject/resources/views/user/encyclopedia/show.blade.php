@@ -19,6 +19,7 @@
                 <i data-lucide="chevron-left" class="size-4"></i>
                 <a href="{{ route('user.encyclopedia.index') }}">الموسوعة</a>
                 <i data-lucide="chevron-left" class="size-4"></i>
+                <a id="breadcrumb-category" hidden></a><span aria-hidden="true">/</span>
                 <span id="breadcrumb-species" aria-current="page">المقال العلمي</span>
             </nav>
         </div>
@@ -62,9 +63,9 @@
             <!-- Article Cover -->
             <section class="site-container">
                 <div class="article-cover">
-                    <img id="species-image" alt="" fetchpriority="high" decoding="async" hidden>
+                    <div class="specimen-photo"><span class="specimen-fallback">لا توجد صورة</span><img id="species-image" alt="" fetchpriority="high" decoding="async" hidden></div>
 
-                    <div class="article-cover-overlay"></div>
+
 
                     <div class="article-cover-content">
                         <span id="species-category" class="article-category"></span>
@@ -72,6 +73,7 @@
                         <h1 id="species-name" class="article-species-name"></h1>
 
                         <p id="scientific-name" class="article-scientific-name" dir="ltr"></p>
+                        <p id="specimen-intro" class="specimen-intro"></p>
                     </div>
                 </div>
             </section>
@@ -123,7 +125,7 @@
                             <summary class="article-sidebar-title">
                                 <span class="flex items-center gap-2">
                                     <i data-lucide="list" class="size-5 text-secondary"></i>
-                                    محتويات المقال
+                                    {{ app()->getLocale() === 'en' ? 'Article Contents' : 'محتويات المقال' }}
                                 </span>
 
                                 <i data-lucide="chevron-down" class="size-4"></i>

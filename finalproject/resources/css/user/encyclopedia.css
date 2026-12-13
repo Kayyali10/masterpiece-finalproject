@@ -3,8 +3,9 @@
 
 /* Hero */
 .encyclopedia-hero {
-    @apply py-16 md:py-24;
-    background: radial-gradient(circle at 15% 20%, #164c3b, transparent 45%), #071a15;
+    display: grid; place-items: center; min-height: clamp(320px,55svh,550px);
+    padding-block: 40px 78px;
+    background: linear-gradient(110deg,#081c16bd,#103d32d9), url('/assets/user/images/hero/hero-poster.webp') center 48%/cover;
 }
 
 .encyclopedia-eyebrow {
@@ -24,22 +25,27 @@
 }
 
 /* Categories */
-.category-tabs {
-    @apply flex flex-wrap items-center gap-3;
+.encyclopedia-explore { padding-block-end: var(--wg-space-80); }
+.category-tabs { position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(8px,2vw,24px); margin-top: -40px; }
+.category-tab { position: relative; isolation: isolate; aspect-ratio: 2.1; overflow: hidden; display: flex; flex-direction: column; justify-content: end; align-items: start; padding: clamp(12px,2vw,28px); color: white; text-align: start; background: var(--wg-forest); border-radius: var(--wg-card); }
+.category-tab img,.category-tab::before { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; }
+.category-tab::before { content: ""; z-index: -1; background: linear-gradient(0deg,#081c16f2,transparent 115%); }
+.category-tab strong { font-size: var(--wg-subheading); }
+.category-tab span { font-size: var(--wg-support); }
+.category-tab b { position: absolute; inset-inline-end: 14px; bottom: 14px; }
+.category-tab:hover,.category-tab.is-active { box-shadow: 0 0 0 3px var(--wg-secondary); }
+.category-tab.is-active strong { text-decoration: underline; text-underline-offset: 4px; }
+.explore-heading { margin-block-start: clamp(38px,6vw,80px); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 12px; }
+.explore-heading svg { color: var(--wg-secondary); }
+.explore-heading h2 { font-size: var(--wg-section); }
+.explore-heading p { grid-column: 1/-1; color: var(--wg-muted); }
+@media(max-width:639px) {
+    .category-tabs { margin-top: -24px; }
+    .category-tab { aspect-ratio: .85; padding: 8px; }
+    .category-tab strong { font-size: var(--wg-support); }
+    .category-tab span { font-size: var(--wg-caption); }
+    .category-tab b { display: none; }
 }
-
-.category-tab {
-    @apply rounded-button border border-border bg-surface px-5 py-3 text-sm font-semibold text-heading transition-colors hover:border-secondary hover:text-secondary;
-}
-
-.category-tab.is-active {
-    @apply border-primary bg-primary text-white;
-}
-
-.dark .category-tab.is-active {
-    @apply text-background;
-}
-
 /* Filters */
 .encyclopedia-toolbar {
     @apply my-7 flex flex-col justify-between gap-4 border-y border-border py-5 lg:flex-row lg:items-center;
@@ -155,40 +161,21 @@ html[dir="ltr"] .reading-progress {
 }
 
 /* Article Cover */
-.article-cover {
-    @apply relative isolate flex min-h-[340px] items-end overflow-hidden rounded-section bg-[#102C24] md:min-h-[480px] lg:min-h-[560px];
+.article-cover { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.1fr); gap: clamp(20px,4vw,64px); align-items: center; padding-block: 16px 24px; }
+.specimen-photo { position: relative; grid-column: 2; grid-row: 1; display: grid; place-items: center; aspect-ratio: 4/3; overflow: hidden; background: var(--wg-surface-hover); border: 1px solid var(--wg-border); border-radius: var(--wg-panel); }
+.specimen-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.specimen-photo:has(img:not([hidden])) .specimen-fallback { visibility:hidden; }
+.article-cover-content { grid-column: 1; grid-row: 1; overflow-wrap: anywhere; }
+.article-category { color: var(--wg-secondary); font-weight: 700; }
+.article-species-name { margin-block: 12px; font-size: var(--wg-display); line-height: 1.4; }
+.article-scientific-name { font: italic var(--wg-subheading)/1.4 var(--wg-font-en); text-align: match-parent; color: var(--wg-secondary); }
+.specimen-intro { margin-block-start: 18px; line-height: 1.95; color: var(--wg-body); }
+.article-breadcrumb { flex-wrap: wrap; }
+@media(max-width:767px) {
+    .article-cover { grid-template-columns: minmax(0,1fr); }
+    .article-cover-content,.specimen-photo { grid-column: 1; grid-row: auto; }
+    .article-cover-content { order: -1; }
 }
-
-.article-cover img {
-    @apply absolute inset-0 size-full object-cover;
-}
-
-.article-cover-overlay {
-    @apply absolute inset-0;
-    background: linear-gradient(
-        180deg,
-        #071a1510 0%,
-        #071a1533 35%,
-        #071a15f2 100%
-    );
-}
-
-.article-cover-content {
-    @apply relative z-10 w-full p-7 md:p-12;
-}
-
-.article-category {
-    @apply inline-flex rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-semibold text-[#19D39A];
-}
-
-.article-species-name {
-    @apply mt-5 text-4xl font-extrabold text-white md:text-6xl;
-}
-
-.article-scientific-name {
-    @apply mt-3 inline-block font-english text-lg italic text-white/80 md:text-2xl;
-}
-
 /* Quick Information */
 .article-information {
     @apply my-8 grid gap-4 md:grid-cols-3;
@@ -208,11 +195,11 @@ html[dir="ltr"] .reading-progress {
 
 /* Article Layout */
 .article-layout {
-    @apply grid items-start gap-8 pb-16 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)];
+    @apply grid items-start gap-8 pb-16 lg:grid-cols-[minmax(0,26fr)_minmax(0,74fr)];
 }
 
 .article-sidebar {
-    @apply min-w-0 lg:sticky lg:top-24;
+    @apply min-w-0 lg:sticky lg:top-28;
 }
 
 .article-sidebar-card {
@@ -254,7 +241,7 @@ html[dir="ltr"] .reading-progress {
 
 /* Scientific Content */
 .scientific-article {
-    @apply min-w-0 rounded-section border border-border bg-surface p-6 md:p-10 lg:p-12;
+    @apply min-w-0 border-t-2 border-secondary bg-surface p-4 sm:p-8 lg:p-10;
 }
 
 .article-heading {
@@ -266,7 +253,7 @@ html[dir="ltr"] .reading-progress {
 }
 
 .article-section {
-    @apply scroll-mt-28 border-b border-border py-8;
+    @apply scroll-mt-1 border-b border-border py-8;
 }
 
 .article-section h3 {
@@ -291,6 +278,12 @@ html[dir="ltr"] .reading-progress {
     @apply font-bold text-danger;
 }
 
+.article-text { max-inline-size: 72ch; color: var(--wg-body); }
+.source-link { color: var(--wg-secondary); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; unicode-bidi: isolate; }
+
+.species-card h3 { overflow-wrap: anywhere; }
+.article-safety { color: var(--wg-danger); background: var(--wg-danger-soft); }
+@media(min-width:1500px) { .species-grid:not(#related-grid) { grid-template-columns: repeat(4,minmax(0,1fr)); } }
 /* Print */
 @media print {
     #site-header,

@@ -1,5 +1,6 @@
 
 import api from '../api';
+import { categoryLabel } from './categories';
 import {
     createIcons, BookOpen, Search, SearchX, WifiOff, ShieldAlert
 } from 'lucide';
@@ -26,6 +27,14 @@ const dangerLevels = {
     medium: { label: 'خطورة متوسطة', className: 'danger-medium' },
     high: { label: 'خطورة عالية', className: 'danger-high' },
     critical: { label: 'خطورة حرجة', className: 'danger-critical' }
+};
+
+const english = document.documentElement.lang === 'en';
+const categoryFilter = document.getElementById('category-filter');
+const categoryArt = {
+    snake: 'snake.jpg',
+    scorpion: 'scorpion.jpg',
+    spider: 'spider.jpg'
 };
 
 const params = new URLSearchParams(window.location.search);
@@ -91,6 +100,7 @@ function syncInputs() {
 }
 
 function updateActiveCategory() {
+    categoryFilter.value = state.category_id;
     elements.categories.querySelectorAll('[data-category]').forEach(button => {
         const active = button.dataset.category === state.category_id;
 
@@ -104,26 +114,39 @@ async function loadCategories() {
     elements.categoriesError.hidden = true;
 
     try {
-        const response = await api.get('/species-categories/options');
-        const categories = response.data.data;
+        const response = await api.get('/species-categories', { params: { per_page: 100 } });
+        const categories = response.data.data.data;
 
         if (!Array.isArray(categories)) {
             throw new Error('Invalid categories response');
         }
 
-        elements.categories.innerHTML = `
-            <button type="button" class="category-tab" data-category="">
-                جميع الكائنات
-            </button>
-
-            ${categories.map(category => `
-                <button type="button" class="category-tab"
-                    data-category="${escapeHtml(category.id)}">
-                    ${escapeHtml(category.name)}
-                </button>
-            `).join('')}
-        `;
-
+        elements.categories.replaceChildren();
+        categoryFilter.length = 1;
+        for (const category of categories) {
+            const art = categoryArt[category.slug];
+            const name = categoryLabel(category);
+            categoryFilter.add(new Option(name, category.id));
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'category-tab';
+            button.dataset.category = category.id;
+            if (art) {
+                const image = document.createElement('img');
+                image.src = '/assets/user/images/donations/' + art;
+                image.alt = '';
+                button.append(image);
+            }
+            const label = document.createElement('strong');
+            label.textContent = name;
+            const count = document.createElement('span');
+            count.textContent = category.published_species_count + (english ? ' species' : ' نوع');
+            const arrow = document.createElement('b');
+            arrow.setAttribute('aria-hidden', 'true');
+            arrow.textContent = english ? '→' : '←';
+            button.append(label, count, arrow);
+            elements.categories.append(button);
+        }
         updateActiveCategory();
     } catch {
         elements.categoriesError.hidden = false;
@@ -185,12 +208,12 @@ function renderSpecies(species) {
 
                 <div class="species-body">
                     <span class="species-category">
-                        ${escapeHtml(item.category?.name || 'الحياة البرية')}
+                        ${escapeHtml(categoryLabel(item.category))}
                     </span>
 
-                    <h2 class="mt-3 text-xl">
+                    <h3 class="mt-3 text-xl">
                         ${escapeHtml(item.name)}
-                    </h2>
+                    </h3>
 
                     <p class="species-scientific-name" dir="ltr">
                         ${escapeHtml(item.scientific_name)}
@@ -272,8 +295,11 @@ async function loadSpecies() {
     renderSkeleton();
 
     const query = Object.fromEntries(
-        Object.entries(state).filter(([, value]) => value !== '')
+        Object.entries(state).filter(([key, value]) => key !== 'sort' && value !== '')
     );
+
+    query.sort_by = 'created_at';
+    query.sort_order = state.sort === 'latest' ? 'desc' : 'asc';
 
     try {
         const response = await api.get('/species', {
@@ -354,6 +380,11 @@ elements.categories.addEventListener('click', event => {
     if (!button || state.category_id === button.dataset.category) return;
 
     state.category_id = button.dataset.category;
+    applyFilters();
+});
+
+categoryFilter.addEventListener('change', () => {
+    state.category_id = categoryFilter.value;
     applyFilters();
 });
 
