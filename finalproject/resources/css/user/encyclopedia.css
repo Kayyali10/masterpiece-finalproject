@@ -1,58 +1,223 @@
 
 @reference "./app.css";
 
-/* Hero */
+/* Landing page */
 .encyclopedia-hero {
-    display: grid; place-items: center; min-height: clamp(320px,55svh,550px);
-    padding-block: 40px 78px;
-    background: linear-gradient(110deg,#081c16bd,#103d32d9), url('/assets/user/images/hero/hero-poster.webp') center 48%/cover;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    align-items: center;
+    min-height: clamp(480px, 55svh, 620px);
+    padding-block: 44px 100px;
+    color: white;
+    background: var(--wg-deep-forest);
+    --shade: to right;
 }
-
+.encyclopedia-hero:dir(rtl), .category-tab:dir(rtl) { --shade: to left; }
+.encyclopedia-landscape, .encyclopedia-hero::after, .category-tab img, .category-tab::before {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.encyclopedia-landscape { object-position: center 43%; }
+.encyclopedia-hero:dir(ltr) img { transform: scaleX(-1); }
+.encyclopedia-hero::after, .category-tab::before {
+    content: "";
+    z-index: -1;
+    background: linear-gradient(var(--shade), #031911f5, #041a15cf 31%, #071a1640 63%, transparent 90%);
+}
+.encyclopedia-intro { width: min(53%, 650px); }
 .encyclopedia-eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-[#19D39A]/25 bg-[#19D39A]/10 px-4 py-2 text-sm font-semibold text-[#19D39A];
+    font: 600 clamp(.75rem, 1vw, .94rem) var(--wg-font-en);
+    text-transform: uppercase;
+    letter-spacing: .24em;
+    color: var(--wg-secondary);
 }
-
+.encyclopedia-intro .encyclopedia-eyebrow, .encyclopedia-intro em {
+    color: #76efb2;
+    font-style: normal;
+}
+.encyclopedia-intro h1 {
+    margin-block: 10px 12px;
+    color: white;
+    font-size: clamp(2.25rem, 3.8vw, 4rem);
+    line-height: 1.24;
+    font-weight: 850;
+    text-wrap: balance;
+}
+.encyclopedia-intro p { max-width: 54ch; line-height: 1.75; font-size: clamp(1rem, 1.2vw, 1.18rem); }
 .encyclopedia-search {
-    @apply mx-auto mt-9 flex max-w-2xl items-center gap-3 rounded-card border border-border bg-surface px-5 py-4 shadow-lg;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+    padding-inline: 22px;
+    background: var(--wg-ivory);
+    color: var(--wg-forest);
+    border-radius: 50px;
+    color-scheme: light;
 }
-
-.encyclopedia-search input {
-    @apply w-full min-w-0 bg-transparent text-sm text-heading outline-none placeholder:text-muted md:text-base;
+.encyclopedia-search input { min-width: 0; width: 100%; height: 56px; outline: none; }
+.encyclopedia-search input::placeholder { color: #52645d; }
+.encyclopedia-search:focus-within, .category-tab:focus-visible, #species-shortcuts button:focus-visible {
+    outline: 3px solid var(--wg-mint);
+    outline-offset: 3px;
 }
-
-.encyclopedia-search:focus-within {
-    @apply ring-2 ring-accent;
+#species-shortcuts:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 14px;
+    font-size: var(--wg-support);
+    font-weight: 600;
 }
-
-/* Categories */
+#species-shortcuts button, .category-action {
+    padding: 5px 14px;
+    border-radius: 40px;
+    border: 1px solid #ffffff80;
+    background: #09261ebd;
+    font-size: var(--wg-support);
+}
+#species-shortcuts button:hover { background: var(--wg-forest); }
 .encyclopedia-explore { padding-block-end: var(--wg-space-80); }
-.category-tabs { position: relative; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(8px,2vw,24px); margin-top: -40px; }
-.category-tab { position: relative; isolation: isolate; aspect-ratio: 2.1; overflow: hidden; display: flex; flex-direction: column; justify-content: end; align-items: start; padding: clamp(12px,2vw,28px); color: white; text-align: start; background: var(--wg-forest); border-radius: var(--wg-card); }
-.category-tab img,.category-tab::before { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; object-fit: cover; }
-.category-tab::before { content: ""; z-index: -1; background: linear-gradient(0deg,#081c16f2,transparent 115%); }
-.category-tab strong { font-size: var(--wg-subheading); }
+.category-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.25vw, 20px);
+    margin: -64px -16px 0;
+    padding: 16px;
+    border-radius: 30px;
+    background: var(--wg-background);
+}
+.category-tab {
+    --shade: to right;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    min-height: clamp(185px, 16vw, 265px);
+    padding: clamp(14px, 2vw, 32px);
+    color: white;
+    background: var(--wg-forest);
+    border-radius: var(--wg-card);
+    transition: box-shadow .25s;
+}
+.category-tab::before { background: linear-gradient(var(--shade), #041810f2, #071f14b5 35%, transparent 82%); }
+.category-tab:dir(rtl) :is(.category-spider, .category-scorpion),
+.category-tab:dir(ltr) .category-snake { scale: -1 1; }
+.category-tab .category-scorpion { object-position: center 32%; }
+.category-tab strong { font-size: clamp(1.25rem, 2vw, 1.8rem); }
 .category-tab span { font-size: var(--wg-support); }
-.category-tab b { position: absolute; inset-inline-end: 14px; bottom: 14px; }
-.category-tab:hover,.category-tab.is-active { box-shadow: 0 0 0 3px var(--wg-secondary); }
-.category-tab.is-active strong { text-decoration: underline; text-underline-offset: 4px; }
-.explore-heading { margin-block-start: clamp(38px,6vw,80px); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 6px 12px; }
-.explore-heading svg { color: var(--wg-secondary); }
-.explore-heading h2 { font-size: var(--wg-section); }
-.explore-heading p { grid-column: 1/-1; color: var(--wg-muted); }
-@media(max-width:639px) {
-    .category-tabs { margin-top: -24px; }
-    .category-tab { aspect-ratio: .85; padding: 8px; }
-    .category-tab strong { font-size: var(--wg-support); }
-    .category-tab span { font-size: var(--wg-caption); }
-    .category-tab b { display: none; }
+.category-action { display: flex; align-items: center; gap: 12px; margin-top: 18px; font-weight: 700; }
+.category-tab:is(:hover,:focus-visible) { box-shadow: var(--wg-elevation-3); }
+.category-tab.is-active { box-shadow: 0 0 0 4px var(--wg-secondary); }
+.category-tab.is-active .category-action { background: var(--wg-mint); color: var(--wg-deep-forest); }
+.explorer-intro {
+    scroll-margin-top: 110px;
+    margin-top: clamp(18px, 2vw, 32px);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px;
 }
-/* Filters */
-.encyclopedia-toolbar {
-    @apply my-7 flex flex-col justify-between gap-4 border-y border-border py-5 lg:flex-row lg:items-center;
+.explore-heading { flex: 1 1 380px; }
+.explore-heading h2 { font-size: var(--wg-page); line-height: 1.4; margin-block: 5px; }
+.explore-heading p { color: var(--wg-muted); line-height: 1.75; max-width: 56ch; }
+.encyclopedia-toolbar { display: flex; gap: 10px; flex-wrap: wrap; }
+.encyclopedia-toolbar label { position: relative; display: flex; align-items: center; }
+.encyclopedia-toolbar svg { width: 18px; height: 18px; }
+.encyclopedia-toolbar label svg { position: absolute; inset-inline-start: 12px; pointer-events: none; }
+.encyclopedia-toolbar select {
+    background: var(--wg-surface);
+    border: 1px solid var(--wg-control-border);
+    border-radius: var(--wg-control);
+    color: var(--wg-heading);
+    padding-inline: 38px 10px;
+    min-height: 46px;
+    width: 100%;
+    font-size: var(--wg-support);
+    font-weight: 600;
+    transition: background .2s, border-color .2s;
 }
-
-.encyclopedia-filter {
-    @apply min-h-10 max-w-full rounded-button border border-border bg-surface px-4 py-2 text-sm text-heading outline-none focus:border-secondary;
+.encyclopedia-toolbar select:has(option:checked:not(:first-child)) {
+    background: var(--wg-accent-soft);
+    border-color: var(--wg-secondary);
+}
+.encyclopedia-explore :is(select, a, button:not(.category-tab)):focus-visible {
+    outline: 3px solid var(--wg-secondary);
+    outline-offset: 2px;
+}
+#species-grid { gap: clamp(16px, 1.55vw, 26px); }
+#species-grid .species-card { box-shadow: var(--wg-elevation-2); }
+#species-grid .species-image { aspect-ratio: 1.52; }
+#species-grid .species-image:focus-visible { outline-offset: -4px; }
+#species-grid .species-danger { inset-inline: auto 12px; top: 12px; }
+#species-grid .species-body { padding: 14px 18px 10px; }
+#species-grid h3 { font-size: var(--wg-card-title); line-height: 1.5; }
+#species-grid .species-scientific-name { font: italic 1.03rem/1.45 Georgia, serif; margin-block: 3px 8px; }
+#species-grid:dir(rtl) .species-scientific-name { text-align: right; }
+#species-grid .species-card-footer { border: 0; padding: 0; justify-content: end; }
+#species-grid .species-details-link { padding-block: 10px; }
+body:has(.encyclopedia-hero):has(.is-menu-open) .chatbot-launcher {
+    visibility: hidden;
+}
+:is(.encyclopedia-hero, .encyclopedia-explore) :is(input, select, button, a) {
+    scroll-margin-block-end: 8rem;
+}
+@media (min-width: 1320px) {
+    #species-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 960px) {
+    .encyclopedia-intro { width: 70%; }
+    .encyclopedia-hero::after { background: linear-gradient(var(--shade), #021811f5, #061d16ac 58%, transparent); }
+}
+@media (max-width: 720px) {
+    .encyclopedia-hero { padding-block: 135px 58px; min-height: auto; }
+    .encyclopedia-hero::after { background: linear-gradient(transparent, #051d17cf 34%, #041810fa 90%); }
+    .encyclopedia-landscape { object-position: 16% top; }
+    .encyclopedia-intro { width: 100%; }
+    .encyclopedia-intro h1 { font-size: clamp(1.7rem, 7.7vw, 2.4rem); line-height: 1.38; }
+    .encyclopedia-search { padding-inline: 14px; }
+    .encyclopedia-search input { font-size: .9rem; height: 50px; }
+    #species-shortcuts span { display: none; }
+    #species-shortcuts button { font-size: .8rem; padding: 7px 10px; }
+    .category-tabs { grid-template-columns: 1fr; padding: 10px; margin: -34px -10px 0; border-radius: 22px; }
+    .category-tab { min-height: 140px; padding-inline: 20px; }
+    .category-action { margin-top: 8px; }
+    .category-tab img { object-position: center 45%; }
+    .encyclopedia-toolbar { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(100%, 178px), 1fr)); }
+    .encyclopedia-toolbar button { justify-content: center; }
+}
+@keyframes wildlife-rise {
+    from { opacity: 0; translate: 0 12px; }
+}
+@keyframes wildlife-light {
+    from { opacity: .65; }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .encyclopedia-landscape { animation: wildlife-light .85s ease-out; }
+    .encyclopedia-intro > *, .category-tab, .explorer-intro, #species-grid .species-card {
+        animation: wildlife-rise .48s ease-out backwards;
+    }
+    .encyclopedia-intro p, .category-tab:nth-child(2) { animation-delay: .08s; }
+    .encyclopedia-search, .category-tab:nth-child(3) { animation-delay: .16s; }
+    .category-tab img, .category-action b { transition: transform .45s ease-out; }
+    .category-tab:is(:hover,:focus-visible) img { transform: scale(1.05); }
+    .category-tab:is(:hover,:focus-visible) b { transform: translateX(4px); }
+    .category-tab:dir(rtl):is(:hover,:focus-visible) b { transform: translateX(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #species-grid .species-card, #species-grid .species-image img { transform: none; transition: none; }
 }
 
 /* Species Cards */

@@ -1,7 +1,7 @@
 
 @extends('user.layouts.app')
 
-@section('title', 'الموسوعة العلمية')
+@section('title', app()->getLocale() === 'en' ? 'Wildlife Encyclopedia' : 'الموسوعة العلمية')
 @section('description', 'اكتشف الكائنات البرية في الأردن وتعرف على خصائصها ودرجات خطورتها.')
 
 @push('styles')
@@ -10,82 +10,85 @@
 
 @section('content')
     @php($en = app()->getLocale() === 'en')
-    <!-- Encyclopedia Hero -->
-    <section class="encyclopedia-hero">
-        <div class="site-container text-center">
-            <span class="encyclopedia-eyebrow">
-                <i data-lucide="book-open" class="size-4"></i>
-                المعرفة أساس الوقاية
-            </span>
-
-            <h1 class="mt-5 text-4xl font-extrabold text-white md:text-6xl">
-                {{ $en ? 'Discover Jordan’s Wildlife' : 'اكتشف الحياة البرية في الأردن' }}
-            </h1>
-
-            <p class="mx-auto mt-5 max-w-2xl leading-loose text-[#DFF9F0]">
-                {{ $en ? 'Your scientific guide to wildlife and natural habitats in Jordan.' : 'دليلك العلمي للتعرّف على الكائنات وخصائصها وموائلها في الطبيعة الأردنية.' }}
-            </p>
-
-            <div class="encyclopedia-search">
-                <i data-lucide="search" class="size-5 shrink-0 text-muted"></i>
-
-                <input id="species-search" type="search"
-                    placeholder="{{ $en ? 'Search by common or scientific name…' : 'ابحث بالاسم العربي أو العلمي…' }}"
-                    aria-label="البحث عن كائن"
-                    autocomplete="off" maxlength="100">
+    <section class="encyclopedia-hero" aria-labelledby="encyclopedia-title">
+        <img class="encyclopedia-landscape" src="{{ asset('assets/user/images/hero/hero-poster.webp') }}"
+             alt="" fetchpriority="high">
+        <div class="site-container">
+            <div class="encyclopedia-intro">
+                <span class="encyclopedia-eyebrow" lang="en">WildGuard Encyclopedia</span>
+                <h1 id="encyclopedia-title">
+                    @if ($en)
+                        Discover Jordan’s <em>Wildlife</em>
+                    @else
+                        الموسوعة العلمية<br>للحياة البرية <em>في الأردن</em>
+                    @endif
+                </h1>
+                <p>{{ $en ? "Explore Jordan's wildlife, its characteristics, natural habitats, behavior, and safety information." : 'اكتشف الكائنات البرية في الأردن، وتعرّف على خصائصها وموائلها وسلوكها وطرق التعامل الآمن معها.' }}</p>
+                <label class="encyclopedia-search">
+                    <input id="species-search" type="search"
+                        placeholder="{{ $en ? 'Search for a species or scientific name...' : 'ابحث عن كائن، أو اسم علمي...' }}"
+                        aria-label="{{ $en ? 'Search species' : 'البحث عن كائن' }}"
+                        autocomplete="off" maxlength="100">
+                    <i data-lucide="search" aria-hidden="true"></i>
+                </label>
+                <div id="species-shortcuts" hidden>
+                    <span>{{ $en ? 'Try searching for' : 'جرّب البحث عن' }}</span>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Encyclopedia Content -->
     <section class="encyclopedia-explore">
         <div class="site-container">
 
             <!-- Categories -->
-            <div id="species-categories" class="category-tabs" aria-label="التصنيفات"></div>
+            <div id="species-categories" class="category-tabs" aria-label="{{ $en ? 'Categories' : 'التصنيفات' }}"></div>
 
             <p id="categories-error" class="mt-3 text-sm text-danger" hidden>
-                تعذر تحميل التصنيفات.
+                {{ $en ? 'Could not load categories.' : 'تعذر تحميل التصنيفات.' }}
                 <button id="retry-categories" type="button" class="underline">
-                    إعادة المحاولة
+                    {{ $en ? 'Retry' : 'إعادة المحاولة' }}
                 </button>
             </p>
 
-            <header class="explore-heading"><i data-lucide="book-open" aria-hidden="true"></i>
-                <h2>{{ $en ? 'Explore Species' : 'استكشف الكائنات' }}</h2>
-                <p>{{ $en ? 'Browse the encyclopedia and discover the science behind each species.' : 'تصفّح الكائنات في موسوعة WildGuard واكتشف تفاصيلها العلمية.' }}</p>
-            </header>
-            <!-- Filters -->
-            <div class="encyclopedia-toolbar">
-                <p id="species-results" class="text-sm text-muted" aria-live="polite"></p>
-
-                <div class="flex flex-wrap items-center gap-3">
-                    <select id="category-filter" class="encyclopedia-filter" aria-label="{{ $en ? 'Category' : 'التصنيف' }}">
-                        <option value="">{{ $en ? 'All categories' : 'جميع التصنيفات' }}</option>
-                    </select>
-                    <select id="danger-filter" class="encyclopedia-filter"
-                        aria-label="درجة الخطورة">
-                        <option value="">جميع درجات الخطورة</option>
-                        <option value="low">خطورة منخفضة</option>
-                        <option value="medium">خطورة متوسطة</option>
-                        <option value="high">خطورة عالية</option>
-                        <option value="critical">خطورة حرجة</option>
-                    </select>
-
-                    <select id="species-sort" class="encyclopedia-filter"
-                        aria-label="ترتيب الكائنات">
-                        <option value="latest">الأحدث إضافة</option>
-                        <option value="oldest">الأقدم إضافة</option>
-                    </select>
-
-                    <button id="reset-filters" type="button"
-                        class="btn-secondary min-h-10 px-4 py-2">
-                        إعادة ضبط
+            <div class="explorer-intro">
+                <header class="explore-heading">
+                    <span class="encyclopedia-eyebrow" lang="en">Explore Species</span>
+                    <h2>{{ $en ? 'Explore Wildlife Species' : 'استكشف الكائنات' }}</h2>
+                    <p>{{ $en ? 'Explore species profiles to learn about their habitats, identifying features and risk levels.' : 'تصفّح الكائنات البرية في موسوعة WildGuard واكتشف خصائصها العلمية وموائلها ومستويات خطورتها.' }}</p>
+                </header>
+                <div class="encyclopedia-toolbar">
+                    <label>
+                        <i data-lucide="layers" aria-hidden="true"></i>
+                        <select id="category-filter" aria-label="{{ $en ? 'Category' : 'التصنيف' }}">
+                            <option value="">{{ $en ? 'All categories' : 'جميع التصنيفات' }}</option>
+                        </select>
+                    </label>
+                    <label>
+                        <i data-lucide="triangle-alert" aria-hidden="true"></i>
+                        <select id="danger-filter" aria-label="{{ $en ? 'Risk level' : 'درجة الخطورة' }}">
+                            <option value="">{{ $en ? 'All risk levels' : 'جميع درجات الخطورة' }}</option>
+                            <option value="low">{{ $en ? 'Low risk' : 'خطورة منخفضة' }}</option>
+                            <option value="medium">{{ $en ? 'Medium risk' : 'خطورة متوسطة' }}</option>
+                            <option value="high">{{ $en ? 'High risk' : 'خطورة عالية' }}</option>
+                            <option value="critical">{{ $en ? 'Critical risk' : 'خطورة حرجة' }}</option>
+                        </select>
+                    </label>
+                    <label>
+                        <i data-lucide="arrow-down-up" aria-hidden="true"></i>
+                        <select id="species-sort" aria-label="{{ $en ? 'Sort species' : 'ترتيب الكائنات' }}">
+                            <option value="latest">{{ $en ? 'Newest first' : 'الأحدث إضافة' }}</option>
+                            <option value="oldest">{{ $en ? 'Oldest first' : 'الأقدم إضافة' }}</option>
+                        </select>
+                    </label>
+                    <button id="reset-filters" type="button" class="btn-primary">
+                        <i data-lucide="rotate-ccw" aria-hidden="true"></i>
+                        {{ $en ? 'Reset' : 'إعادة ضبط' }}
                     </button>
                 </div>
             </div>
+            <p id="species-results" class="my-4 text-sm text-muted" aria-live="polite"></p>
 
-            <!-- Species Grid -->
             <div id="species-grid" class="species-grid" aria-busy="true"></div>
 
             <!-- Empty State -->
@@ -94,14 +97,14 @@
                     <i data-lucide="search-x" class="size-8"></i>
                 </span>
 
-                <h2 class="mt-5 text-xl">لا توجد نتائج</h2>
+                <h2 class="mt-5 text-xl">{{ $en ? 'No results' : 'لا توجد نتائج' }}</h2>
 
                 <p class="mt-3 text-sm text-muted">
-                    جرّب تغيير كلمات البحث أو إزالة بعض الفلاتر.
+                    {{ $en ? 'Try another name or remove a filter.' : 'جرّب تغيير كلمات البحث أو إزالة بعض الفلاتر.' }}
                 </p>
 
                 <button id="empty-reset" type="button" class="btn-primary mt-6">
-                    عرض جميع الكائنات
+                    {{ $en ? 'Show all species' : 'عرض جميع الكائنات' }}
                 </button>
             </div>
 
@@ -111,28 +114,32 @@
                     <i data-lucide="wifi-off" class="size-8"></i>
                 </span>
 
-                <h2 class="mt-5 text-xl">تعذر تحميل الكائنات</h2>
+                <h2 class="mt-5 text-xl">{{ $en ? 'Could not load species' : 'تعذر تحميل الكائنات' }}</h2>
 
                 <p class="mt-3 text-sm text-muted">
-                    تحقق من الاتصال وحاول مرة أخرى.
+                    {{ $en ? 'Check your connection and try again.' : 'تحقق من الاتصال وحاول مرة أخرى.' }}
                 </p>
 
                 <button id="retry-species" type="button" class="btn-primary mt-6">
-                    إعادة المحاولة
+                    {{ $en ? 'Retry' : 'إعادة المحاولة' }}
                 </button>
             </div>
 
             <!-- Pagination -->
             <nav id="species-pagination" class="species-pagination"
-                aria-label="صفحات الموسوعة" hidden>
+                aria-label="{{ $en ? 'Encyclopedia pages' : 'صفحات الموسوعة' }}" hidden>
             </nav>
 
             <div class="encyclopedia-notice">
                 <i data-lucide="shield-alert" class="size-6 shrink-0"></i>
 
                 <p class="text-sm leading-loose">
-                    المعلومات الواردة في الموسوعة لأغراض التوعية والمعرفة.
+                    @if ($en)
+                        This encyclopedia is for education and awareness. Even a low risk level does not mean an animal is safe to touch or handle.
+                    @else
+                        المعلومات الواردة في الموسوعة لأغراض التوعية والمعرفة.
                     انخفاض درجة الخطورة لا يعني أن لمس الكائن أو الإمساك به آمن.
+                    @endif
                 </p>
             </div>
         </div>

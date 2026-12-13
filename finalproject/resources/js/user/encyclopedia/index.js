@@ -2,11 +2,11 @@
 import api from '../api';
 import { categoryLabel } from './categories';
 import {
-    createIcons, BookOpen, Search, SearchX, WifiOff, ShieldAlert
+    createIcons, Layers, TriangleAlert, ArrowDownUp, RotateCcw, Search, SearchX, WifiOff, ShieldAlert
 } from 'lucide';
 
 createIcons({
-    icons: { BookOpen, Search, SearchX, WifiOff, ShieldAlert }
+    icons: { Layers, TriangleAlert, ArrowDownUp, RotateCcw, Search, SearchX, WifiOff, ShieldAlert }
 });
 
 const elements = {
@@ -22,14 +22,13 @@ const elements = {
     pagination: document.getElementById('species-pagination')
 };
 
-const dangerLevels = {
-    low: { label: 'خطورة منخفضة', className: 'danger-low' },
-    medium: { label: 'خطورة متوسطة', className: 'danger-medium' },
-    high: { label: 'خطورة عالية', className: 'danger-high' },
-    critical: { label: 'خطورة حرجة', className: 'danger-critical' }
-};
-
 const english = document.documentElement.lang === 'en';
+const dangerLevels = Object.fromEntries(
+    Array.from(elements.danger.options).slice(1).map(option => [
+        option.value, { label: option.text, className: 'danger-' + option.value }
+    ])
+);
+const shortcuts = document.getElementById('species-shortcuts');
 const categoryFilter = document.getElementById('category-filter');
 const categoryArt = {
     snake: 'snake.jpg',
@@ -123,6 +122,9 @@ async function loadCategories() {
 
         elements.categories.replaceChildren();
         categoryFilter.length = 1;
+        const order = Object.keys(categoryArt);
+        const rank = category => order.includes(category.slug) ? order.indexOf(category.slug) : order.length;
+        categories.sort((a, b) => rank(a) - rank(b));
         for (const category of categories) {
             const art = categoryArt[category.slug];
             const name = categoryLabel(category);
@@ -135,16 +137,22 @@ async function loadCategories() {
                 const image = document.createElement('img');
                 image.src = '/assets/user/images/donations/' + art;
                 image.alt = '';
+                image.className = 'category-' + category.slug;
                 button.append(image);
             }
             const label = document.createElement('strong');
             label.textContent = name;
             const count = document.createElement('span');
-            count.textContent = category.published_species_count + (english ? ' species' : ' نوع');
+            const total = category.published_species_count;
+            count.textContent = english ? total + ' species' : total + (total >= 3 && total <= 10 ? ' أنواع' : ' نوع');
+            const action = document.createElement('span');
+            action.className = 'category-action';
+            action.textContent = english ? 'Explore' : 'استكشف';
             const arrow = document.createElement('b');
             arrow.setAttribute('aria-hidden', 'true');
             arrow.textContent = english ? '→' : '←';
-            button.append(label, count, arrow);
+            action.append(arrow);
+            button.append(label, count, action);
             elements.categories.append(button);
         }
         updateActiveCategory();
@@ -158,7 +166,7 @@ function renderSkeleton() {
     elements.empty.hidden = true;
     elements.error.hidden = true;
     elements.pagination.hidden = true;
-    elements.results.textContent = 'جاري تحميل الكائنات...';
+    elements.results.textContent = english ? 'Loading species…' : 'جاري تحميل الكائنات...';
     elements.grid.setAttribute('aria-busy', 'true');
 
     elements.grid.innerHTML = Array.from({ length: 3 }, () => `
@@ -180,7 +188,7 @@ function renderSpecies(species) {
     elements.grid.innerHTML = species.map(item => {
         const danger = Object.hasOwn(dangerLevels, item.danger_level)
             ? dangerLevels[item.danger_level]
-            : { label: 'غير محددة', className: 'danger-unknown' };
+            : { label: english ? 'Unknown risk' : 'غير محددة', className: 'danger-unknown' };
 
         const image = item.image
             ? `<img src="${escapeHtml(storageUrl(item.image))}"
@@ -196,7 +204,7 @@ function renderSpecies(species) {
                     aria-label="${escapeHtml(item.name)}">
 
                     <span class="species-placeholder" ${image ? 'hidden' : ''}>
-                        لا توجد صورة
+                        ${english ? 'No image available' : 'لا توجد صورة'}
                     </span>
 
                     ${image}
@@ -211,7 +219,7 @@ function renderSpecies(species) {
                         ${escapeHtml(categoryLabel(item.category))}
                     </span>
 
-                    <h3 class="mt-3 text-xl">
+                    <h3 dir="auto">
                         ${escapeHtml(item.name)}
                     </h3>
 
@@ -219,14 +227,13 @@ function renderSpecies(species) {
                         ${escapeHtml(item.scientific_name)}
                     </p>
 
-                    <div class="mt-6"></div>
 
                     <div class="species-card-footer">
                         <a href="${detailsUrl}" class="species-details-link">
-                            عرض التفاصيل والمقال
+                            ${english ? 'Explore Species' : 'عرض التفاصيل'}
                         </a>
 
-                        <span class="text-secondary" aria-hidden="true">←</span>
+                        <span class="text-secondary" aria-hidden="true">${english ? "→" : "←"}</span>
                     </div>
                 </div>
             </article>
@@ -260,7 +267,7 @@ function renderPagination(currentPage, lastPage) {
         `;
     }
 
-    let html = pageButton('السابق', currentPage - 1, false, currentPage === 1);
+    let html = pageButton(english ? 'Previous' : 'السابق', currentPage - 1, false, currentPage === 1);
 
     const pages = [...new Set([
         1,
@@ -279,7 +286,7 @@ function renderPagination(currentPage, lastPage) {
         html += pageButton(page, page, page === currentPage);
     });
 
-    html += pageButton('التالي', currentPage + 1, false, currentPage === lastPage);
+    html += pageButton(english ? 'Next' : 'التالي', currentPage + 1, false, currentPage === lastPage);
 
     elements.pagination.innerHTML = html;
 }
@@ -325,8 +332,27 @@ async function loadSpecies() {
             return loadSpecies();
         }
 
-        elements.results.textContent = `عدد النتائج: ${total}`;
+        elements.results.textContent = english ? `Results: ${total}` : `عدد النتائج: ${total}`;
 
+        if (shortcuts.hidden && !state.search && !state.category_id && !state.danger_level && state.page === 1) {
+            const examples = new Map();
+            for (const item of species) {
+                if (!examples.has(item.category_id)) examples.set(item.category_id, item);
+            }
+            for (const item of [...examples.values()].slice(0, 3)) {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.textContent = english ? item.scientific_name : item.name;
+                button.addEventListener('click', () => {
+                    state.search = button.textContent;
+                    elements.search.value = state.search;
+                    applyFilters();
+                    showResults();
+                });
+                shortcuts.append(button);
+            }
+            shortcuts.hidden = !examples.size;
+        }
         renderSpecies(species);
         renderPagination(currentPage, lastPage);
 
@@ -377,10 +403,11 @@ elements.search.addEventListener('input', event => {
 elements.categories.addEventListener('click', event => {
     const button = event.target.closest('[data-category]');
 
-    if (!button || state.category_id === button.dataset.category) return;
+    if (!button) return;
 
     state.category_id = button.dataset.category;
     applyFilters();
+    showResults();
 });
 
 categoryFilter.addEventListener('change', () => {
@@ -412,11 +439,22 @@ elements.pagination.addEventListener('click', event => {
 
     loadSpecies();
 
-    elements.categories.scrollIntoView({
+    showResults();
+});
+
+elements.search.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) {
+        applyFilters();
+        showResults();
+    }
+});
+
+function showResults() {
+    document.querySelector('.explorer-intro').scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
             ? 'instant' : 'smooth'
     });
-});
+}
 
 document.getElementById('reset-filters').addEventListener('click', resetFilters);
 document.getElementById('empty-reset').addEventListener('click', resetFilters);
