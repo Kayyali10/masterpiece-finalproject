@@ -13,23 +13,18 @@ import {
     ArrowLeft,
     HeartPulse,
     LockKeyhole,
-    Bug,
     Camera,
     MapPin,
     ClipboardCheck,
     ClipboardList,
-    Waves,
     CircleHelp,
-    CircleX,
     Stethoscope,
-    ImagePlus,
     Upload,
     X,
     LocateFixed,
     Trash2,
     Send,
     ShieldCheck,
-    ShieldAlert,
     CheckCircle
 } from 'lucide';
 
@@ -39,29 +34,25 @@ createIcons({
         ArrowLeft,
         HeartPulse,
         LockKeyhole,
-        Bug,
         Camera,
         MapPin,
         ClipboardCheck,
         ClipboardList,
-        Waves,
         CircleHelp,
-        CircleX,
         Stethoscope,
-        ImagePlus,
         Upload,
         X,
         LocateFixed,
         Trash2,
         Send,
         ShieldCheck,
-        ShieldAlert,
         CheckCircle
     }
 });
 
 const $ = id => document.getElementById(id);
 
+const messages = JSON.parse($('bite-messages').textContent);
 const root = $('bite-report');
 const form = $('bite-report-form');
 
@@ -119,8 +110,20 @@ function resetConfirmation() {
     $('report-confirmation').checked = false;
 }
 
+// Keep a focused control clear of the shared fixed launcher without moving Raed.
+root.addEventListener('focusin', ({ target }) => {
+    if (!target.matches('input, select, textarea, a, button')) return;
+
+    const launcher = document.querySelector('.chatbot-launcher')?.getBoundingClientRect();
+    const control = target.getBoundingClientRect();
+    if (launcher?.width && control.left < launcher.right && control.bottom > launcher.top
+        && control.top < launcher.bottom) {
+        target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+});
+
 function scrollToForm() {
-    root.scrollIntoView({
+    $('report-workspace').scrollIntoView({
         behavior: window.matchMedia(
             '(prefers-reduced-motion: reduce)'
         ).matches ? 'instant' : 'smooth',
@@ -168,12 +171,14 @@ function showFieldError(name, message) {
     );
 
     if (error) {
+        error.id = `bite-error-${name}`;
         error.textContent = message;
         error.hidden = false;
     }
 
     getFieldElements(name).forEach(field => {
         field.setAttribute('aria-invalid', 'true');
+        if (error) field.setAttribute('aria-errormessage', error.id);
     });
 }
 
@@ -189,6 +194,7 @@ function clearFieldError(name) {
 
     getFieldElements(name).forEach(field => {
         field.removeAttribute('aria-invalid');
+        field.removeAttribute('aria-errormessage');
     });
 }
 
@@ -202,6 +208,8 @@ function clearStepErrors(step) {
 
 function updateControls() {
     const busy = isBusy();
+    $('bite-processing').hidden = !processingImage;
+    $('bite-loading').hidden = !mapLoading;
 
     $('report-prev').disabled =
         busy || currentStep === 0;
@@ -290,6 +298,7 @@ function showStep(index, scroll = true) {
     updateControls();
 
     if (scroll) {
+        steps[currentStep].querySelector('h2').focus({ preventScroll: true });
         scrollToForm();
     }
 }
@@ -317,20 +326,20 @@ function validateStep(step) {
         if (!type) {
             invalid(
                 'creature_type',
-                'يرجى تحديد نوع الكائن أو اختيار غير معروف.'
+                messages.type
             );
 
         } else if (type.length > 150) {
             invalid(
                 'creature_type',
-                'يجب ألا يتجاوز الاسم 150 حرفًا.'
+                messages.typeLimit
             );
         }
 
         if (!incidentDate) {
             invalid(
                 'incident_date',
-                'يرجى تحديد تاريخ ووقت الحادثة.'
+                messages.date
             );
 
         } else {
@@ -342,7 +351,7 @@ function validateStep(step) {
             ) {
                 invalid(
                     'incident_date',
-                    'لا يمكن اختيار تاريخ مستقبلي أو غير صالح.'
+                    messages.future
                 );
             }
         }
@@ -359,14 +368,14 @@ function validateStep(step) {
         if (symptoms.length > 10000) {
             invalid(
                 'symptoms',
-                'يجب ألا تتجاوز الأعراض 10000 حرف.'
+                messages.symptoms
             );
         }
 
         if (!['', '0', '1'].includes(medicalCare)) {
             invalid(
                 'received_medical_care',
-                'يرجى اختيار حالة رعاية طبية صالحة.'
+                messages.care
             );
         }
 
@@ -376,7 +385,7 @@ function validateStep(step) {
         ) {
             invalid(
                 'image',
-                'يجب ألا يتجاوز حجم الصورة 5 MB.'
+                messages.size
             );
         }
     }
@@ -394,35 +403,35 @@ function validateStep(step) {
         if (!governorate) {
             invalid(
                 'governorate',
-                'يرجى اختيار المحافظة.'
+                messages.region
             );
         }
 
         if (governorate.length > 100) {
             invalid(
                 'governorate',
-                'اسم المحافظة غير صالح.'
+                messages.regionLimit
             );
         }
 
         if (!area || area.length > 150) {
             invalid(
                 'area',
-                'يرجى إدخال اسم منطقة صالح.'
+                messages.area
             );
         }
 
         if (landmark.length > 255) {
             invalid(
                 'landmark',
-                'يجب ألا يتجاوز اسم المعلم 255 حرفًا.'
+                messages.landmark
             );
         }
 
         if (Boolean(latitude) !== Boolean(longitude)) {
             invalid(
                 'latitude',
-                'يجب تحديد الإحداثيتين معًا.'
+                messages.pair
             );
         }
 
@@ -435,7 +444,7 @@ function validateStep(step) {
         ) {
             invalid(
                 'latitude',
-                'خط العرض غير صالح.'
+                messages.latitude
             );
         }
 
@@ -448,7 +457,7 @@ function validateStep(step) {
         ) {
             invalid(
                 'longitude',
-                'خط الطول غير صالح.'
+                messages.longitude
             );
         }
     }
@@ -461,13 +470,13 @@ function validateStep(step) {
         if (!description) {
             invalid(
                 'description',
-                'يرجى كتابة وصف الحادثة.'
+                messages.description
             );
 
         } else if (description.length > 10000) {
             invalid(
                 'description',
-                'يجب ألا يتجاوز الوصف 10000 حرف.'
+                messages.descriptionLimit
             );
         }
     }
@@ -487,7 +496,7 @@ function validateAllSteps() {
         showStep(3);
 
         showError(
-            'يرجى تأكيد المعلومات قبل إرسال البلاغ.'
+            messages.confirm
         );
 
         return false;
@@ -501,7 +510,10 @@ $('report-next').addEventListener('click', () => {
 
     clearError();
 
-    if (!validateStep(currentStep)) return;
+    if (!validateStep(currentStep)) {
+        steps[currentStep].querySelector('[aria-invalid="true"]')?.focus();
+        return;
+    }
 
     showStep(currentStep + 1);
 });
@@ -523,7 +535,8 @@ function updateCreatureOptions() {
 
     creatureOptions.forEach(button => {
         const selected =
-            button.dataset.creatureType === value;
+            button.dataset.creatureType === value ||
+            (document.documentElement.lang === 'en' && button.textContent.trim() === value);
 
         button.classList.toggle(
             'is-selected',
@@ -538,7 +551,9 @@ function updateCreatureOptions() {
 }
 
 function setCreatureType(value) {
-    $('creature-type').value = value;
+    const option = creatureOptions.find(button => button.dataset.creatureType === value);
+    $('creature-type').dataset.preset = value;
+    $('creature-type').value = document.documentElement.lang === 'en' ? option.textContent.trim() : value;
 
     clearFieldError('creature_type');
 
@@ -560,7 +575,10 @@ creatureOptions.forEach(button => {
 
 $('creature-type').addEventListener(
     'input',
-    updateCreatureOptions
+    () => {
+        delete $('creature-type').dataset.preset;
+        updateCreatureOptions();
+    }
 );
 
 /* =========================================
@@ -605,8 +623,8 @@ async function selectImage(file) {
     } catch (error) {
         showFieldError(
             'image',
-            error.message ||
-            'تعذر معالجة الصورة.'
+            messages.shared[error.message] ||
+            messages.process
         );
 
     } finally {
@@ -708,7 +726,7 @@ dropZone.addEventListener('drop', event => {
 ========================================= */
 
 function showMapError(message) {
-    setText('report-map-error', message);
+    setText('report-map-error', messages.shared[message] || message);
 
     $('report-map-error').hidden = false;
 }
@@ -757,6 +775,10 @@ function updateCoordinates(location) {
     updateControls();
 }
 
+$('report-map').addEventListener('error', event => {
+    if (event.target.classList.contains('leaflet-tile')) showMapError(messages.tiles);
+}, true);
+
 async function initializeMap() {
     if (reportMap) {
         reportMap.refresh();
@@ -788,7 +810,7 @@ async function initializeMap() {
 
     } catch {
         showMapError(
-            'تعذر تحميل الخريطة. يمكنك إدخال المحافظة والمنطقة ومتابعة البلاغ.'
+            messages.map
         );
 
     } finally {
@@ -812,7 +834,7 @@ $('report-locate').addEventListener('click', async () => {
 
     } catch {
         showMapError(
-            'تعذر تحديد الموقع الجغرافي.'
+            messages.locate
         );
 
     } finally {
@@ -874,13 +896,13 @@ function getMedicalCareLabel() {
 
     switch (value) {
         case '1':
-            return 'نعم، تلقى الرعاية الطبية';
+            return messages.yes;
 
         case '0':
-            return 'لا، لم يتلق الرعاية الطبية';
+            return messages.no;
 
         default:
-            return 'غير معروف';
+            return messages.unknown;
     }
 }
 
@@ -889,15 +911,15 @@ function getMedicalCareLabel() {
 ========================================= */
 
 function formatIncidentDate(value) {
-    if (!value) return 'غير محدد';
+    if (!value) return messages.missing;
 
     const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) {
-        return 'غير محدد';
+        return messages.missing;
     }
 
-    return new Intl.DateTimeFormat('ar-JO', {
+    return new Intl.DateTimeFormat(document.documentElement.lang === 'en' ? 'en-JO' : 'ar-JO', {
         dateStyle: 'medium',
         timeStyle: 'short'
     }).format(date);
@@ -918,13 +940,13 @@ function updateReview() {
 
         symptoms:
             getValue('symptoms') ||
-            'لم يتم تحديد الأعراض',
+            messages.noSymptoms,
 
         received_medical_care:
             getMedicalCareLabel(),
 
         governorate:
-            getValue('governorate'),
+            getField('governorate').selectedOptions[0]?.textContent,
 
         area:
             getValue('area'),
@@ -934,11 +956,11 @@ function updateReview() {
 
         location: latitude && longitude
             ? `${latitude}, ${longitude}`
-            : 'لم يتم تحديد الموقع',
+            : messages.noLocation,
 
         image: selectedImage
-            ? `صورة مرفقة (${formatImageSize(selectedImage.size)})`
-            : 'لا توجد صورة',
+            ? `${messages.attached} (${formatImageSize(selectedImage.size)})`
+            : messages.noImage,
 
         description:
             getValue('description')
@@ -952,7 +974,7 @@ function updateReview() {
         if (!element) return;
 
         element.textContent =
-            value || 'غير محدد';
+            value || messages.missing;
 
         if (key === 'location') {
             element.dir =
@@ -1010,7 +1032,9 @@ function buildFormData() {
     ];
 
     fields.forEach(name => {
-        const value = getValue(name);
+        const value = name === 'creature_type'
+            ? getField(name).dataset.preset || getValue(name)
+            : getValue(name);
 
         if (value !== '') {
             formData.append(name, value);
@@ -1051,19 +1075,7 @@ function buildFormData() {
    API Validation Errors
 ========================================= */
 
-const fieldLabels = {
-    creature_type: 'نوع الكائن',
-    incident_date: 'تاريخ الحادثة',
-    symptoms: 'الأعراض',
-    received_medical_care: 'الرعاية الطبية',
-    image: 'الصورة',
-    governorate: 'المحافظة',
-    area: 'المنطقة',
-    landmark: 'أقرب معلم',
-    latitude: 'خط العرض',
-    longitude: 'خط الطول',
-    description: 'الوصف'
-};
+const fieldLabels = JSON.parse($('bite-fields').textContent);
 
 function handleValidationErrors(errors = {}) {
     let firstStep = null;
@@ -1077,7 +1089,7 @@ function handleValidationErrors(errors = {}) {
 
         showFieldError(
             field,
-            `يرجى التحقق من حقل ${fieldLabels[field] || field}.`
+            `${messages.check} ${fieldLabels[field] || field}.`
         );
 
         if (
@@ -1095,7 +1107,7 @@ function handleValidationErrors(errors = {}) {
     }
 
     showError(
-        'بعض البيانات غير صالحة. يرجى مراجعة الحقول المحددة.'
+        messages.invalid
     );
 }
 
@@ -1105,13 +1117,13 @@ function handleSubmitError(error) {
     switch (status) {
         case 401:
             showError(
-                'انتهت جلسة تسجيل الدخول.'
+                messages.expired
             );
             break;
 
         case 403:
             showError(
-                'ليس لديك صلاحية لتقديم البلاغ.'
+                messages.denied
             );
             break;
 
@@ -1123,13 +1135,13 @@ function handleSubmitError(error) {
 
         case 413:
             showError(
-                'حجم الصورة أكبر من الحد المسموح.'
+                messages.tooLarge
             );
             break;
 
         case 429:
             showError(
-                'تم تجاوز الحد المسموح للطلبات، حاول لاحقًا.'
+                messages.limit
             );
             break;
 
@@ -1139,12 +1151,12 @@ function handleSubmitError(error) {
                 !error.response
             ) {
                 showError(
-                    'تعذر التأكد من نتيجة الإرسال. تحقق من بلاغاتك السابقة قبل إعادة المحاولة لتجنب التكرار.'
+                    messages.uncertain
                 );
 
             } else {
                 showError(
-                    'تعذر تقديم البلاغ حاليًا، يرجى المحاولة مرة أخرى.'
+                    messages.failed
                 );
             }
     }
@@ -1188,6 +1200,7 @@ function renderSuccess(report) {
             element.textContent = '—';
         });
 
+    $('report-success').focus({ preventScroll: true });
     $('report-success').scrollIntoView({
         behavior: window.matchMedia(
             '(prefers-reduced-motion: reduce)'
@@ -1232,7 +1245,7 @@ form.addEventListener('submit', async event => {
         $('report-submit').querySelector('span');
 
     submitLabel.textContent =
-        'جاري إرسال البلاغ...';
+        messages.sending;
 
     const enabledFields = [
         ...form.querySelectorAll(
@@ -1270,6 +1283,9 @@ form.addEventListener('submit', async event => {
 
     } catch (error) {
         handleSubmitError(error);
+        if (!$('report-error').hidden && error.response?.status !== 422) {
+            $('report-error').scrollIntoView({ block: 'center' });
+        }
 
     } finally {
         submitting = false;
@@ -1279,7 +1295,7 @@ form.addEventListener('submit', async event => {
         });
 
         submitLabel.textContent =
-            'إرسال البلاغ';
+            messages.submit;
 
         form.setAttribute('aria-busy', 'false');
 

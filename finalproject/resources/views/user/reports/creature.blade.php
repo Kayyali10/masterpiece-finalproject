@@ -1,914 +1,263 @@
-
 @extends('user.layouts.app')
 
-@section('title', 'الإبلاغ عن مشاهدة كائن')
-
-@section('description', 'قدم بلاغًا عن مشاهدة كائن بري وساهم في توثيق الحياة البرية في الأردن.')
+@section('title', __('sighting.title'))
+@section('description', __('sighting.intro'))
 
 @push('styles')
     @vite('resources/css/user/reports.css')
 @endpush
 
 @section('content')
-
-    <section class="report-form-hero">
+    @php
+        $images = asset('assets/user/images');
+        $labels = __('sighting.fields') + __('bite.fields');
+        $messages = __('sighting.messages') + __('bite.messages');
+    @endphp
+    <section class="bite-cover sighting-cover" style="--kit: url('{{ $images }}/reports/field-observer.webp'); --land: url('{{ $images }}/hero/hero-poster.webp')">
         <div class="site-container">
-
-            <a href="{{ route('user.reports.index') }}"
-                class="report-back-link">
-
-                <i data-lucide="arrow-right" class="size-4"></i>
-                العودة إلى البلاغات
-
-            </a>
-
-            <div class="mt-8 text-center">
-
-                <span class="reports-hero-icon">
-                    <i data-lucide="binoculars" class="size-10"></i>
-                </span>
-
-                <p class="mt-5 font-english font-semibold text-[#19D39A]">
-                    Wildlife Observation Report
-                </p>
-
-                <h1 class="mt-4 text-3xl font-extrabold text-white md:text-5xl">
-                    الإبلاغ عن مشاهدة كائن بري
-                </h1>
-
-                <p class="mx-auto mt-4 max-w-2xl leading-loose text-[#DFF9F0]">
-                    شاركنا تفاصيل المشاهدة وساهم في فهم انتشار
-                    الكائنات البرية وتعزيز سلامة المجتمع.
-                </p>
-
+            <div class="bite-copy">
+                <div class="bite-topline">
+                    <span dir="ltr" class="font-english">WILDLIFE SIGHTING REPORT</span>
+                    <a href="{{ route('user.reports.index') }}">{{ __('bite.back') }} <i data-lucide="arrow-left"></i></a>
+                </div>
+                <h1>{{ __('sighting.lead') }} <span>{{ __('sighting.accent') }}</span> {{ __('sighting.tail') }}</h1>
+                <p>{{ __('sighting.intro') }}</p>
             </div>
         </div>
     </section>
 
-    <section class="site-section">
+    <div id="creature-report" class="site-container"
+         data-login-url="{{ route('user.login') }}"
+         data-history-url="{{ route('user.reports.history') }}"
+         data-details-url="{{ route('user.reports.show', ['type' => 'creature', 'id' => 0]) }}">
+        <script type="application/json" id="sighting-fields">@json($labels)</script>
+        <script type="application/json" id="sighting-messages">@json($messages)</script>
+        <section class="sighting-notice" role="note" aria-labelledby="sighting-safety">
+            <i data-lucide="binoculars"></i>
+            <h2 id="sighting-safety">{{ __('sighting.safety') }}</h2>
+            <p>{{ __('sighting.distance') }}</p>
+        </section>
 
-        <div id="creature-report"
-            class="site-container"
-            data-login-url="{{ route('user.login') }}"
-            data-history-url="{{ route('user.reports.history') }}"
-            data-details-url="{{ route('user.reports.show', ['type' => 'creature', 'id' => 0]) }}">
+        <div id="report-guest" class="report-guest-notice" hidden>
+            <span class="icon-box"><i data-lucide="lock-keyhole"></i></span>
+            <h2 class="mt-4 text-xl font-bold">{{ __('bite.login_title') }}</h2>
+            <p class="mt-2 text-muted">{{ __('bite.login_hint') }}</p>
+            <a href="{{ route('user.login') }}" class="btn-primary mt-5">{{ __('bite.login') }}</a>
+        </div>
 
-            {{-- Guest Notice --}}
-
-            <div id="report-guest" class="report-guest-notice" hidden>
-
-                <span class="icon-box">
-                    <i data-lucide="lock-keyhole" class="size-6"></i>
-                </span>
-
-                <h2 class="mt-4 text-xl font-bold">
-                    سجل دخولك لتقديم البلاغ
-                </h2>
-
-                <p class="mt-3 text-sm leading-loose text-muted">
-                    يمكنك تقديم البلاغات ومتابعة حالتها من خلال حسابك.
-                </p>
-
-                <a href="{{ route('user.login') }}"
-                    class="btn-primary mt-5">
-
-                    تسجيل الدخول
-
-                </a>
-
-            </div>
-
-            <div id="report-workspace" class="report-workspace" hidden>
-
-                <div class="report-main">
-
-                    {{-- Stepper --}}
-
-                    <nav class="report-stepper" aria-label="مراحل تقديم البلاغ">
-
-                        @foreach([
-                            ['bug', 'الكائن'],
-                            ['camera', 'الصورة'],
-                            ['map-pin', 'الموقع'],
-                            ['clipboard-check', 'المراجعة']
-                        ] as $index => [$icon, $label])
-
-                            <div
-                                class="report-step {{ $index === 0 ? 'is-active' : '' }}"
-                                data-step-indicator="{{ $index }}"
-                                @if($index === 0) aria-current="step" @endif>
-
-                                <span class="report-step-icon">
-                                    <i data-lucide="{{ $icon }}" class="size-5"></i>
-                                </span>
-
-                                <span class="report-step-label">
-                                    {{ $label }}
-                                </span>
-
-                            </div>
-
-                        @endforeach
-
-                    </nav>
-
-                    <form id="creature-report-form" novalidate>
-
-                        {{-- Step 1: Creature Information --}}
-
-                        <div class="report-form-card" data-report-step="0">
-
-                            <span class="section-eyebrow">
-                                الخطوة الأولى
+        <div id="report-workspace" class="report-workspace" hidden>
+            <div class="report-main">
+                <nav class="report-stepper" aria-label="{{ __('bite.progress') }}">
+                    @foreach(__('sighting.steps') as $index => $label)
+                        <div class="report-step" data-step-indicator="{{ $index }}">
+                            <span class="report-step-icon font-english">
+                                <span>0{{ $index + 1 }}</span>
+                                <i data-lucide="check-circle" class="size-5"></i>
                             </span>
-
-                            <h2 class="mt-3 text-2xl font-bold">
-                                معلومات الكائن
-                            </h2>
-
-                            <p class="mt-2 text-sm leading-loose text-muted">
-                                اختر نوع الكائن الذي شاهدته، أو أدخل اسمه إن كنت تعرفه.
-                            </p>
-
+                            <span class="report-step-label">{{ $label }}</span>
+                        </div>
+                    @endforeach
+                </nav>
+                <form id="creature-report-form" novalidate>
+                    <section class="report-form-card" data-report-step="0">
+                        <h2 tabindex="-1"><i data-lucide="clipboard-list"></i>{{ __('sighting.incident') }}</h2>
+                        <p>{{ __('sighting.identify') }}</p>
+                        <fieldset>
+                            <legend class="sr-only">{{ $labels['creature_type'] }}</legend>
                             <div class="report-creature-options">
-
-                                @foreach([
-                                    ['أفعى', 'أفعى', 'waves'],
-                                    ['عقرب', 'عقرب', 'bug'],
-                                    ['عنكبوت', 'عنكبوت', 'bug'],
-                                    ['غير معروف', 'كائن آخر / غير معروف', 'circle-help']
-                                ] as [$value, $label, $icon])
-
-                                    <button
-                                        type="button"
-                                        class="report-creature-option"
-                                        data-creature-type="{{ $value }}"
-                                        aria-pressed="false">
-
-                                        <span class="report-option-icon">
-                                            <i data-lucide="{{ $icon }}" class="size-7"></i>
-                                        </span>
-
-                                        <span>{{ $label }}</span>
-
+                                @foreach(['أفعى' => 'snake', 'عقرب' => 'scorpion', 'عنكبوت' => 'spider', 'غير معروف' => 'unknown'] as $value => $kind)
+                                    <button type="button" class="report-creature-option" data-creature-type="{{ $value }}" aria-pressed="false">
+                                        @if($kind === 'unknown')
+                                            <span class="bite-unknown" style="--terrain: url('{{ $images }}/reports/field-observer.webp')"><i data-lucide="circle-help"></i></span>
+                                        @else
+                                            <img src="{{ $images }}/donations/{{ $kind }}.jpg" alt="">
+                                        @endif
+                                        <span>{{ __("bite.$kind") }}</span>
+                                        <i data-lucide="check-circle" class="bite-tick"></i>
                                     </button>
-
                                 @endforeach
-
                             </div>
-
-                            <div class="mt-6">
-
-                                <label for="creature-type" class="form-label">
-                                    نوع الكائن
-                                    <span class="text-danger">*</span>
-                                </label>
-
-                                <input
-                                    id="creature-type"
-                                    name="creature_type"
-                                    type="text"
-                                    class="form-input"
-                                    maxlength="150"
-                                    placeholder="مثال: أفعى فلسطين، عقرب أصفر، غير معروف"
-                                    required>
-
-                                <p class="report-field-hint">
-                                    يمكنك الإبلاغ عن كائن غير موجود في الموسوعة.
-                                </p>
-
-                                <p class="report-field-error"
-                                    data-error-for="creature_type" hidden></p>
-
+                        </fieldset>
+                        <div class="report-location-grid">
+                            <div>
+                                <label for="creature-type">{{ $labels['creature_type'] }} <span class="text-danger">*</span></label>
+                                <input id="creature-type" name="creature_type" type="text" class="form-input" maxlength="150"
+                                       placeholder="{{ __('bite.example') }}" aria-describedby="sighting-tip" required>
+                                <p class="report-field-error" data-error-for="creature_type" role="alert" hidden></p>
                             </div>
-
-                            <div class="mt-6">
-
-                                <label for="creature-quantity" class="form-label">
-                                    عدد الكائنات
-                                    <span class="report-optional">اختياري</span>
-                                </label>
-
-                                <input
-                                    id="creature-quantity"
-                                    name="quantity"
-                                    type="number"
-                                    min="1"
-                                    max="10000"
-                                    step="1"
-                                    class="form-input"
-                                    placeholder="مثال: 1">
-
-                                <p class="report-field-error"
-                                    data-error-for="quantity" hidden></p>
-
+                            <div>
+                                <label for="creature-quantity">{{ $labels['quantity'] }} <span class="report-optional">{{ __('bite.optional') }}</span></label>
+                                <input id="creature-quantity" name="quantity" type="number" min="1" max="10000" step="1" class="form-input" placeholder="1">
+                                <p class="report-field-error" data-error-for="quantity" role="alert" hidden></p>
                             </div>
-
                         </div>
+                        <p class="bite-tip" id="sighting-tip"><i data-lucide="circle-help"></i>{{ __('sighting.tip') }}</p>
+                    </section>
 
-                        {{-- Step 2: Image --}}
-
-                        <div class="report-form-card" data-report-step="1" hidden>
-
-                            <span class="section-eyebrow">
-                                الخطوة الثانية
-                            </span>
-
-                            <h2 class="mt-3 text-2xl font-bold">
-                                صورة المشاهدة
-                            </h2>
-
-                            <p class="mt-2 text-sm leading-loose text-muted">
-                                إضافة صورة اختيارية، لكنها قد تساعد الإدارة
-                                على مراجعة البلاغ.
-                            </p>
-
-                            <input
-                                id="report-image-input"
-                                name="image"
-                                type="file"
-                                accept="image/jpeg,image/png,image/webp"
-                                hidden>
-
-                            <input
-                                id="report-camera-input"
-                                type="file"
-                                accept="image/*"
-                                capture="environment"
-                                hidden>
-
-                            <div id="report-drop-zone" class="report-drop-zone">
-
-                                <span class="report-upload-icon">
-                                    <i data-lucide="image-plus" class="size-10"></i>
-                                </span>
-
-                                <h3 class="mt-5 text-xl font-bold">
-                                    اسحب الصورة وأفلتها هنا
-                                </h3>
-
-                                <p class="mt-2 text-sm text-muted">
-                                    JPG, PNG, WEBP — حتى 5 MB بعد الضغط
-                                </p>
-
-                                <div class="mt-6 flex flex-wrap justify-center gap-3">
-
-                                    <button
-                                        id="report-browse-image"
-                                        type="button"
-                                        class="btn-primary">
-
-                                        <i data-lucide="upload" class="size-5"></i>
-                                        اختيار صورة
-
-                                    </button>
-
-                                    <button
-                                        id="report-capture-image"
-                                        type="button"
-                                        class="btn-secondary">
-
-                                        <i data-lucide="camera" class="size-5"></i>
-                                        التقاط صورة
-
-                                    </button>
-
-                                </div>
-
+                    <section class="report-form-card" data-report-step="1" hidden>
+                        <h2 tabindex="-1"><i data-lucide="camera"></i>{{ __('sighting.photo') }} <span class="report-optional">{{ __('bite.optional') }}</span></h2>
+                        <p>{{ __('sighting.photo_hint') }}</p>
+                        <input id="report-image-input" name="image" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+                        <input id="report-camera-input" type="file" accept="image/*" capture="environment" hidden>
+                        <div id="report-drop-zone" class="report-drop-zone">
+                            <i data-lucide="image-plus" class="report-upload-icon"></i>
+                            <strong>{{ __('sighting.attach') }}</strong>
+                            <p>{{ __('bite.limits') }}</p>
+                            <div class="mt-3 flex flex-wrap justify-center gap-3">
+                                <button id="report-browse-image" type="button" class="btn-primary"><i data-lucide="upload"></i>{{ __('bite.browse') }}</button>
+                                <button id="report-capture-image" type="button" class="btn-secondary"><i data-lucide="camera"></i>{{ __('bite.capture') }}</button>
                             </div>
-
-                            <div id="report-image-preview"
-                                class="report-image-preview" hidden>
-
-                                <img id="report-preview-img"
-                                    alt="معاينة صورة المشاهدة">
-
-                                <button
-                                    id="report-remove-image"
-                                    type="button"
-                                    class="report-remove-image"
-                                    aria-label="إزالة الصورة">
-
-                                    <i data-lucide="x" class="size-5"></i>
-
-                                </button>
-
-                                <span id="report-image-size"
-                                    class="report-image-size"></span>
-
-                            </div>
-
-                            <p class="report-field-error"
-                                data-error-for="image" hidden></p>
-
-                            {{-- AI Identification --}}
-
-                            <div class="report-ai-card">
-
-                                <span class="icon-box shrink-0">
-                                    <i data-lucide="sparkles" class="size-6"></i>
-                                </span>
-
-                                <div class="min-w-0 flex-1">
-
-                                    <h3 class="font-bold">
-                                        لا تعرف نوع الكائن؟
-                                    </h3>
-
-                                    <p class="mt-2 text-sm leading-loose text-muted">
-                                        استخدم التعرف الذكي للحصول على اقتراح
-                                        لهوية الكائن الموجود في الصورة.
-                                    </p>
-
-                                    <button
-                                        id="report-ai-button"
-                                        type="button"
-                                        class="btn-secondary mt-4"
-                                        disabled>
-
-                                        <i data-lucide="scan-line" class="size-5"></i>
-                                        تحليل الصورة
-
-                                    </button>
-
-                                </div>
-
-                            </div>
-
-                            <div id="report-ai-loading"
-                                class="report-ai-loading"
-                                role="status"
-                                aria-live="polite"
-                                hidden>
-
-                                <span class="report-spinner"></span>
-
-                                <p>جاري تحليل الصورة...</p>
-
-                            </div>
-
-                            <div id="report-ai-result"
-                                class="report-ai-result" hidden>
-
-                                <p class="text-xs font-semibold text-muted">
-                                    الهوية المحتملة للكائن
-                                </p>
-
-                                <h3 id="report-ai-name"
-                                    class="mt-2 text-xl font-bold"></h3>
-
-                                <p id="report-ai-scientific-name"
-                                    class="mt-2 font-english italic text-muted"
-                                    dir="ltr"></p>
-
-                                <p id="report-ai-disclaimer"
-                                    class="mt-3 text-sm leading-loose text-muted"></p>
-
-                                <button
-                                    id="report-use-ai-result"
-                                    type="button"
-                                    class="btn-primary mt-4"
-                                    hidden>
-
-                                    <i data-lucide="check" class="size-5"></i>
-                                    استخدام الاسم المقترح
-
-                                </button>
-
-                            </div>
-
-                            <p id="report-ai-error"
-                                class="report-field-error"
-                                role="alert"
-                                hidden></p>
-
                         </div>
-
-                        {{-- Step 3: Location --}}
-
-                        <div class="report-form-card" data-report-step="2" hidden>
-
-                            <span class="section-eyebrow">
-                                الخطوة الثالثة
-                            </span>
-
-                            <h2 class="mt-3 text-2xl font-bold">
-                                موقع المشاهدة
-                            </h2>
-
-                            <p class="mt-2 text-sm leading-loose text-muted">
-                                أدخل موقع مشاهدة الكائن، وليس بالضرورة موقعك الحالي.
-                            </p>
-
-                            <div class="report-location-grid">
-
-                                <div>
-
-                                    <label for="report-governorate" class="form-label">
-                                        المحافظة
-                                        <span class="text-danger">*</span>
-                                    </label>
-
-                                    <select
-                                        id="report-governorate"
-                                        name="governorate"
-                                        class="form-input"
-                                        required>
-
-                                        <option value="">اختر المحافظة</option>
-
-                                        @foreach([
-                                            'عمان',
-                                            'إربد',
-                                            'الزرقاء',
-                                            'البلقاء',
-                                            'المفرق',
-                                            'جرش',
-                                            'عجلون',
-                                            'مادبا',
-                                            'الكرك',
-                                            'الطفيلة',
-                                            'معان',
-                                            'العقبة'
-                                        ] as $governorate)
-
-                                            <option value="{{ $governorate }}">
-                                                {{ $governorate }}
-                                            </option>
-
-                                        @endforeach
-
-                                    </select>
-
-                                    <p class="report-field-error"
-                                        data-error-for="governorate" hidden></p>
-
-                                </div>
-
-                                <div>
-
-                                    <label for="report-area" class="form-label">
-                                        المنطقة
-                                        <span class="text-danger">*</span>
-                                    </label>
-
-                                    <input
-                                        id="report-area"
-                                        name="area"
-                                        type="text"
-                                        class="form-input"
-                                        maxlength="150"
-                                        placeholder="اسم المنطقة"
-                                        required>
-
-                                    <p class="report-field-error"
-                                        data-error-for="area" hidden></p>
-
-                                </div>
-
-                            </div>
-
-                            <div class="mt-5">
-
-                                <label for="report-landmark" class="form-label">
-                                    أقرب معلم
-                                    <span class="report-optional">اختياري</span>
-                                </label>
-
-                                <input
-                                    id="report-landmark"
-                                    name="landmark"
-                                    type="text"
-                                    class="form-input"
-                                    maxlength="255"
-                                    placeholder="مثال: بالقرب من أرض زراعية">
-
-                                <p class="report-field-error"
-                                    data-error-for="landmark" hidden></p>
-
-                            </div>
-
-                            {{-- Shared Map --}}
-
-                            <div class="report-map-section">
-
-                                <h3 class="text-lg font-bold">
-                                    تحديد الموقع على الخريطة
-                                    <span class="report-optional">اختياري</span>
-                                </h3>
-
-                                <p class="mt-2 text-sm leading-loose text-muted">
-                                    اضغط على الخريطة لتحديد موقع المشاهدة،
-                                    أو استخدم موقعك الحالي إذا كنت في نفس المكان.
-                                </p>
-
-                                <div id="report-map" class="report-map"></div>
-
-                                <div class="mt-4 flex flex-wrap gap-3">
-
-                                    <button
-                                        id="report-locate"
-                                        type="button"
-                                        class="btn-primary">
-
-                                        <i data-lucide="locate-fixed" class="size-5"></i>
-                                        استخدم موقعي الحالي
-
-                                    </button>
-
-                                    <button
-                                        id="report-clear-location"
-                                        type="button"
-                                        class="btn-secondary"
-                                        disabled>
-
-                                        <i data-lucide="trash-2" class="size-5"></i>
-                                        إزالة الموقع
-
-                                    </button>
-
-                                </div>
-
-                                <div class="report-coordinate-grid">
-
-                                    <div class="report-coordinate">
-
-                                        <span>Latitude</span>
-
-                                        <strong id="report-latitude-display" dir="ltr">
-                                            —
-                                        </strong>
-
-                                    </div>
-
-                                    <div class="report-coordinate">
-
-                                        <span>Longitude</span>
-
-                                        <strong id="report-longitude-display" dir="ltr">
-                                            —
-                                        </strong>
-
-                                    </div>
-
-                                </div>
-
-                                <input id="report-latitude"
-                                    name="latitude" type="hidden">
-
-                                <input id="report-longitude"
-                                    name="longitude" type="hidden">
-
-                                <p id="report-map-error"
-                                    class="report-field-error"
-                                    role="alert"
-                                    hidden></p>
-
-                                <p class="report-field-error"
-                                    data-error-for="latitude" hidden></p>
-
-                                <p class="report-field-error"
-                                    data-error-for="longitude" hidden></p>
-
-                                <p class="report-field-hint flex items-start gap-2">
-
-                                    <i data-lucide="lock-keyhole"
-                                        class="size-4 shrink-0"></i>
-
-                                    مشاركة الإحداثيات اختيارية.
-                                    تستخدم الخريطة خدمة OpenStreetMap الخارجية.
-
-                                </p>
-
-                            </div>
-
+                        <p id="sighting-processing" role="status" hidden>{{ __('bite.processing') }}</p>
+                        <div id="report-image-preview" class="report-image-preview" hidden>
+                            <img id="report-preview-img" alt="{{ __('sighting.preview') }}">
+                            <button id="report-remove-image" type="button" class="report-remove-image" aria-label="{{ __('bite.remove') }}"><i data-lucide="x"></i></button>
+                            <div class="sighting-scan" aria-hidden="true"></div>
+                            <span id="report-image-size" class="report-image-size"></span>
                         </div>
-
-                        {{-- Step 4: Details & Review --}}
-
-                        <div class="report-form-card" data-report-step="3" hidden>
-
-                            <span class="section-eyebrow">
-                                الخطوة الرابعة
-                            </span>
-
-                            <h2 class="mt-3 text-2xl font-bold">
-                                التفاصيل ومراجعة البلاغ
-                            </h2>
-
-                            <div class="mt-6">
-
-                                <label for="report-observed-at" class="form-label">
-                                    تاريخ ووقت المشاهدة
-                                    <span class="report-optional">اختياري</span>
-                                </label>
-
-                                <input
-                                    id="report-observed-at"
-                                    name="observed_at"
-                                    type="datetime-local"
-                                    class="form-input">
-
-                                <p class="report-field-error"
-                                    data-error-for="observed_at" hidden></p>
-
+                        <button type="button" id="sighting-change" class="btn-secondary mt-3" hidden><i data-lucide="image-plus"></i>{{ __('sighting.change') }}</button>
+                        <p class="report-field-error" data-error-for="image" role="alert" hidden></p>
+                        <div class="report-ai-card">
+                            <div>
+                                <h3><i data-lucide="sparkles"></i>{{ __('sighting.ai') }}</h3>
+                                <p>{{ __('sighting.ai_hint') }}</p>
                             </div>
+                            <button id="report-ai-button" type="button" class="btn-primary" disabled>
+                                <i data-lucide="scan-line"></i>{{ __('sighting.analyze') }}
+                            </button>
+                        </div>
+                        <p id="report-ai-loading" class="report-ai-loading" role="status" hidden>
+                            <span class="report-spinner" aria-hidden="true"></span>{{ __('sighting.scanning') }}
+                        </p>
+                        <div id="report-ai-result" class="report-ai-result" aria-live="polite" hidden>
+                            <h3>{{ __('sighting.suggestion') }}</h3>
+                            <strong id="report-ai-name" dir="auto"></strong>
+                            <em id="report-ai-scientific-name" dir="ltr"></em>
+                            <p id="report-ai-disclaimer"></p>
+                            <button id="report-use-ai-result" type="button" class="btn-secondary mt-3" hidden>
+                                <i data-lucide="check"></i>{{ __('sighting.apply') }}
+                            </button>
+                        </div>
+                        <p id="report-ai-error" class="report-field-error" role="alert" hidden></p>
+                    </section>
 
-                            <div class="mt-6">
-
-                                <label for="report-description" class="form-label">
-                                    وصف المشاهدة
-                                    <span class="text-danger">*</span>
-                                </label>
-
-                                <textarea
-                                    id="report-description"
-                                    name="description"
-                                    rows="5"
-                                    maxlength="10000"
-                                    class="form-input resize-y"
-                                    placeholder="صف الكائن ومكان وجوده والظروف المحيطة بالمشاهدة..."
-                                    required></textarea>
-
-                                <div class="mt-2 flex justify-between gap-3">
-
-                                    <p class="text-xs text-muted">
-                                        تجنب إدخال معلومات شخصية غير ضرورية.
-                                    </p>
-
-                                    <span id="report-description-count"
-                                        class="text-xs text-muted">
-
-                                        0 / 10000
-
-                                    </span>
-
-                                </div>
-
-                                <p class="report-field-error"
-                                    data-error-for="description" hidden></p>
-
-                            </div>
-
-                            {{-- Report Summary --}}
-
-                            <div class="report-review">
-
-                                <h3 class="flex items-center gap-3 text-lg font-bold">
-
-                                    <i data-lucide="clipboard-check"
-                                        class="size-6 text-secondary"></i>
-
-                                    ملخص البلاغ
-
-                                </h3>
-
-                                <dl class="report-review-grid">
-
-                                    @foreach([
-                                        'creature_type' => 'نوع الكائن',
-                                        'quantity' => 'العدد',
-                                        'governorate' => 'المحافظة',
-                                        'area' => 'المنطقة',
-                                        'landmark' => 'أقرب معلم',
-                                        'location' => 'الموقع الجغرافي',
-                                        'image' => 'الصورة المرفقة',
-                                        'observed_at' => 'وقت المشاهدة',
-                                        'description' => 'الوصف'
-                                    ] as $field => $label)
-
-                                        <div class="report-review-item">
-
-                                            <dt>{{ $label }}</dt>
-
-                                            <dd data-review="{{ $field }}">
-                                                —
-                                            </dd>
-
-                                        </div>
-
+                    <section class="report-form-card" data-report-step="2" hidden>
+                        <h2 tabindex="-1"><i data-lucide="map-pin"></i>{{ __('sighting.place') }}</h2>
+                        <p>{{ __('sighting.where') }}</p>
+                        <div class="report-location-grid">
+                            <div>
+                                <label for="report-governorate">{{ $labels['governorate'] }} <span class="text-danger">*</span></label>
+                                <select id="report-governorate" name="governorate" class="form-input" required>
+                                    <option value="">{{ __('bite.choose') }}</option>
+                                    @foreach(__('bite.regions') as $value => $name)
+                                        <option value="{{ $value }}">{{ $name }}</option>
                                     @endforeach
-
-                                </dl>
-
+                                </select>
+                                <p class="report-field-error" data-error-for="governorate" role="alert" hidden></p>
                             </div>
-
-                            <label class="report-confirmation">
-
-                                <input
-                                    id="report-confirmation"
-                                    type="checkbox"
-                                    required>
-
-                                <span>
-                                    أؤكد أن المعلومات المدخلة صحيحة حسب معرفتي،
-                                    وأفهم أن تقديم البلاغ لا يمثل طلب استجابة طارئة.
-                                </span>
-
-                            </label>
-
+                            <div>
+                                <label for="report-area">{{ $labels['area'] }} <span class="text-danger">*</span></label>
+                                <input id="report-area" name="area" type="text" class="form-input" maxlength="150" placeholder="{{ __('bite.area_hint') }}" required>
+                                <p class="report-field-error" data-error-for="area" role="alert" hidden></p>
+                            </div>
                         </div>
-
-                        {{-- Global Error --}}
-
-                        <div id="report-error"
-                            class="report-error"
-                            role="alert"
-                            hidden></div>
-
-                        {{-- Navigation --}}
-
-                        <div class="report-form-navigation">
-
-                            <button
-                                id="report-prev"
-                                type="button"
-                                class="btn-secondary"
-                                disabled>
-
-                                <i data-lucide="arrow-right" class="size-5"></i>
-                                السابق
-
-                            </button>
-
-                            <span id="report-step-counter" class="text-sm text-muted">
-                                1 / 4
-                            </span>
-
-                            <button
-                                id="report-next"
-                                type="button"
-                                class="btn-primary">
-
-                                التالي
-                                <i data-lucide="arrow-left" class="size-5"></i>
-
-                            </button>
-
-                            <button
-                                id="report-submit"
-                                type="submit"
-                                class="btn-primary"
-                                hidden>
-
-                                <i data-lucide="send" class="size-5"></i>
-
-                                <span>إرسال البلاغ</span>
-
-                            </button>
-
+                        <label for="report-landmark">{{ $labels['landmark'] }} <span class="report-optional">{{ __('bite.optional') }}</span></label>
+                        <input id="report-landmark" name="landmark" type="text" class="form-input" maxlength="255" placeholder="{{ __('bite.near') }}">
+                        <p class="report-field-error" data-error-for="landmark" role="alert" hidden></p>
+                        <h3>{{ __('bite.pin') }} <span class="report-optional">{{ __('bite.optional') }}</span></h3>
+                        <p>{{ __('sighting.pin_hint') }}</p>
+                        <p id="sighting-loading" role="status" hidden>{{ __('bite.loading') }}</p>
+                        <div id="report-map" class="report-map"></div>
+                        <div class="mt-4 flex flex-wrap gap-3">
+                            <button id="report-locate" type="button" class="btn-primary"><i data-lucide="locate-fixed"></i>{{ __('bite.locate') }}</button>
+                            <button id="report-clear-location" type="button" class="btn-secondary" disabled><i data-lucide="trash-2"></i>{{ __('bite.clear') }}</button>
                         </div>
-
-                    </form>
-
-                </div>
-
-                {{-- Sidebar --}}
-
-                <aside class="report-sidebar">
-
-                    <div class="report-guide-card">
-
-                        <span class="icon-box">
-                            <i data-lucide="shield-check" class="size-6"></i>
-                        </span>
-
-                        <h2 class="mt-5 text-xl font-bold">
-                            قبل تقديم البلاغ
-                        </h2>
-
-                        <div class="mt-6 space-y-5">
-
-                            @foreach([
-                                [
-                                    'shield-check',
-                                    'حافظ على سلامتك',
-                                    'لا تقترب من الكائن أو تحاول الإمساك به.'
-                                ],
-                                [
-                                    'camera',
-                                    'التقط صورة آمنة',
-                                    'استخدم صورة موجودة لديك أو التقطها من مسافة آمنة.'
-                                ],
-                                [
-                                    'map-pin',
-                                    'حدد موقع المشاهدة',
-                                    'أدخل المعلومات الجغرافية بدقة قدر الإمكان.'
-                                ],
-                                [
-                                    'clipboard-check',
-                                    'راجع المعلومات',
-                                    'تأكد من التفاصيل قبل إرسال البلاغ.'
-                                ]
-                            ] as [$icon, $title, $description])
-
-                                <div class="flex items-start gap-3">
-
-                                    <span class="report-guide-icon">
-                                        <i data-lucide="{{ $icon }}"
-                                            class="size-5"></i>
-                                    </span>
-
-                                    <div>
-
-                                        <h3 class="text-sm font-bold">
-                                            {{ $title }}
-                                        </h3>
-
-                                        <p class="mt-1 text-xs leading-loose text-muted">
-                                            {{ $description }}
-                                        </p>
-
-                                    </div>
-
+                        <div class="report-coordinate-grid" aria-live="polite">
+                            @foreach(['latitude','longitude'] as $axis)
+                                <div class="report-coordinate">
+                                    <span>{{ $labels[$axis] }}</span>
+                                    <strong id="report-{{ $axis }}-display" dir="ltr">—</strong>
+                                    <input id="report-{{ $axis }}" name="{{ $axis }}" type="hidden">
+                                    <p class="report-field-error" data-error-for="{{ $axis }}" role="alert" hidden></p>
                                 </div>
-
                             @endforeach
-
                         </div>
+                        <p id="report-map-error" class="report-field-error" role="alert" hidden></p>
+                        <p class="report-field-hint">{{ __('bite.map_privacy') }}</p>
+                    </section>
 
+                    <section class="report-form-card" data-report-step="3" hidden>
+                        <h2 tabindex="-1"><i data-lucide="clipboard-check"></i>{{ __('sighting.review') }}</h2>
+                        <p>{{ __('bite.verify') }}</p>
+                        <label for="report-observed-at">{{ $labels['observed_at'] }} <span class="report-optional">{{ __('bite.optional') }}</span></label>
+                        <input id="report-observed-at" name="observed_at" type="datetime-local" dir="ltr" class="form-input">
+                        <p class="report-field-error" data-error-for="observed_at" role="alert" hidden></p>
+                        <label for="report-description">{{ $labels['description'] }} <span class="text-danger">*</span></label>
+                        <textarea id="report-description" name="description" rows="4" maxlength="10000" class="form-input resize-y"
+                                  placeholder="{{ __('sighting.describe') }}" required></textarea>
+                        <div class="mt-2 flex justify-between gap-3 text-sm text-muted">
+                            <p>{{ __('sighting.avoid') }}</p>
+                            <span id="report-description-count" dir="ltr" class="shrink-0">0 / 10000</span>
+                        </div>
+                        <p class="report-field-error" data-error-for="description" role="alert" hidden></p>
+                        <h3>{{ __('bite.summary') }}</h3>
+                        @foreach([['creature_type','quantity'], ['image','observed_at'], ['governorate','area','landmark','location'], ['description']] as $group)
+                            <dl class="bite-group">
+                                @foreach($group as $field)
+                                    <div>
+                                        <dt>{{ $labels[$field] }}</dt>
+                                        <dd dir="auto" data-review="{{ $field }}">—</dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                        @endforeach
+                        <label class="report-confirmation">
+                            <input id="report-confirmation" type="checkbox" required>
+                            <span>{{ __('sighting.confirm') }}</span>
+                        </label>
+                    </section>
+
+                    <div id="report-error" class="report-error" role="alert" hidden></div>
+                    <div class="report-form-navigation">
+                        <button id="report-prev" type="button" class="btn-secondary" disabled><i data-lucide="arrow-right"></i>{{ __('bite.prev') }}</button>
+                        <span id="report-step-counter" dir="ltr" aria-live="polite">1 / 4</span>
+                        <button id="report-next" type="button" class="btn-primary">{{ __('bite.next') }}<i data-lucide="arrow-left"></i></button>
+                        <button id="report-submit" type="submit" class="btn-primary" hidden><i data-lucide="send"></i><span>{{ __('bite.messages.submit') }}</span></button>
                     </div>
-
-                    <div class="reports-safety-notice">
-
-                        <i data-lucide="shield-alert"
-                            class="size-6 shrink-0"></i>
-
+                </form>
+            </div>
+            <aside class="report-sidebar">
+                <h2><i data-lucide="shield-check"></i>{{ __('bite.before') }}</h2>
+                <div class="bite-guide sighting-guide">
+                    @foreach(__('sighting.guide') as $icon => [$title, $description])
                         <div>
-
-                            <h3 class="font-bold text-inherit">
-                                تنبيه مهم
-                            </h3>
-
-                            <p class="mt-2 text-xs leading-loose">
-                                WildGuard ليس خدمة طوارئ.
-                                لا تعرض نفسك للخطر من أجل تقديم البلاغ.
-                            </p>
-
+                            <i data-lucide="{{ $icon }}"></i>
+                            <div>
+                                <h3>{{ $title }}</h3>
+                                <p>{{ $description }}</p>
+                            </div>
                         </div>
-
-                    </div>
-
-                </aside>
-
-            </div>
-
-            {{-- Success State --}}
-
-            <div id="report-success" class="report-success" hidden>
-
-                <span class="report-success-icon">
-                    <i data-lucide="check-circle" class="size-12"></i>
-                </span>
-
-                <h2 class="mt-6 text-3xl font-bold">
-                    تم تقديم البلاغ بنجاح!
-                </h2>
-
-                <p class="mx-auto mt-4 max-w-lg leading-loose text-muted">
-                    شكرًا لمساهمتك في حماية المجتمع والحياة البرية.
-                    سيتم مراجعة البلاغ من قبل إدارة WildGuard.
-                </p>
-
-                <div class="report-success-reference">
-
-                    <span class="text-sm text-muted">
-                        رقم البلاغ
-                    </span>
-
-                    <strong id="report-reference"
-                        class="font-english text-2xl"></strong>
-
+                    @endforeach
                 </div>
-
-                <div class="mt-7 flex flex-wrap justify-center gap-3">
-
-                    <a id="report-details-link" class="btn-primary">
-                        عرض تفاصيل البلاغ
-                    </a>
-
-                    <a href="{{ route('user.reports.history') }}"
-                        class="btn-secondary">
-
-                        بلاغاتي السابقة
-
-                    </a>
-
-                    <a href="{{ route('user.reports.index') }}"
-                        class="btn-secondary">
-
-                        العودة إلى البلاغات
-
-                    </a>
-
-                </div>
-
-            </div>
-
+                <p class="sighting-reminder">{{ __('sighting.reminder') }}</p>
+                <img src="{{ $images }}/reports/field-observer.webp" alt="" loading="lazy">
+            </aside>
         </div>
-
-    </section>
-
+        <div id="report-success" class="report-success" tabindex="-1" hidden>
+            <span class="report-success-icon"><i data-lucide="check-circle" class="size-12"></i></span>
+            <h2 class="mt-4 text-2xl font-bold">{{ __('sighting.success') }}</h2>
+            <p class="mx-auto mt-3 max-w-lg text-muted">{{ __('sighting.pending') }}</p>
+            <div class="report-success-reference">
+                <span>{{ __('bite.reference') }}</span>
+                <strong id="report-reference" dir="ltr" class="font-english text-2xl"></strong>
+            </div>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <a id="report-details-link" class="btn-primary">{{ __('bite.details') }}</a>
+                <a href="{{ route('user.reports.history') }}" class="btn-secondary">{{ __('bite.history') }}</a>
+                <a href="{{ route('user.reports.index') }}" class="btn-secondary">{{ __('bite.back') }}</a>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')

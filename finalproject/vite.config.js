@@ -58,6 +58,7 @@ export default defineConfig({
                 'resources/js/user/encyclopedia/index.js',
                 'resources/js/user/encyclopedia/show.js',
                 'resources/js/user/identification.js',
+                'resources/js/user/reports/index.js',
                 'resources/js/user/reports/creature.js',
                 'resources/js/user/reports/bite.js',
                 'resources/js/user/reports/history.js',

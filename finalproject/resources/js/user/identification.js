@@ -1,21 +1,16 @@
-
 import api from './api';
 import {
-    createIcons, ScanLine, ImagePlus, Upload, Camera, X,
-    Sparkles, Focus, Sun, ShieldCheck, LockKeyhole,
-    RefreshCw, Database, BookOpen, Trees, Activity,
-    Globe, ShieldAlert, Link
+    createIcons, ScanLine, ImagePlus, Upload, Camera, X, Sparkles, Focus, Sun,
+    ShieldCheck, LockKeyhole, RefreshCw, BookOpen, ShieldAlert, MapPin, ChevronDown, CircleCheck
 } from 'lucide';
 
-createIcons({
-    icons: {
-        ScanLine, ImagePlus, Upload, Camera, X,
-        Sparkles, Focus, Sun, ShieldCheck, LockKeyhole,
-        RefreshCw, Database, BookOpen, Trees, Activity,
-        Globe, ShieldAlert, Link
-    }
-});
+createIcons({ icons: {
+    ScanLine, ImagePlus, Upload, Camera, X, Sparkles, Focus, Sun, ShieldCheck,
+    LockKeyhole, RefreshCw, BookOpen, ShieldAlert, MapPin, ChevronDown, CircleCheck
+} });
 
+const english = document.documentElement.lang === 'en';
+const t = (ar, en) => english ? en : ar;
 const $ = id => document.getElementById(id);
 
 const MAX_SIZE = 5 * 1024 * 1024;
@@ -29,20 +24,27 @@ const allowedTypes = [
 ];
 
 const rankLabels = {
-    species: 'النوع',
-    genus: 'الجنس',
-    family: 'الفصيلة',
-    order: 'الرتبة',
-    class: 'الطائفة',
-    phylum: 'الشعبة'
+    species: t('النوع', 'Species'),
+    genus: t('الجنس', 'Genus'),
+    family: t('الفصيلة', 'Family'),
+    order: t('الرتبة', 'Order'),
+    class: t('الطائفة', 'Class'),
+    phylum: t('الشعبة', 'Phylum')
 };
 
 const verificationLabels = {
-    verified: 'تمت مطابقة الاسم العلمي عبر GBIF، وليس تأكيد هوية الكائن في الصورة.',
-    approximate: 'تم العثور على مطابقة تصنيفية تقريبية تحتاج إلى مراجعة.',
-    not_found: 'لم يتم العثور على مطابقة للاسم العلمي.',
-    unavailable: 'خدمة التحقق العلمي غير متاحة حاليًا.',
-    skipped: 'لا يوجد اسم علمي للتحقق منه.'
+    verified: t('طابق GBIF الاسم العلمي فقط. لا تؤكد المطابقة هوية الكائن في الصورة.', 'GBIF matched the scientific name. The animal’s identity remains uncertain.'),
+    approximate: t('المطابقة التصنيفية تقريبية وتحتاج إلى مراجعة.', 'The approximate taxonomic match needs review.'),
+    not_found: t('لم يُعثر على مطابقة للاسم العلمي.', 'No scientific name match was found.'),
+    unavailable: t('خدمة التحقق العلمي غير متاحة حاليًا.', 'Name verification is temporarily unavailable.'),
+    skipped: t('لا يوجد اسم علمي للتحقق منه.', 'No scientific name was available to check.')
+};
+
+const risks = {
+    low: t('خطورة منخفضة', 'Low risk'),
+    medium: t('خطورة متوسطة', 'Medium risk'),
+    high: t('خطورة عالية', 'High risk'),
+    critical: t('خطورة حرجة', 'Critical risk')
 };
 
 let selectedImage = null;
@@ -76,6 +78,7 @@ function clearError() {
 function updateControls() {
     const busy = loading || processing;
 
+    $('change-image').disabled = busy;
     $('browse-image').disabled = busy;
     $('capture-image').disabled = busy;
     $('remove-image').disabled = busy;
@@ -85,7 +88,8 @@ function updateControls() {
     $('identify-guest').hidden = isLoggedIn();
 }
 
-// Image Processing
+// Only show messages authored for this form.
+class ImageValidationError extends Error {}
 async function compressImage(file) {
     const url = URL.createObjectURL(file);
 
@@ -93,14 +97,18 @@ async function compressImage(file) {
         const image = new Image();
         image.src = url;
 
-        await image.decode();
+        try {
+            await image.decode();
+        } catch {
+            throw new ImageValidationError(t('ملف الصورة تالف أو غير قابل للقراءة.', 'This image is damaged or unreadable.'));
+        }
 
         if (image.width < 150 || image.height < 150) {
-            throw new Error('أبعاد الصورة صغيرة جدًا.');
+            throw new ImageValidationError(t('يجب ألا يقل كل بُعد عن 150 بكسل.', 'Each side must be at least 150 pixels.'));
         }
 
         if (image.width * image.height > 40000000) {
-            throw new Error('أبعاد الصورة كبيرة جدًا.');
+            throw new ImageValidationError(t('أبعاد الصورة كبيرة جدًا.', 'The photo exceeds 40 megapixels.'));
         }
 
         const scale = Math.min(
@@ -113,13 +121,13 @@ async function compressImage(file) {
         canvas.height = Math.round(image.height * scale);
 
         if (canvas.width < 150 || canvas.height < 150) {
-            throw new Error('نسبة أبعاد الصورة غير مناسبة للتحليل.');
+            throw new ImageValidationError(t('نسبة أبعاد الصورة غير مناسبة للتحليل.', 'This aspect ratio is too narrow for analysis.'));
         }
 
         const context = canvas.getContext('2d');
 
         if (!context) {
-            throw new Error('تعذر معالجة الصورة.');
+            throw new ImageValidationError(t('تعذر معالجة الصورة.', 'Could not process this image.'));
         }
 
         context.fillStyle = '#ffffff';
@@ -141,7 +149,7 @@ async function compressImage(file) {
         canvas.height = 0;
 
         if (!blob || blob.size > MAX_SIZE) {
-            throw new Error('تعذر ضغط الصورة إلى الحجم المطلوب.');
+            throw new ImageValidationError(t('تعذر ضغط الصورة إلى الحجم المطلوب.', 'Could not compress this photo to 5 MB.'));
         }
 
         return new File([blob], 'wildguard-image.jpg', {
@@ -154,17 +162,21 @@ async function compressImage(file) {
 }
 
 async function selectImage(file) {
-    if (!file || loading || processing) return;
+    if (loading || processing) return;
+    if (!file) {
+        showError(t('يرجى اختيار صورة.', 'Choose an image first.'));
+        return;
+    }
 
     clearError();
 
     if (!allowedTypes.includes(file.type)) {
-        showError('يرجى اختيار صورة بصيغة JPG أو PNG أو WEBP.');
+        showError(t('يرجى اختيار صورة بصيغة JPG أو PNG أو WEBP.', 'Choose a JPG, PNG or WebP image.'));
         return;
     }
 
     if (file.size > MAX_INPUT_SIZE) {
-        showError('يجب ألا يتجاوز حجم الصورة الأصلية 20 ميجابايت.');
+        showError(t('يجب ألا يتجاوز حجم الصورة الأصلية 20 ميجابايت.', 'Choose a file of 20 MB or less.'));
         return;
     }
 
@@ -181,10 +193,14 @@ async function selectImage(file) {
         selectedImage = compressed;
         previewUrl = URL.createObjectURL(compressed);
 
+        setText('image-name', file.name);
+        document.querySelector('#analyze-button span').textContent = t('تحليل الصورة', 'Analyze Image');
         $('image-preview').src = previewUrl;
         $('preview-wrapper').hidden = false;
         $('drop-zone').hidden = true;
         $('identify-result').hidden = true;
+        $('preview-wrapper').focus({ preventScroll: true });
+        $('preview-wrapper').scrollIntoView({ block: 'nearest' });
 
         setText(
             'image-size',
@@ -192,7 +208,7 @@ async function selectImage(file) {
         );
 
     } catch (error) {
-        showError(error.message || 'تعذر قراءة الصورة.');
+        showError(error instanceof ImageValidationError ? error.message : t('تعذر قراءة الصورة.', 'Could not read this photo.'));
     } finally {
         processing = false;
         updateControls();
@@ -202,6 +218,7 @@ async function selectImage(file) {
 function resetImage() {
     if (loading || processing) return;
 
+    $('id-entry').hidden = false;
     $('image-preview').removeAttribute('src');
     $('result-image').removeAttribute('src');
 
@@ -237,7 +254,11 @@ $('capture-image').addEventListener('click', () =>
     });
 });
 
-$('remove-image').addEventListener('click', resetImage);
+$('change-image').addEventListener('click', () => $('image-input').click());
+$('remove-image').addEventListener('click', () => {
+    resetImage();
+    $('browse-image').focus();
+});
 
 // Drag & Drop
 const dropZone = $('drop-zone');
@@ -286,13 +307,13 @@ function renderList(id, items = []) {
 function renderAlternatives(items = []) {
     const alternatives = Array.isArray(items) ? items : [];
 
-    const cards = alternatives.map(item => {
+    const cards = alternatives.filter(item => item && (item.common_name || item.scientific_name)).map(item => {
         const card = createElement('div', 'alternative-item');
 
         const name = createElement(
             'h4',
             'font-semibold',
-            item.common_name || item.scientific_name || 'احتمال آخر'
+            item.common_name || item.scientific_name || t('احتمال آخر', 'Another possibility')
         );
 
         const scientificName = createElement(
@@ -319,6 +340,7 @@ function renderAlternatives(items = []) {
 }
 
 function safeUrl(value, localOnly = false) {
+    if (typeof value !== 'string' || !value.trim()) return null;
     try {
         const url = new URL(value, window.location.origin);
 
@@ -347,7 +369,7 @@ function renderSources(sources = []) {
     const seen = new Set();
 
     for (const source of sources) {
-        const url = safeUrl(source.url);
+        const url = safeUrl(source?.url);
 
         if (!url || seen.has(url)) continue;
 
@@ -356,7 +378,7 @@ function renderSources(sources = []) {
         const link = createElement(
             'a',
             'source-link',
-            source.name || 'عرض المصدر'
+            source.name || t('عرض المصدر', 'View source')
         );
 
         link.href = url;
@@ -372,9 +394,6 @@ function renderSources(sources = []) {
 
 // Grounding
 function renderResearch(research) {
-    $('research-summary').replaceChildren();
-    $('research-entry-point').replaceChildren();
-    $('research-entry-point').hidden = true;
     $('result-research').hidden = true;
 
     if (!research || research.status === 'skipped') return [];
@@ -384,7 +403,7 @@ function renderResearch(research) {
     if (research.status !== 'grounded') {
         setText(
             'research-status',
-            'لم تتوفر معلومات خارجية مدعومة بالمصادر حاليًا.'
+            t('لم تتوفر معلومات خارجية مدعومة بالمصادر حاليًا.', 'No external sources are available.')
         );
 
         return [];
@@ -394,7 +413,7 @@ function renderResearch(research) {
     // citation and search suggestion rendering is implemented.
     setText(
         'research-status',
-        'عرض نتائج البحث الخارجي غير متاح حاليًا.'
+        t('عرض نتائج البحث الخارجي غير متاح حاليًا.', 'External search results are currently unavailable.')
     );
 
     return [];
@@ -403,7 +422,7 @@ function renderResearch(research) {
 function renderResult(data) {
     const identification = data.identification || {};
     const verification = data.verification || {};
-    const localSpecies = data.local_species;
+    const localSpecies = data.status === 'identified' ? data.local_species : null;
     const status = data.status;
 
     const hasIdentification = ['identified', 'uncertain'].includes(status);
@@ -413,29 +432,39 @@ function renderResult(data) {
     let name;
 
     if (status === 'no_animal') {
-        statusText = 'لم يتم العثور على كائن';
+        statusText = t('لم يتم العثور على كائن', 'No animal detected');
         statusClass = 'result-status-uncertain';
-        name = 'لا يظهر حيوان في الصورة';
+        name = t('لا يظهر حيوان في الصورة', 'Try an existing photo with a visible animal.');
 
     } else if (status === 'invalid_image') {
-        statusText = 'الصورة غير مناسبة للتحليل';
+        statusText = t('الصورة غير مناسبة للتحليل', 'Unsuitable image');
         statusClass = 'result-status-uncertain';
-        name = 'تعذر تحليل الصورة بوضوح';
+        name = t('تعذر تحليل الصورة بوضوح', 'Choose a clearer existing photo.');
 
     } else if (status === 'uncertain') {
-        statusText = 'التعرف غير مؤكد';
+        statusText = t('التعرف غير مؤكد', 'Uncertain identification');
         statusClass = 'result-status-uncertain';
-        name = identification.common_name || 'كائن غير محدد';
+        name = identification.common_name || t('كائن غير محدد', 'Unknown animal');
 
     } else if (localSpecies) {
-        statusText = 'تطابق محتمل مع كائن في الموسوعة';
+        statusText = t('تطابق محتمل مع كائن في الموسوعة', 'Possible encyclopedia match');
         statusClass = 'result-status-local';
         name = localSpecies.name;
 
     } else {
-        statusText = 'تعرف محتمل خارج الموسوعة';
+        statusText = t('تعرف محتمل خارج الموسوعة', 'Possible match outside the encyclopedia');
         statusClass = 'result-status-external';
-        name = identification.common_name || 'كائن محتمل';
+        name = identification.common_name || t('كائن محتمل', 'Possible animal');
+    }
+
+    $('possible-label').hidden = !hasIdentification;
+    const risk = localSpecies?.danger_level;
+    $('risk').removeAttribute('class');
+    if (Object.hasOwn(risks, risk)) {
+        $('risk').classList.add('danger-' + risk);
+        setText('risk-label', t('تصنيف الموسوعة للنوع المحتمل — ', 'Encyclopedia risk for the possible match — ') + risks[risk]);
+    } else {
+        setText('risk-label', t('مستوى الخطورة غير معروف. حافظ على مسافة آمنة.', 'Risk is unknown. Keep a safe distance.'));
     }
 
     $('result-status').className = `result-status ${statusClass}`;
@@ -449,45 +478,25 @@ function renderResult(data) {
         hasIdentification ? identification.scientific_name : ''
     );
 
-    setText(
-        'result-category',
-        hasIdentification
-            ? localSpecies?.category?.name || identification.category || 'غير محدد'
-            : 'غير محدد'
-    );
-
-    setText(
-        'result-rank',
-        hasIdentification
-            ? rankLabels[identification.taxonomic_rank] || 'غير محدد'
-            : 'غير محدد'
-    );
-
-    setText(
-        'result-verification-text',
-        verificationLabels[verification.status] ||
-        'لم يتم التحقق من الاسم العلمي.'
-    );
-
+    const category = localSpecies?.category?.name || identification.category;
+    const rank = Object.hasOwn(rankLabels, identification.taxonomic_rank) ? rankLabels[identification.taxonomic_rank] : null;
+    setText('result-category', hasIdentification && category ? t('الفئة — ', 'Category — ') + category : '');
+    setText('result-rank', hasIdentification && rank ? t('المرتبة التصنيفية — ', 'Taxonomic rank — ') + rank : '');
+    setText('result-verification-text', hasIdentification ? verificationLabels[verification.status] : '');
     setText('result-uncertainty', identification.uncertainty);
     $('result-uncertainty').hidden = !identification.uncertainty;
 
     setText('result-disclaimer', data.disclaimer);
 
     const articleLink = $('local-article-link');
-    const articleUrl = localSpecies?.details_url
-        ? safeUrl(localSpecies.details_url, true)
-        : null;
-
-    articleLink.hidden = !articleUrl;
+    const articleUrl = safeUrl(localSpecies?.details_url, true);
+    const showArticle = localSpecies?.has_article === true && localSpecies.slug && articleUrl &&
+        new URL(articleUrl).pathname === '/encyclopedia/' + encodeURIComponent(localSpecies.slug);
+    articleLink.hidden = !showArticle;
     articleLink.removeAttribute('href');
-
-    if (articleUrl) {
+    if (showArticle) {
         articleLink.href = articleUrl;
-
-        articleLink.lastChild.textContent = localSpecies.has_article
-            ? ' قراءة المقال العلمي'
-            : ' عرض معلومات الكائن';
+        articleLink.textContent = t('عرض المقال العلمي الكامل', 'View Scientific Article');
     }
 
     renderTextField('result-description', identification.description);
@@ -515,7 +524,9 @@ function renderResult(data) {
         ...researchSources
     ]);
 
+    $('id-entry').hidden = true;
     $('identify-result').hidden = false;
+    $('result-heading').focus({ preventScroll: true });
 
     $('identify-result').scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -527,10 +538,14 @@ function renderResult(data) {
 $('identify-form').addEventListener('submit', async event => {
     event.preventDefault();
 
-    if (loading || processing || !selectedImage) return;
+    if (loading || processing) return;
+    if (!selectedImage) {
+        showError(t('يرجى اختيار صورة.', 'Choose an image first.'));
+        return;
+    }
 
     if (!isLoggedIn()) {
-        showError('يرجى تسجيل الدخول أولًا.');
+        showError(t('يرجى تسجيل الدخول أولًا.', 'Sign in first.'));
         return;
     }
 
@@ -540,8 +555,10 @@ $('identify-form').addEventListener('submit', async event => {
     updateControls();
 
     $('identify-result').hidden = true;
+    $('preview-actions').hidden = true;
+    $('scan-overlay').hidden = false;
     $('identify-loading').hidden = false;
-    $('identify-form').setAttribute('aria-busy', 'true');
+    $('preview-wrapper').setAttribute('aria-busy', 'true');
 
     const formData = new FormData();
     formData.append('image', selectedImage);
@@ -551,7 +568,9 @@ $('identify-form').addEventListener('submit', async event => {
             timeout: 90000
         });
 
-        if (!response.data.success || !response.data.data?.identification) {
+        if (!response.data.success || !response.data.data?.identification ||
+            typeof response.data.data.identification !== 'object' ||
+            !['identified', 'uncertain', 'no_animal', 'invalid_image'].includes(response.data.data.status)) {
             throw new Error('Invalid response');
         }
 
@@ -560,28 +579,32 @@ $('identify-form').addEventListener('submit', async event => {
     } catch (error) {
         const status = error.response?.status;
 
-        if (status === 422) {
+        document.querySelector('#analyze-button span').textContent = t('إعادة التحليل', 'Retry Analysis');
+        if (error.code === 'ERR_NETWORK') {
+            showError(t('تعذر الاتصال بالخدمة. تحقق من اتصالك وأعد المحاولة.', 'Check your connection and retry.'));
+        } else if (status === 422) {
             showError(
-                error.response.data.errors?.image?.[0] ||
-                'الصورة المرفقة غير صالحة.'
+                t('الصورة المرفقة غير صالحة.', 'Invalid image. Check the format and dimensions.')
             );
         } else if (status === 429) {
-            showError('لقد تجاوزت الحد المسموح للتحليل، حاول لاحقًا.');
+            showError(t('لقد تجاوزت الحد المسموح للتحليل، حاول لاحقًا.', 'Analysis limit reached. Try again later.'));
         } else if (status === 401) {
-            showError('يرجى تسجيل الدخول مجددًا.');
+            showError(t('يرجى تسجيل الدخول مجددًا.', 'Sign in again.'));
         } else if (status === 413) {
-            showError('حجم الصورة أكبر من الحد المسموح.');
+            showError(t('حجم الصورة أكبر من الحد المسموح.', 'The upload exceeds the size limit.'));
         } else if (error.code === 'ECONNABORTED') {
-            showError('استغرقت عملية التحليل وقتًا طويلًا. تحقق من الاتصال.');
+            showError(t('استغرقت عملية التحليل وقتًا طويلًا. تحقق من الاتصال.', 'Analysis timed out. Check your connection and retry.'));
         } else {
-            showError('تعذر تحليل الصورة حاليًا، يرجى المحاولة مرة أخرى.');
+            showError(t('تعذر تحليل الصورة حاليًا، يرجى المحاولة مرة أخرى.', 'Analysis is unavailable. Please try again later.'));
         }
 
     } finally {
         loading = false;
 
+        $('preview-actions').hidden = false;
+        $('scan-overlay').hidden = true;
         $('identify-loading').hidden = true;
-        $('identify-form').setAttribute('aria-busy', 'false');
+        $('preview-wrapper').setAttribute('aria-busy', 'false');
 
         updateControls();
     }
@@ -590,6 +613,7 @@ $('identify-form').addEventListener('submit', async event => {
 $('analyze-again').addEventListener('click', () => {
     resetImage();
 
+    $('browse-image').focus({ preventScroll: true });
     $('identify-form').scrollIntoView({
         behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
             ? 'instant' : 'smooth'
@@ -597,3 +621,46 @@ $('analyze-again').addEventListener('click', () => {
 });
 
 updateControls();
+
+
+document.querySelector('a[href="#studio"]').addEventListener('click', event => {
+    event.preventDefault();
+    $('studio').focus({ preventScroll: true });
+    $('studio').scrollIntoView({
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    });
+});
+
+for (const button of document.querySelectorAll('.id-question button')) {
+    button.addEventListener('click', () => {
+        const expanded = button.getAttribute('aria-expanded') === 'true';
+        button.setAttribute('aria-expanded', String(!expanded));
+        $(button.getAttribute('aria-controls')).inert = expanded;
+    });
+}
+
+if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('id-visible');
+            observer.unobserve(entry.target);
+        }
+    });
+    document.querySelectorAll('.id-section').forEach(section => observer.observe(section));
+}
+
+// The general encyclopedia link remains usable when the category list is unavailable.
+async function linkCategories() {
+    try {
+        const { data } = await api.get('/species-categories', { params: { per_page: 100 } });
+        for (const link of document.querySelectorAll('.id-wildlife')) {
+            const category = data.data.data.find(item => item.slug === link.dataset.category);
+            if (category) link.search = new URLSearchParams({ category_id: category.id });
+        }
+    } catch {
+        // Keep the shared destination.
+    }
+}
+
+linkCategories();

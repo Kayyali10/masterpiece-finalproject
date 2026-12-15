@@ -1,325 +1,145 @@
-
 @extends('user.layouts.app')
 
-@section('title', 'نظام البلاغات')
-
-@section('description', 'ساهم في توثيق مشاهدات الكائنات البرية وحالات اللدغ واللسع في الأردن.')
+@section('title', __('navigation.reports'))
+@section('description', __('reports.intro'))
 
 @push('styles')
     @vite('resources/css/user/reports.css')
 @endpush
 
 @section('content')
-
-    <section class="reports-hero">
-        <div class="site-container text-center">
-
-            <span class="reports-hero-icon">
-                <i data-lucide="clipboard-list" class="size-10"></i>
-            </span>
-
-            <p class="mt-5 font-english font-semibold text-[#19D39A]">
-                WildGuard Reporting System
-            </p>
-
-            <h1 class="mt-4 text-4xl font-extrabold text-white md:text-6xl">
-                بلاغك يصنع الفرق
-            </h1>
-
-            <p class="mx-auto mt-5 max-w-2xl leading-loose text-[#DFF9F0]">
-                ساهم معنا في توثيق الحياة البرية وفهم انتشار الكائنات
-                وتعزيز سلامة المجتمع في الأردن.
-            </p>
-
-        </div>
-    </section>
-
-    <section class="site-section">
-        <div class="site-container">
-
-            <div class="section-header">
-                <span class="section-eyebrow">
-                    شارك في حماية المجتمع
-                </span>
-
-                <h2 class="section-title">
-                    اختر نوع البلاغ
-                </h2>
-
-                <p class="section-description">
-                    اختر نوع البلاغ المناسب وشاركنا تفاصيل المشاهدة أو الحادثة.
-                </p>
-            </div>
-
-            <div class="reports-types-grid">
-
-                {{-- Creature Report --}}
-
-                <article class="report-type-card">
-
-                    <div class="report-type-image">
-
-                        <img
-                            src="{{ asset('assets/user/images/reports/creature-report.png') }}"
-                            alt="كائن بري في بيئته الطبيعية"
-                            width="800"
-                            height="450"
-                            loading="lazy">
-
-                        <span class="report-type-tag">
-                            <i data-lucide="binoculars" class="size-4"></i>
-                            Wildlife Observation
-                        </span>
-
-                    </div>
-
-                    <div class="report-type-content">
-
-                        <span class="report-type-icon">
-                            <i data-lucide="map-pin" class="size-7"></i>
-                        </span>
-
-                        <h3 class="mt-5 text-2xl font-bold">
-                            الإبلاغ عن مشاهدة كائن
-                        </h3>
-
-                        <p class="mt-3 leading-loose text-muted">
-                            شاهدت أفعى أو عقربًا أو عنكبوتًا أو كائنًا بريًا؟
-                            ساعدنا في توثيق المشاهدة وموقعها.
-                        </p>
-
-                        <ul class="report-type-features">
-
-                            <li>
-                                <i data-lucide="check-circle" class="size-4"></i>
-                                تحديد نوع الكائن وعدده
-                            </li>
-
-                            <li>
-                                <i data-lucide="check-circle" class="size-4"></i>
-                                إضافة صورة للمشاهدة
-                            </li>
-
-                            <li>
-                                <i data-lucide="check-circle" class="size-4"></i>
-                                تحديد الموقع الجغرافي
-                            </li>
-
-                            <li>
-                                <i data-lucide="check-circle" class="size-4"></i>
-                                إمكانية الاستعانة بالتعرف الذكي
-                            </li>
-
-                        </ul>
-
-                        <a href="{{ route('user.reports.creature') }}"
-                            class="btn-primary mt-auto w-full">
-
-                            تقديم بلاغ مشاهدة
-
-                            <i data-lucide="arrow-left" class="size-5"></i>
-
+    @php
+        $images = asset('assets/user/images/reports');
+        $history = route('user.reports.history');
+        $cards = [
+            ['bite', 'heart-pulse', 'first-aid', route('user.reports.bite')],
+            ['creature', 'binoculars', 'sighting', route('user.reports.creature')],
+        ];
+        $stepIcons = ['clipboard-list', 'notebook-pen', 'send', 'history'];
+    @endphp
+    <div class="report-center">
+        <section class="report-cover" aria-labelledby="center-title">
+            <img class="report-observer" src="{{ $images }}/field-observer.webp"
+                 width="1600" height="1071" fetchpriority="high" alt="{{ __('reports.observer') }}">
+            <div class="site-container">
+                <div class="report-lead">
+                    <span class="report-kicker"><i data-lucide="map-pin"></i>{{ __('reports.center') }}</span>
+                    <h1 id="center-title">{{ __('reports.title') }} <em>{{ __('reports.highlight') }}</em></h1>
+                    <p>{{ __('reports.intro') }}</p>
+                    <div class="report-actions">
+                        <a href="#report-choices" class="btn-accent">
+                            <i data-lucide="clipboard-list"></i>{{ __('reports.start') }}
                         </a>
-
-                    </div>
-
-                </article>
-
-                {{-- Bite Report --}}
-
-                <article class="report-type-card">
-
-                    <div class="report-type-image">
-
-                        <img
-                            src="{{ asset('assets/user/images/reports/bite-report.png') }}"
-                            alt="معدات الإسعافات الأولية"
-                            width="800"
-                            height="450"
-                            loading="lazy">
-
-                        <span class="report-type-tag">
-                            <i data-lucide="heart-pulse" class="size-4"></i>
-                            Bite & Sting Report
-                        </span>
-
-                    </div>
-
-                    <div class="report-type-content">
-
-                        <span class="report-type-icon report-type-icon-bite">
-                            <i data-lucide="heart-pulse" class="size-7"></i>
-                        </span>
-
-                        <h3 class="mt-5 text-2xl font-bold">
-                            الإبلاغ عن حالة لدغ
-                        </h3>
-
-                        <p class="mt-3 leading-loose text-muted">
-                            ساهم في توثيق حالات اللدغ واللسع والمعلومات
-                            المتعلقة بها لتعزيز التوعية والسلامة المجتمعية.
-                        </p>
-
-                        <ul class="report-type-features">
-
-                            <li>
-                                <i data-lucide="check-circle" class="size-4"></i>
-                                تسجيل معلومات الحادثة
-                            </li>
-
-                            <li>
-                                <i data-lucide="check-circle" class="size-4"></i>
-                                توثيق الأعراض والرعاية الطبية
-                            </li>
-
-                            <li>
-                                <i data-lucide="check-circle" class="size-4"></i>
-                                تحديد مكان وتاريخ الحادثة
-                            </li>
-
-                            <li>
-                                <i data-lucide="check-circle" class="size-4"></i>
-                                حماية خصوصية صور الإصابة
-                            </li>
-
-                        </ul>
-
-                        <a href="{{ route('user.reports.bite') }}"
-                            class="btn-primary mt-auto w-full">
-
-                            تقديم بلاغ لدغ
-
-                            <i data-lucide="arrow-left" class="size-5"></i>
-
+                        <a href="{{ $history }}" class="btn-secondary">
+                            <i data-lucide="history"></i>{{ __('navigation.my_reports') }}
                         </a>
-
                     </div>
-
-                </article>
-
-            </div>
-
-            {{-- My Reports --}}
-
-            <a href="{{ route('user.reports.history') }}"
-                class="reports-history-card">
-
-                <span class="reports-history-icon">
-                    <i data-lucide="history" class="size-8"></i>
-                </span>
-
-                <div class="min-w-0 flex-1">
-
-                    <h3 class="text-xl font-bold">
-                        بلاغاتي السابقة
-                    </h3>
-
-                    <p class="mt-2 text-sm leading-loose text-muted">
-                        استعرض البلاغات التي قدمتها وتابع حالتها
-                        واطلع على تفاصيلها وإحصائياتها.
-                    </p>
-
                 </div>
+                <div class="report-cues" aria-hidden="true">
+                    <span><i data-lucide="camera"></i>{{ __('reports.photo') }}</span>
+                    <span><i data-lucide="map-pin"></i>{{ __('reports.place') }}</span>
+                    <span><i data-lucide="shield-check"></i>{{ __('reports.safety') }}</span>
+                </div>
+            </div>
+        </section>
 
-                <span class="reports-history-arrow">
-                    <i data-lucide="arrow-left" class="size-6"></i>
-                </span>
-
-            </a>
-
-            {{-- Safety Notice --}}
-
-            <div class="reports-safety-notice">
-
-                <i data-lucide="shield-alert" class="size-8 shrink-0"></i>
-
+        <div class="site-container">
+            <aside class="report-emergency" aria-labelledby="emergency-heading">
+                <i data-lucide="heart-pulse"></i>
                 <div>
-                    <h3 class="font-bold text-inherit">
-                        سلامتك أولًا
-                    </h3>
-
-                    <p class="mt-2 text-sm leading-loose">
-                        لا تقترب من الكائن أو تحاول الإمساك به لتقديم البلاغ.
-                        نظام البلاغات ليس خدمة طوارئ.
-                        عند الاشتباه بلدغة أفعى أو ظهور أعراض خطيرة،
-                        اطلب الرعاية الطبية الطارئة فورًا.
-                    </p>
+                    <h2 id="emergency-heading">{{ __('reports.urgent') }}</h2>
+                    <p>{{ __('reports.warning') }}</p>
                 </div>
+            </aside>
 
-            </div>
+            <section id="report-choices" tabindex="-1" aria-labelledby="choice-heading">
+                <header>
+                    <span class="report-kicker">{{ __('reports.choose') }}</span>
+                    <h2 id="choice-heading">{{ __('reports.question') }}</h2>
+                </header>
+                <div class="report-options">
+                    @foreach ($cards as [$type, $icon, $photo, $url])
+                        <article class="report-choice" data-reveal>
+                            <div class="choice-photo">
+                                <img src="{{ $images }}/{{ $photo }}.webp" alt="{{ __("reports.$type.alt") }}" loading="lazy">
+                            </div>
+                            <div class="choice-copy">
+                                <h3><i data-lucide="{{ $icon }}"></i>{{ __("reports.$type.title") }}</h3>
+                                <p>{{ __("reports.$type.text") }}</p>
+                                <ul>
+                                    @foreach (__("reports.$type.fields") as $field)
+                                        <li><i data-lucide="check-circle"></i>{{ $field }}</li>
+                                    @endforeach
+                                </ul>
+                                <a class="btn-primary" href="{{ $url }}">
+                                    {{ __("reports.$type.action") }}<i data-lucide="arrow-left"></i>
+                                </a>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+                <p class="report-distance"><i data-lucide="shield-check"></i>{{ __('reports.distance') }}</p>
+            </section>
 
+            <section class="report-journey" data-reveal>
+                <h2>{{ __('reports.process') }}</h2>
+                <ol>
+                    @foreach (__('reports.steps') as [$title, $description])
+                        <li>
+                            <span><i data-lucide="{{ $stepIcons[$loop->index] }}"></i><b>0{{ $loop->iteration }}</b></span>
+                            <h3>{{ $title }}</h3>
+                            <p>{{ $description }}</p>
+                        </li>
+                    @endforeach
+                </ol>
+            </section>
         </div>
-    </section>
 
-    {{-- Reporting Process --}}
+        <section class="report-impact" data-reveal>
+            <img src="{{ asset('assets/user/images/hero/hero-poster.webp') }}" alt="" loading="lazy" width="1280" height="720">
+            <div class="site-container">
+                <h2>{{ __('reports.impact') }}</h2>
+                <p>{{ __('reports.contribution') }}</p>
+                <ul>
+                    @foreach (['community' => 'users', 'distribution' => 'map-pin', 'safety' => 'shield-check'] as $benefit => $icon)
+                        <li><i data-lucide="{{ $icon }}"></i>{{ __("reports.$benefit") }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        </section>
 
-    <section class="site-section bg-surface">
         <div class="site-container">
+            <section class="report-follow" data-reveal>
+                <div>
+                    <h2>{{ __('reports.track') }}</h2>
+                    <p>{{ __('reports.history') }}</p>
+                    <a class="btn-primary" href="{{ $history }}">
+                        {{ __('reports.go') }}<i data-lucide="arrow-left"></i>
+                    </a>
+                </div>
+                <figure>
+                    <img src="{{ $images }}/my-reports.webp" width="1012" height="538" loading="lazy"
+                         alt="{{ __('reports.preview') }}">
+                    <figcaption>{{ __('reports.preview') }}</figcaption>
+                </figure>
+            </section>
 
-            <div class="section-header">
-
-                <span class="section-eyebrow">
-                    Reporting Process
-                </span>
-
-                <h2 class="section-title">
-                    كيف يعمل نظام البلاغات؟
-                </h2>
-
-            </div>
-
-            <div class="reports-process-grid">
-
-                @foreach([
-                    [
-                        'clipboard-list',
-                        '01',
-                        'تقديم البلاغ',
-                        'اختر نوع البلاغ وأدخل المعلومات المطلوبة.'
-                    ],
-                    [
-                        'search',
-                        '02',
-                        'مراجعة المعلومات',
-                        'تراجع الإدارة تفاصيل البلاغ والمعلومات المرفقة.'
-                    ],
-                    [
-                        'bell',
-                        '03',
-                        'متابعة الحالة',
-                        'تابع حالة البلاغ من خلال صفحة بلاغاتي.'
-                    ]
-                ] as [$icon, $number, $title, $description])
-
-                    <article class="reports-process-card">
-
-                        <div class="flex items-center justify-between">
-
-                            <span class="icon-box">
-                                <i data-lucide="{{ $icon }}" class="size-6"></i>
-                            </span>
-
-                            <span class="reports-process-number">
-                                {{ $number }}
-                            </span>
-
-                        </div>
-
-                        <h3 class="mt-5 text-xl font-bold">
-                            {{ $title }}
-                        </h3>
-
-                        <p class="mt-3 text-sm leading-loose text-muted">
-                            {{ $description }}
-                        </p>
-
-                    </article>
-
-                @endforeach
-
-            </div>
-
+            <section class="report-questions" data-reveal>
+                <div>
+                    <h2>{{ __('reports.faq') }}</h2>
+                    @foreach (__('reports.answers') as [$question, $answer])
+                        <details>
+                            <summary>{{ $question }}<i data-lucide="chevron-down"></i></summary>
+                            <p>{{ $answer }}</p>
+                        </details>
+                    @endforeach
+                </div>
+                <img loading="lazy" src="{{ asset('assets/user/images/donations/scorpion.jpg') }}" alt="{{ __('reports.faq_image') }}">
+            </section>
         </div>
-    </section>
-
+    </div>
 @endsection
+
+@push('scripts')
+    @vite('resources/js/user/reports/index.js')
+@endpush
