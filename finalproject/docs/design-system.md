@@ -108,6 +108,20 @@ The 27% guide includes safe observation, photography, location, privacy and opti
 
 [Preview gallery](reports-previews/creature/). The creature-ai-loading, creature-ai-result, creature-ai-uncertain and creature-ai-error previews use mocked responses and a project sample photograph. The suggested name and scientific text are test fixtures, not a species determination. The success preview uses a real response from the isolated test application.
 
+## My Reports dashboard
+
+Use the short forest gradient and decorative leaf SVG on My Reports. Reserve the photographic covers for the landing page and submission forms. The authenticated workspace uses a 23% personal sidebar, default profile icon, new-report and reports links, guidance and home contact link. Guests see a sign-in prompt.
+
+The four account-wide metrics combine the existing owner-scoped statistics for sightings and bites. They show total, pending, submitted this month and under review. Filters affect the list and expandable breakdown by status and creature, with medical-care counts for bites. Missing aggregate data displays a dash. Pending uses blue, under_review amber, rejected red and closed neutral. Confirmed, resolved and reviewed have distinct green labels and icons. Sightings support pending, under_review, confirmed, rejected and resolved. Bites support pending, under_review, reviewed and closed.
+
+Search runs on the server. The status menu follows the selected type. Advanced filters include governorate, exact creature name, date range, sorting, page size and bite care. Date filters use sighting submission or bite incident dates as defined by the APIs. Cards label observation or incident dates and fall back to submission time. Show area and governorate only. Use a submitted public wildlife photo or binoculars. Use the illustrative first-aid.webp for every bite, without fetching any private image. Details is the only report action.
+
+List and grid share the current results. The combined view merges the two sorted, paginated responses at the requested offset. Deeper pages can require extra requests because the APIs paginate independently and do not provide a shared snapshot. Default to five rows, with 10, 20 and 50 also available. Keep filters on page changes. Hide pagination for one page. Use skeletons only during requests, separate first-report and filtered-empty actions, retry on failure and the existing login redirect for expired tokens.
+
+Mirror the layout for Arabic and English. Use semantic surface and text tokens in light and dark mode. Below 991px the sidebar follows results. Through 740px use two summary columns and stacked cards. Keep Raed fixed at its shared dimensions. Move the Arabic details action inward on narrower screens and give focused controls clearance. Respect reduced motion.
+
+[Dashboard previews](reports-previews/my-reports/) use isolated test records and local sample images. The error preview uses a simulated connection failure. The loading preview holds a request open for capture.
+
 ## Wildlife identification
 
 The identification hero pairs the existing snake photograph with separate scorpion and spider thumbnails from `public/assets/user/images/donations`. Mirror the split for English. The mint frame and glass label illustrate the image tool. Only the submitted preview shows a moving scan line. Four highlights connect identification, species information, safety and reporting.
@@ -129,3 +143,15 @@ Three equal photographic category buttons overlap the hero by 64px on an ivory o
 Use one column below 640px, two from 640px, three from 1024px and four from 1320px. Each card pairs a 1.52:1 image and text risk badge with the common name, italic LTR scientific name and bottom-aligned details link. Keep the original photo colors in both themes. Use semantic surface, text and risk tokens, visible focus outlines and accessible control names. Reduced motion skips the opening fade, staggered rise and image zoom. Raed uses the shared launcher, including its portrait, animated label and responsive lower-left offsets. The launcher stays fixed during scrolling and hides when the mobile menu opens. Explorer controls have extra scroll margin for keyboard navigation.
 
 On the species route, place the introduction at reading start beside a contained specimen photograph; stack them on phones. Keep taxonomy links and data-derived metadata close to the heading. The same route contains the article with a 26:74 contents-to-reading split on desktop and a collapsible contents list on mobile. Keep stored paragraph breaks, section order, references and warnings. Render source URLs as isolated LTR links; apply theme-aware foregrounds, visible focus, and the shared danger badges. A single photograph has no gallery navigation.
+
+### 08.07.5 Report details
+
+Use the My Reports forest cover, decorative SVG leaves, breadcrumb, compact title and dashboard surfaces. The overview shows the actual numeric reference, submitted date, area, governorate and creature. Red heart and first-aid artwork distinguish bites and stings without exposing an injury. Green binoculars identify sightings, with the submitted public photograph or an icon fallback. Reuse the existing reports/first-aid.webp asset. The quick links return to My Reports and the landing page’s report choices.
+
+The information and attachments tabs support arrows, Home and End. A bite shows incident time, description, reported symptoms and the recorded medical-care answer. Never infer “no” from a missing answer. Sightings show observation time, quantity and description. Location uses governorate, area, landmark and recorded coordinates. The existing read-only Leaflet map uses external OpenStreetMap tiles and zoom controls. Missing coordinates and map failures retain textual location information.
+
+Reuse the My Reports status translations and palette. Both types accept pending and under_review. Bites also accept reviewed and closed. Sightings also accept confirmed, rejected and resolved. Unrecognized values use a neutral fallback. The tracking summary shows submission, current status, last update, attachment and location availability with manual refresh. Last update is not a status-change timestamp. No event history, recipient-facing notes or persisted AI results are provided.
+
+Only wildlife images use public storage and an enlarged dialog. Private images require an explicit request through the authenticated endpoint. Clear the preview and revoke the object URL on hide, tab departure, refresh or page exit. Never render a private storage path. Keep generic unavailable messaging for missing and inaccessible reports, guest sign-in, loading skeletons, retryable network errors and separate attachment errors. An uncached local configuration can prepend CRLF to binary responses from config/chatbot.php. The viewer reports a load failure if decoding fails.
+
+Mirror the desktop grid in RTL and LTR. Stack information below 1191px and move current status directly below the overview through 990px. At 740px and below stack field values and sidebar cards. Preserve the shared light/dark tokens, focus indicators, reduced motion and fixed Raed dimensions. Previews in reports-previews/details use synthetic reports and existing project imagery.

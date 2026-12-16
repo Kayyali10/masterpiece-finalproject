@@ -1,16 +1,18 @@
-
 import api from '../api';
 
 import {
     createIcons,
-    ArrowRight,
+    Home,
+    FileSearch,
+    Search,
+    Hourglass,
     ArrowLeft,
     Binoculars,
     HeartPulse,
     LockKeyhole,
     CircleAlert,
     RefreshCw,
-    CalendarPlus,
+    CalendarDays,
     MapPin,
     Map,
     ClipboardList,
@@ -25,27 +27,27 @@ import {
     Activity,
     Clock,
     Info,
-    ShieldAlert,
     ShieldCheck,
     History,
     Plus,
     X,
-    Search,
     CheckCircle,
     CircleX,
-    ClipboardCheck,
-    Lock
+    ClipboardCheck
 } from 'lucide';
 
 const icons = {
-    ArrowRight,
+    Home,
+    FileSearch,
+    Search,
+    Hourglass,
     ArrowLeft,
     Binoculars,
     HeartPulse,
     LockKeyhole,
     CircleAlert,
     RefreshCw,
-    CalendarPlus,
+    CalendarDays,
     MapPin,
     Map,
     ClipboardList,
@@ -60,16 +62,13 @@ const icons = {
     Activity,
     Clock,
     Info,
-    ShieldAlert,
     ShieldCheck,
     History,
     Plus,
     X,
-    Search,
     CheckCircle,
     CircleX,
-    ClipboardCheck,
-    Lock
+    ClipboardCheck
 };
 
 const $ = id => document.getElementById(id);
@@ -104,79 +103,19 @@ const REPORT_TYPES = {
     }
 };
 
-const STATUS_CONFIG = {
-    pending: {
-        label: 'قيد الانتظار',
-        icon: 'clock',
-        description:
-            'تم استلام بلاغك وهو بانتظار المراجعة من قبل الإدارة.'
-    },
-
-    under_review: {
-        label: 'قيد المراجعة',
-        icon: 'search',
-        description:
-            'تقوم الإدارة حاليًا بمراجعة المعلومات المرفقة بالبلاغ.'
-    },
-
-    confirmed: {
-        label: 'تم التأكيد',
-        icon: 'check-circle',
-        description:
-            'تم اعتماد المشاهدة من قبل الإدارة.'
-    },
-
-    rejected: {
-        label: 'مرفوض',
-        icon: 'circle-x',
-        description:
-            'لم يتم اعتماد البلاغ من قبل الإدارة.'
-    },
-
-    resolved: {
-        label: 'تمت المعالجة',
-        icon: 'shield-check',
-        description:
-            'تم تصنيف البلاغ كبلاغ تمت معالجته.'
-    },
-
-    reviewed: {
-        label: 'تمت المراجعة',
-        icon: 'clipboard-check',
-        description:
-            'تمت مراجعة المعلومات المتعلقة ببلاغ اللدغ.'
-    },
-
-    closed: {
-        label: 'مغلق',
-        icon: 'lock',
-        description:
-            'تم إغلاق البلاغ من قبل الإدارة.'
-    },
-
-    unknown: {
-        label: 'غير محدد',
-        icon: 'circle-help',
-        description:
-            'لا تتوفر معلومات واضحة عن حالة البلاغ الحالية.'
-    }
+const labels = JSON.parse($('rd-labels').textContent);
+const statuses = JSON.parse($('rd-statuses').textContent);
+const statusIcons = {
+    pending: 'clock', under_review: 'hourglass', confirmed: 'shield-check',
+    rejected: 'circle-x', resolved: 'check-circle', reviewed: 'clipboard-check',
+    closed: 'lock-keyhole', unknown: 'circle-help'
 };
 
 const MEDICAL_CONFIG = {
-    received: {
-        label: 'تلقى المصاب الرعاية الطبية',
-        icon: 'check-circle'
-    },
-
-    not_received: {
-        label: 'لم يتلق المصاب الرعاية الطبية',
-        icon: 'circle-x'
-    },
-
-    unknown: {
-        label: 'غير معروف',
-        icon: 'circle-help'
-    }
+    received: { label: labels.yes, icon: 'check-circle' },
+    not_received: { label: labels.no, icon: 'circle-x' },
+    unknown: { label: labels.unknown, icon: 'circle-help' },
+    missing: { label: labels.missing, icon: 'circle-help' }
 };
 
 let currentReport = null;
@@ -201,7 +140,7 @@ let imageLoading = false;
 ========================================= */
 
 function refreshIcons() {
-    createIcons({ icons });
+    createIcons({ icons, root });
 }
 
 function isLoggedIn() {
@@ -234,7 +173,7 @@ function setDetail(key, value) {
             value === null ||
             value === undefined ||
             value === ''
-                ? 'غير محدد'
+                ? labels.missing
                 : String(value);
     });
 }
@@ -268,15 +207,16 @@ function setIcon(id, name) {
 }
 
 function formatDate(value) {
-    if (!value) return 'غير محدد';
+    if (!value) return labels.missing;
 
     const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) {
-        return 'غير محدد';
+        return labels.missing;
     }
 
-    return new Intl.DateTimeFormat('ar-JO', {
+    return new Intl.DateTimeFormat(document.documentElement.lang + '-JO', {
+        numberingSystem: 'latn',
         dateStyle: 'medium',
         timeStyle: 'short',
         timeZone: 'Asia/Amman'
@@ -388,30 +328,31 @@ function renderStatus(status) {
         ? status
         : 'unknown';
 
-    const config = STATUS_CONFIG[safeStatus];
+    const label = statuses[safeStatus] || labels.unknown;
 
     const badge = $('details-status');
 
     badge.dataset.status = safeStatus;
-    badge.textContent = config.label;
+    badge.textContent = label;
 
     const summary = $('details-status-summary');
 
     summary.dataset.status = safeStatus;
+    summary.querySelector('.rh-status').dataset.status = safeStatus;
 
     setText(
         'details-status-label',
-        config.label
+        label
     );
 
     setText(
         'details-status-description',
-        config.description
+        labels.explain[safeStatus]
     );
 
     setIcon(
         'details-status-icon',
-        config.icon
+        statusIcons[safeStatus]
     );
 }
 
@@ -424,7 +365,7 @@ function renderMedicalInformation(report) {
 
     const value = report.received_medical_care;
 
-    let care = 'unknown';
+    let care = Object.hasOwn(report, 'received_medical_care') ? 'unknown' : 'missing';
 
     if (
         value === true ||
@@ -458,7 +399,7 @@ function renderMedicalInformation(report) {
     setDetail(
         'symptoms',
         report.symptoms ||
-        'لم يتم تحديد الأعراض.'
+        labels.missing
     );
 }
 
@@ -515,6 +456,7 @@ function clearMapError() {
 
 function destroyMap() {
     mapRequestId++;
+    setHidden('rd-map-loading', true);
 
     if (reportMap) {
         reportMap.destroy();
@@ -526,6 +468,14 @@ function destroyMap() {
 /* =========================================
    Read-Only Leaflet Map
 ========================================= */
+
+for (const event of ['load', 'error']) {
+    $('report-details-map').addEventListener(event, ({ target }) => {
+        if (!target.classList.contains('leaflet-tile') || !target.isConnected) return;
+        setHidden('rd-map-loading', true);
+        if (event === 'error') showMapError(labels.mapError);
+    }, true);
+}
 
 async function renderMap(report) {
     const coordinates = getCoordinates(report);
@@ -547,7 +497,7 @@ async function renderMap(report) {
     if (!coordinates) {
         setDetail(
             'location_status',
-            'غير محددة'
+            labels.noPin
         );
 
         setDetail('latitude', null);
@@ -558,7 +508,7 @@ async function renderMap(report) {
 
     setDetail(
         'location_status',
-        'تم تحديد الموقع'
+        labels.pinned
     );
 
     setDetail(
@@ -571,6 +521,7 @@ async function renderMap(report) {
         coordinates.longitude.toFixed(7)
     );
 
+    setHidden('rd-map-loading', false);
     const requestId = ++mapRequestId;
 
     try {
@@ -605,8 +556,9 @@ async function renderMap(report) {
             return;
         }
 
+        setHidden('rd-map-loading', true);
         showMapError(
-            'تعذر تحميل الخريطة، ولكن يمكنك الاطلاع على الإحداثيات المسجلة.'
+            labels.mapError
         );
     }
 }
@@ -656,6 +608,9 @@ function releaseImage() {
     }
 
     publicImageUrl = null;
+    $('rd-photo')?.removeAttribute('src');
+    setHidden('rd-photo', true);
+    setHidden('rd-fallback', false);
 
     const dialog = $('details-image-dialog');
 
@@ -717,7 +672,7 @@ function loadPublicImage(path) {
 
     if (!url) {
         showImageError(
-            'مسار الصورة المرفقة غير صالح.'
+            labels.invalidImage
         );
 
         return;
@@ -735,6 +690,9 @@ function loadPublicImage(path) {
         }
 
         publicImageUrl = url;
+        $('rd-photo').src = url;
+        setHidden('rd-photo', false);
+        setHidden('rd-fallback', true);
 
         setImageLoading(false);
 
@@ -752,7 +710,7 @@ function loadPublicImage(path) {
         setImageLoading(false);
 
         showImageError(
-            'تعذر تحميل الصورة المرفقة بالبلاغ.'
+            labels.photoError
         );
     };
 
@@ -882,25 +840,25 @@ async function loadPrivateImage() {
         switch (status) {
             case 401:
                 showImageError(
-                    'انتهت جلسة تسجيل الدخول.'
+                    labels.expired
                 );
                 break;
 
             case 403:
                 showImageError(
-                    'ليس لديك صلاحية لعرض الصورة.'
+                    labels.forbidden
                 );
                 break;
 
             case 404:
                 showImageError(
-                    'الصورة غير موجودة أو لم تعد متاحة.'
+                    labels.unavailableImage
                 );
                 break;
 
             default:
                 showImageError(
-                    'تعذر تحميل الصورة. يرجى المحاولة مرة أخرى.'
+                    labels.imageError
                 );
         }
 
@@ -949,7 +907,7 @@ function renderReportImage(report) {
     if (!hasImage(report)) {
         setDetail(
             'image_status',
-            'لا توجد صورة'
+            labels.noImage
         );
 
         setHidden(
@@ -963,7 +921,7 @@ function renderReportImage(report) {
     if (reportType === 'bite') {
         setDetail(
             'image_status',
-            'صورة خاصة مرفقة'
+            labels.privateImage
         );
 
         setHidden(
@@ -976,7 +934,7 @@ function renderReportImage(report) {
 
     setDetail(
         'image_status',
-        'صورة مرفقة'
+        labels.attached
     );
 
     loadPublicImage(report.image);
@@ -1033,12 +991,47 @@ imageDialog?.addEventListener(
    Render Report Details
 ========================================= */
 
+const tabs = [...root.querySelectorAll('[role="tab"]')];
+
+function selectPanel(index, focus = false) {
+    if (index === 0 && reportType === 'bite') hidePrivateImage();
+    tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
+        setHidden(tab.getAttribute('aria-controls'), i !== index);
+    });
+    if (focus) tabs[index].focus();
+    if (index === 0) reportMap?.refresh();
+}
+
+tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectPanel(i));
+    tab.addEventListener('keydown', event => {
+        const forward = document.documentElement.dir === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        let index = (i + (event.key === forward ? 1 : -1) + tabs.length) % tabs.length;
+        if (event.key === 'Home') index = 0;
+        if (event.key === 'End') index = tabs.length - 1;
+        selectPanel(index, true);
+    });
+});
+
+root.addEventListener('focusin', ({ target }) => {
+    if (!target.matches('a:focus-visible,button:focus-visible')) return;
+    const launcher = document.querySelector('.chatbot-launcher')?.getBoundingClientRect();
+    const rect = target.getBoundingClientRect();
+    if (launcher?.width && rect.left < launcher.right && rect.bottom > launcher.top) {
+        target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    }
+});
+
 function renderReport(report) {
     currentReport = report;
 
     const creatureType =
         report.creature_type ||
-        'كائن غير معروف';
+        labels.creatureFallback;
 
     setText(
         'details-creature-type',
@@ -1047,7 +1040,7 @@ function renderReport(report) {
 
     setText(
         'details-reference',
-        `Report #${report.id}`
+        `#${report.id}`
     );
 
     setDetail(
@@ -1083,7 +1076,7 @@ function renderReport(report) {
     setDetail(
         'description',
         report.description ||
-        'لا يوجد وصف مرفق.'
+        labels.noDescription
     );
 
     if (reportType === 'creature') {
@@ -1113,8 +1106,11 @@ function renderReport(report) {
     setHidden('details-loading', true);
     setHidden('details-workspace', false);
 
+    setText('rd-count', hasImage(report) ? '1' : '');
+    setHidden('rd-count', !hasImage(report));
     renderReportImage(report);
 
+    if ($('rd-info').hidden) selectPanel(0);
     renderMap(report);
 
     refreshIcons();
@@ -1126,6 +1122,7 @@ function renderReport(report) {
 
 function clearReportData() {
     currentReport = null;
+    setText('rd-count', '');
 
     destroyMap();
 
@@ -1163,8 +1160,8 @@ function handleReportError(
     switch (status) {
         case 401:
             showPageError(
-                'انتهت جلسة تسجيل الدخول',
-                'يرجى تسجيل الدخول مرة أخرى لعرض تفاصيل البلاغ.',
+                labels.session,
+                labels.login,
                 false
             );
 
@@ -1173,8 +1170,8 @@ function handleReportError(
         case 403:
         case 404:
             showPageError(
-                'البلاغ غير متاح',
-                'البلاغ غير موجود أو لا تملك صلاحية الاطلاع عليه.',
+                labels.unavailable,
+                labels.concealed,
                 false
             );
 
@@ -1183,13 +1180,13 @@ function handleReportError(
         case 429:
             if (refreshing && currentReport) {
                 showRefreshError(
-                    'تم تجاوز الحد المسموح للطلبات. حاول لاحقًا.'
+                    labels.rate
                 );
 
             } else {
                 showPageError(
-                    'تعذر تحميل البلاغ',
-                    'تم تجاوز الحد المسموح للطلبات. حاول لاحقًا.'
+                    labels.failed,
+                    labels.rate
                 );
             }
 
@@ -1198,13 +1195,13 @@ function handleReportError(
         default:
             if (refreshing && currentReport) {
                 showRefreshError(
-                    'تعذر تحديث البيانات. المعلومات المعروضة تعود إلى آخر تحميل ناجح.'
+                    labels.refreshError
                 );
 
             } else {
                 showPageError(
-                    'تعذر تحميل البلاغ',
-                    'تحقق من الاتصال بالإنترنت وحاول مرة أخرى.'
+                    labels.failed,
+                    labels.network
                 );
             }
     }
@@ -1228,8 +1225,8 @@ async function loadReport(refreshing = false) {
         !/^[1-9]\d*$/.test(reportId)
     ) {
         showPageError(
-            'بلاغ غير صالح',
-            'رقم البلاغ أو نوعه غير صالح.',
+            labels.invalid,
+            labels.invalidId,
             false
         );
 

@@ -1,1629 +1,397 @@
-
 import api from '../api';
-
 import {
-    createIcons,
-    ArrowRight,
-    ArrowLeft,
-    History,
-    LockKeyhole,
-    RefreshCw,
-    ClipboardList,
-    Binoculars,
-    HeartPulse,
-    Clock,
-    Search,
-    CalendarDays,
-    ChartPie,
-    ChartBar,
-    CheckCircle,
-    CircleX,
-    CircleHelp,
-    Plus,
-    SlidersHorizontal,
-    ChevronDown,
-    ChevronRight,
-    ChevronLeft,
-    RotateCcw,
-    CircleAlert,
-    MapPin,
-    Calendar,
-    Image
+    createIcons, ArrowLeft, Binoculars, CalendarDays, CheckCircle, ChevronLeft, ChevronRight,
+    CircleAlert, CircleX, ClipboardCheck, ClipboardList, Clock, ExternalLink, Headset, HeartPulse,
+    Home, Hourglass, LayoutGrid, Lightbulb, List, LockKeyhole, MapPin, Plus, RefreshCw,
+    RotateCcw, Search, ShieldCheck, SlidersHorizontal, User
 } from 'lucide';
 
 const icons = {
-    ArrowRight,
-    ArrowLeft,
-    History,
-    LockKeyhole,
-    RefreshCw,
-    ClipboardList,
-    Binoculars,
-    HeartPulse,
-    Clock,
-    Search,
-    CalendarDays,
-    ChartPie,
-    ChartBar,
-    CheckCircle,
-    CircleX,
-    CircleHelp,
-    Plus,
-    SlidersHorizontal,
-    ChevronDown,
-    ChevronRight,
-    ChevronLeft,
-    RotateCcw,
-    CircleAlert,
-    MapPin,
-    Calendar,
-    Image
+    ArrowLeft, Binoculars, CalendarDays, CheckCircle, ChevronLeft, ChevronRight, CircleAlert,
+    CircleX, ClipboardCheck, ClipboardList, Clock, ExternalLink, Headset, HeartPulse, Home,
+    Hourglass, LayoutGrid, Lightbulb, List, LockKeyhole, MapPin, Plus, RefreshCw, RotateCcw,
+    Search, ShieldCheck, SlidersHorizontal, User
 };
-
 const $ = id => document.getElementById(id);
-
 const root = $('reports-history');
-const filtersForm = $('history-filters');
-
-const tabs = [
-    ...root.querySelectorAll('[data-history-tab]')
-];
-
-const STATUS_LABELS = {
-    pending: 'قيد الانتظار',
-    under_review: 'قيد المراجعة',
-    confirmed: 'تم التأكيد',
-    rejected: 'مرفوض',
-    resolved: 'تمت المعالجة',
-    reviewed: 'تمت المراجعة',
-    closed: 'مغلق'
+const t = JSON.parse($('history-labels').textContent);
+const form = $('history-filters');
+const typeSelect = $('history-type');
+const statusSelect = $('history-status');
+const results = $('history-results');
+const pagination = $('history-pagination');
+const insights = root.querySelector('.rh-insights');
+const statuses = {
+    creature: ['pending', 'under_review', 'confirmed', 'rejected', 'resolved'],
+    bite: ['pending', 'under_review', 'reviewed', 'closed']
 };
-
-const REPORT_TYPES = {
-    creature: {
-        endpoint: '/creature-reports',
-        label: 'بلاغ مشاهدة',
-        icon: 'binoculars',
-
-        statuses: [
-            'pending',
-            'under_review',
-            'confirmed',
-            'rejected',
-            'resolved'
-        ]
-    },
-
-    bite: {
-        endpoint: '/bite-reports',
-        label: 'بلاغ لدغ',
-        icon: 'heart-pulse',
-
-        statuses: [
-            'pending',
-            'under_review',
-            'reviewed',
-            'closed'
-        ]
-    }
+const statusIcons = {
+    pending: 'clock', under_review: 'hourglass', confirmed: 'shield-check', rejected: 'circle-x',
+    resolved: 'check-circle', reviewed: 'clipboard-check', closed: 'lock-keyhole'
 };
-
-const state = {
-    activeType: 'creature',
-    currentPage: 1,
-    lastPage: 1,
-
-    filters: {},
-
-    statistics: {
-        creature: null,
-        bite: null
-    },
-
-    loading: false,
-    statisticsLoading: false
-};
-
-let reportsController = null;
-let statisticsController = null;
-
-let reportsRequestId = 0;
-let statisticsRequestId = 0;
-
-/* =========================================
-   Helpers
-========================================= */
-
-function refreshIcons() {
-    createIcons({ icons });
-}
-
-function isLoggedIn() {
-    return Boolean(
-        sessionStorage.getItem('user_token')
-    );
-}
-
-function setText(id, value) {
-    const element = $(id);
-
-    if (element) {
-        element.textContent = value ?? '';
-    }
-}
-
-function getCount(value) {
-    const number = Number(value);
-
-    return Number.isFinite(number) && number >= 0
-        ? Math.trunc(number)
-        : 0;
-}
-
-function formatNumber(value) {
-    return new Intl.NumberFormat('en-US')
-        .format(getCount(value));
-}
-
-function getStatusLabel(status) {
-    return Object.hasOwn(STATUS_LABELS, status)
-        ? STATUS_LABELS[status]
-        : 'غير محدد';
-}
-
-function formatDate(value, includeTime = false) {
-    if (!value) return 'غير محدد';
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-        return 'غير محدد';
-    }
-
-    const options = {
-        dateStyle: 'medium',
-        timeZone: 'Asia/Amman'
-    };
-
-    if (includeTime) {
-        options.timeStyle = 'short';
-    }
-
-    return new Intl.DateTimeFormat(
-        'ar-JO',
-        options
-    ).format(date);
-}
-
-function isCanceled(error) {
-    return (
-        error.code === 'ERR_CANCELED' ||
-        error.name === 'CanceledError' ||
-        error.name === 'AbortError'
-    );
-}
-
-/* =========================================
-   Authentication
-========================================= */
-
-function initializeAuthentication() {
-    const authenticated = isLoggedIn();
-
-    $('history-guest').hidden = authenticated;
-    $('history-workspace').hidden = !authenticated;
-
-    return authenticated;
-}
-
-/* =========================================
-   Statistics
-========================================= */
-
-function setStatistic(key, value) {
-    const element = root.querySelector(
-        `[data-stat="${key}"]`
-    );
-
-    if (!element) return;
-
-    element.textContent = value === null
-        ? '—'
-        : formatNumber(value);
-}
-
-function setTabCount(type, value) {
-    const element = root.querySelector(
-        `[data-tab-count="${type}"]`
-    );
-
-    if (!element) return;
-
-    element.textContent = value === null
-        ? '—'
-        : formatNumber(value);
-}
-
-function setStatisticsLoading(loading) {
-    state.statisticsLoading = loading;
-
-    $('history-statistics').setAttribute(
-        'aria-busy',
-        String(loading)
-    );
-
-    updateRefreshButton();
-}
-
-function showStatisticsError(message) {
-    setText('statistics-error', message);
-
-    $('statistics-error').hidden = false;
-}
-
-function clearStatisticsError() {
-    $('statistics-error').hidden = true;
-
-    setText('statistics-error', '');
-}
-
-function sumStatistics(creatureValue, biteValue) {
-    if (
-        !state.statistics.creature ||
-        !state.statistics.bite
-    ) {
-        return null;
-    }
-
-    return getCount(creatureValue) +
-        getCount(biteValue);
-}
-
-function renderStatisticsOverview() {
-    const creature = state.statistics.creature;
-    const bite = state.statistics.bite;
-
-    setStatistic(
-        'creature',
-        creature ? creature.total_reports : null
-    );
-
-    setStatistic(
-        'bite',
-        bite ? bite.total_reports : null
-    );
-
-    setStatistic(
-        'total',
-        sumStatistics(
-            creature?.total_reports,
-            bite?.total_reports
-        )
-    );
-
-    setStatistic(
-        'pending',
-        sumStatistics(
-            creature?.by_status?.pending,
-            bite?.by_status?.pending
-        )
-    );
-
-    setStatistic(
-        'under_review',
-        sumStatistics(
-            creature?.by_status?.under_review,
-            bite?.by_status?.under_review
-        )
-    );
-
-    setStatistic(
-        'this_month',
-        sumStatistics(
-            creature?.this_month_reports,
-            bite?.this_month_reports
-        )
-    );
-
-    setTabCount(
-        'creature',
-        creature ? creature.total_reports : null
-    );
-
-    setTabCount(
-        'bite',
-        bite ? bite.total_reports : null
-    );
-}
-
-/* =========================================
-   Statistics Progress Bars
-========================================= */
-
-function createBreakdownItem(
-    label,
-    count,
-    total,
-    status = null
-) {
-    const safeCount = getCount(count);
-    const safeTotal = getCount(total);
-
-    const percentage = safeTotal > 0
-        ? Math.min(100, safeCount / safeTotal * 100)
-        : 0;
-
-    const item = document.createElement('div');
-
-    item.className = 'history-breakdown-item';
-
-    const heading = document.createElement('div');
-
-    heading.className =
-        'history-breakdown-heading';
-
-    const labelElement =
-        document.createElement('span');
-
-    labelElement.className =
-        'history-breakdown-label';
-
-    labelElement.textContent = label;
-
-    const valueElement =
-        document.createElement('span');
-
-    valueElement.className =
-        'history-breakdown-value';
-
-    valueElement.textContent =
-        `${formatNumber(safeCount)} (${Math.round(percentage)}%)`;
-
-    heading.append(
-        labelElement,
-        valueElement
-    );
-
-    const track = document.createElement('div');
-
-    track.className = 'history-progress-track';
-
-    const fill = document.createElement('div');
-
-    fill.className = 'history-progress-fill';
-
-    if (status) {
-        fill.dataset.status = status;
-    }
-
-    fill.style.width = `${percentage}%`;
-
-    track.setAttribute('role', 'progressbar');
-
-    track.setAttribute('aria-label', label);
-
-    track.setAttribute('aria-valuemin', '0');
-    track.setAttribute('aria-valuemax', '100');
-
-    track.setAttribute(
-        'aria-valuenow',
-        String(Math.round(percentage))
-    );
-
-    track.setAttribute(
-        'aria-valuetext',
-        `${safeCount} من أصل ${safeTotal}`
-    );
-
-    track.appendChild(fill);
-
-    item.append(heading, track);
-
-    return item;
-}
-
-function renderBreakdownMessage(container, message) {
-    container.replaceChildren();
-
-    const element = document.createElement('p');
-
-    element.className =
-        'history-breakdown-empty';
-
-    element.textContent = message;
-
-    container.appendChild(element);
-}
-
-function renderStatusBreakdown(statistics) {
-    const container = $('history-status-breakdown');
-
-    container.replaceChildren();
-
-    if (!statistics) {
-        renderBreakdownMessage(
-            container,
-            state.statisticsLoading
-                ? 'جاري تحميل الإحصائيات...'
-                : 'تعذر استرجاع الإحصائيات.'
-        );
-
-        return;
-    }
-
-    const total = getCount(statistics.total_reports);
-
-    if (!total) {
-        renderBreakdownMessage(
-            container,
-            'لا توجد بلاغات لعرض إحصائياتها حتى الآن.'
-        );
-
-        return;
-    }
-
-    const statuses =
-        REPORT_TYPES[state.activeType].statuses;
-
-    const fragment =
-        document.createDocumentFragment();
-
-    statuses.forEach(status => {
-        fragment.appendChild(
-            createBreakdownItem(
-                getStatusLabel(status),
-                statistics.by_status?.[status] ?? 0,
-                total,
-                status
-            )
-        );
-    });
-
-    container.appendChild(fragment);
-}
-
-function renderCreatureBreakdown(statistics) {
-    const container =
-        $('history-creature-breakdown');
-
-    container.replaceChildren();
-
-    if (!statistics) {
-        renderBreakdownMessage(
-            container,
-            state.statisticsLoading
-                ? 'جاري تحميل الإحصائيات...'
-                : 'تعذر استرجاع الإحصائيات.'
-        );
-
-        return;
-    }
-
-    const creatures = Array.isArray(
-        statistics.by_creature_type
-    )
-        ? statistics.by_creature_type
-        : [];
-
-    const total = getCount(statistics.total_reports);
-
-    if (!creatures.length || !total) {
-        renderBreakdownMessage(
-            container,
-            'لا توجد بيانات كافية عن أنواع الكائنات.'
-        );
-
-        return;
-    }
-
-    const sorted = [...creatures].sort(
-        (a, b) => getCount(b.total) -
-            getCount(a.total)
-    );
-
-    const topCreatures = sorted.slice(0, 5);
-
-    const fragment =
-        document.createDocumentFragment();
-
-    topCreatures.forEach(creature => {
-        fragment.appendChild(
-            createBreakdownItem(
-                creature.creature_type || 'غير معروف',
-                creature.total,
-                total
-            )
-        );
-    });
-
-    const remainingCount = sorted
-        .slice(5)
-        .reduce(
-            (sum, creature) =>
-                sum + getCount(creature.total),
-            0
-        );
-
-    if (remainingCount > 0) {
-        fragment.appendChild(
-            createBreakdownItem(
-                'كائنات أخرى',
-                remainingCount,
-                total
-            )
-        );
-    }
-
-    container.appendChild(fragment);
-}
-
-function renderMedicalStatistics(statistics) {
-    const container =
-        $('history-medical-statistics');
-
-    container.hidden =
-        state.activeType !== 'bite';
-
-    if (container.hidden) return;
-
-    const medicalCare = statistics?.medical_care;
-
-    ['received', 'not_received', 'unknown']
-        .forEach(key => {
-            const element = container.querySelector(
-                `[data-medical-stat="${key}"]`
-            );
-
-            if (!element) return;
-
-            element.textContent = medicalCare
-                ? formatNumber(medicalCare[key])
-                : '—';
-        });
-}
-
-function renderSelectedStatistics() {
-    const statistics =
-        hasActiveFilters() ? state.statistics.filtered : state.statistics[state.activeType];
-
-    renderStatusBreakdown(statistics);
-    renderCreatureBreakdown(statistics);
-    renderMedicalStatistics(statistics);
-}
-
-/* =========================================
-   Fetch Statistics
-========================================= */
-
-async function loadStatistics() {
-    if (!isLoggedIn()) return;
-
-    statisticsController?.abort();
-
-    statisticsController = new AbortController();
-
-    const signal = statisticsController.signal;
-
-    const requestId = ++statisticsRequestId;
-
-    clearStatisticsError();
-    setStatisticsLoading(true);
-    renderSelectedStatistics();
-
-    try {
-        const types = ['creature', 'bite'];
-        const requests = types.map(type => api.get('/' + type + '-reports/statistics', { signal }));
-        if (hasActiveFilters()) {
-            types.push('filtered');
-            requests.push(api.get('/' + state.activeType + '-reports/statistics', { params: state.filters, signal }));
-        }
-        const results = await Promise.allSettled(requests);
-
-        if (requestId !== statisticsRequestId) {
-            return;
-        }
-
-        let failed = 0;
-
-        results.forEach((result, index) => {
-            const type = types[index];
-
-            if (
-                result.status === 'fulfilled' &&
-                result.value.data?.success &&
-                result.value.data?.data &&
-                typeof result.value.data.data === 'object' &&
-                'total_reports' in result.value.data.data
-            ) {
-                state.statistics[type] =
-                    result.value.data.data;
-
-            } else {
-                state.statistics[type] = null;
-
-                failed++;
-            }
-        });
-
-        if (failed > 0) {
-            showStatisticsError(
-                failed === 2
-                    ? 'تعذر تحميل الإحصائيات. يمكنك تحديث البيانات وإعادة المحاولة.'
-                    : 'تعذر تحميل بعض الإحصائيات. يتم عرض البيانات المتاحة فقط.'
-            );
-        }
-
-    } catch (error) {
-        if (
-            requestId !== statisticsRequestId ||
-            isCanceled(error)
-        ) {
-            return;
-        }
-
-        showStatisticsError(
-            'حدث خطأ أثناء استرجاع الإحصائيات.'
-        );
-
-    } finally {
-        if (requestId === statisticsRequestId) {
-            setStatisticsLoading(false);
-
-            renderStatisticsOverview();
-            renderSelectedStatistics();
-        }
-    }
-}
-
-/* =========================================
-   Filters
-========================================= */
-
-function showFilterError(message) {
-    setText('history-filter-error', message);
-
-    $('history-filter-error').hidden = false;
-}
-
-function clearFilterError() {
-    $('history-filter-error').hidden = true;
-
-    setText('history-filter-error', '');
-}
-
-function updateStatusOptions() {
-    const select = $('history-status');
-
-    select.replaceChildren(
-        new Option('جميع الحالات', '')
-    );
-
-    REPORT_TYPES[state.activeType]
-        .statuses
-        .forEach(status => {
-            select.appendChild(
-                new Option(
-                    getStatusLabel(status),
-                    status
-                )
-            );
-        });
-}
-
-function updateTypeFilters() {
-    const isBite = state.activeType === 'bite';
-
-    $('history-medical-filter').hidden = !isBite;
-    $('history-medical-care').disabled = !isBite;
-
-    if (!isBite) {
-        $('history-medical-care').value = '';
-    }
-
-    setText(
-        'history-date-hint',
-        isBite
-            ? 'الفلترة حسب تاريخ حدوث اللدغ أو اللسع.'
-            : 'الفلترة حسب تاريخ تقديم بلاغ المشاهدة.'
-    );
-}
-
-function getFilters() {
-    const formData = new FormData(filtersForm);
-
-    const filters = {};
-
-    const fields = [
-        'search',
-        'status',
-        'governorate',
-        'creature_type',
-        'from_date',
-        'to_date'
-    ];
-
-    fields.forEach(field => {
-        const value = String(
-            formData.get(field) ?? ''
-        ).trim();
-
-        if (value !== '') {
-            filters[field] = value;
-        }
-    });
-
-    const perPage = Number(
-        formData.get('per_page')
-    );
-
-    filters.per_page =
-        [10, 20, 50].includes(perPage)
-            ? perPage
-            : 10;
-
-    const sort = $('history-sort').value;
-
-    filters.sort_by = sort === 'updated'
-        ? 'updated_at'
-        : 'created_at';
-
-    filters.sort_order = sort === 'oldest'
-        ? 'asc'
-        : 'desc';
-
-    if (state.activeType === 'bite') {
-        const medicalCare = String(
-            formData.get('received_medical_care') ?? ''
-        );
-
-        if (['0', '1'].includes(medicalCare)) {
-            filters.received_medical_care =
-                medicalCare;
-        }
-    }
-
-    return filters;
-}
-
-function validateFilters(filters) {
-    clearFilterError();
-
-    if (
-        filters.from_date &&
-        filters.to_date &&
-        filters.from_date > filters.to_date
-    ) {
-        showFilterError(
-            'يجب أن يكون تاريخ النهاية مساويًا لتاريخ البداية أو بعده.'
-        );
-
-        return false;
-    }
-
-    if (filters.search?.length > 255) {
-        showFilterError(
-            'يجب ألا يتجاوز نص البحث 255 حرفًا.'
-        );
-
-        return false;
-    }
-
-    if (filters.creature_type?.length > 150) {
-        showFilterError(
-            'يجب ألا يتجاوز اسم الكائن 150 حرفًا.'
-        );
-
-        return false;
-    }
-
-    return true;
-}
-
-function hasActiveFilters() {
-    const fields = [
-        'search',
-        'status',
-        'governorate',
-        'creature_type',
-        'from_date',
-        'to_date',
-        'received_medical_care'
-    ];
-
-    return fields.some(
-        key => state.filters[key] !== undefined &&
-            state.filters[key] !== ''
-    );
-}
-
-function applyFilters() {
-    const filters = getFilters();
-
-    if (!validateFilters(filters)) return;
-
-    state.filters = filters;
-    state.currentPage = 1;
-
-    loadReports(1);
-    loadStatistics();
-}
-
-function resetFilters(load = true) {
-    filtersForm.reset();
-
-    updateStatusOptions();
-    updateTypeFilters();
-
-    clearFilterError();
-
-    state.filters = getFilters();
-    state.currentPage = 1;
-
-    if (load) {
-        loadReports(1);
-        loadStatistics();
-    }
-}
-
-filtersForm.addEventListener('submit', event => {
-    event.preventDefault();
-
-    applyFilters();
+const types = Object.keys(statuses);
+const dateFormat = new Intl.DateTimeFormat(document.documentElement.lang + '-JO', {
+    dateStyle: 'medium', timeZone: 'Asia/Amman', numberingSystem: 'latn'
 });
+let request;
+let statistics;
+let applied;
+let currentPage = 1;
 
-$('history-reset').addEventListener(
-    'click',
-    () => resetFilters()
-);
-
-$('history-empty-reset').addEventListener(
-    'click',
-    () => resetFilters()
-);
-
-/* =========================================
-   Advanced Filters Toggle
-========================================= */
-
-$('history-advanced-toggle').addEventListener(
-    'click',
-    () => {
-        const container =
-            $('history-advanced-filters');
-
-        container.hidden = !container.hidden;
-
-        $('history-advanced-toggle')
-            .setAttribute(
-                'aria-expanded',
-                String(!container.hidden)
-            );
-    }
-);
-
-/* =========================================
-   Report Type Tabs
-========================================= */
-
-function selectTab(type) {
-    if (
-        !Object.hasOwn(REPORT_TYPES, type) ||
-        type === state.activeType
-    ) {
-        return;
-    }
-
-    state.activeType = type;
-
-    tabs.forEach(tab => {
-        const active =
-            tab.dataset.historyTab === type;
-
-        tab.classList.toggle(
-            'is-active',
-            active
-        );
-
-        tab.setAttribute(
-            'aria-selected',
-            String(active)
-        );
-
-        tab.tabIndex = active ? 0 : -1;
-    });
-
-    $('history-results-panel').setAttribute(
-        'aria-labelledby',
-        `history-${type}-tab`
-    );
-
-    resetFilters(false);
-
-    renderSelectedStatistics();
-
-    loadReports(1);
-    loadStatistics();
+function icon(name) {
+    const el = document.createElement('i');
+    el.dataset.lucide = name;
+    el.setAttribute('aria-hidden', 'true');
+    return el;
 }
 
-tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-        selectTab(tab.dataset.historyTab);
-    });
+function updateOptions() {
+    const selected = statusSelect.value;
+    const options = statuses[typeSelect.value] || Object.keys(t.status);
+    statusSelect.replaceChildren(new Option(t.statuses, ''));
+    for (const key of options) statusSelect.add(new Option(t.status[key], key));
+    if (options.includes(selected)) statusSelect.value = selected;
 
-    tab.addEventListener('keydown', event => {
-        const keys = [
-            'ArrowLeft',
-            'ArrowRight',
-            'Home',
-            'End'
-        ];
-
-        if (!keys.includes(event.key)) return;
-
-        event.preventDefault();
-
-        const currentIndex = tabs.indexOf(tab);
-
-        let nextIndex;
-
-        if (event.key === 'Home') {
-            nextIndex = 0;
-
-        } else if (event.key === 'End') {
-            nextIndex = tabs.length - 1;
-
-        } else {
-            const rtl =
-                getComputedStyle(tab).direction === 'rtl';
-
-            const direction =
-                event.key === 'ArrowRight'
-                    ? (rtl ? -1 : 1)
-                    : (rtl ? 1 : -1);
-
-            nextIndex =
-                (currentIndex + direction + tabs.length)
-                % tabs.length;
-        }
-
-        const nextTab = tabs[nextIndex];
-
-        selectTab(nextTab.dataset.historyTab);
-
-        nextTab.focus();
-    });
-});
-
-/* =========================================
-   Loading & Error States
-========================================= */
-
-function updateRefreshButton() {
-    $('history-refresh').disabled =
-        state.loading || state.statisticsLoading;
+    const care = form.elements.received_medical_care;
+    care.disabled = $('history-medical-filter').hidden = typeSelect.value !== 'bite';
+    if (care.disabled) care.value = '';
 }
 
-function setReportsLoading(loading) {
-    state.loading = loading;
-
-    $('history-loading').hidden = !loading;
-
-    $('history-results').setAttribute(
-        'aria-busy',
-        String(loading)
-    );
-
-    if (loading) {
-        $('history-error').hidden = true;
-        $('history-empty').hidden = true;
-        $('history-pagination').hidden = true;
-
-        $('history-results').replaceChildren();
-
-        setText(
-            'history-result-count',
-            'جاري تحميل البلاغات...'
-        );
+function readFilters() {
+    const params = {};
+    for (const [key, raw] of new FormData(form)) {
+        const value = raw.trim();
+        if (value && !['sort', 'per_page'].includes(key)) params[key] = value;
     }
-
-    updateRefreshButton();
-}
-
-function showReportsError(message) {
-    $('history-results').replaceChildren();
-
-    $('history-pagination').hidden = true;
-    $('history-empty').hidden = true;
-
-    $('history-error').hidden = false;
-
-    setText(
-        'history-error-message',
-        message
+    const active = types.filter(type =>
+        (!typeSelect.value || typeSelect.value === type) &&
+        (!params.status || statuses[type].includes(params.status))
     );
-
-    setText(
-        'history-result-count',
-        'تعذر استرجاع البلاغات'
-    );
-}
-
-function showEmptyState() {
-    const filtered = hasActiveFilters();
-
-    $('history-empty').hidden = false;
-    $('history-pagination').hidden = true;
-
-    $('history-empty-create').hidden = filtered;
-    $('history-empty-reset').hidden = !filtered;
-
-    if (filtered) {
-        setText(
-            'history-empty-title',
-            'لا توجد بلاغات مطابقة'
-        );
-
-        setText(
-            'history-empty-description',
-            'جرب تغيير نص البحث أو إزالة بعض عوامل التصفية.'
-        );
-
-    } else {
-        setText(
-            'history-empty-title',
-            'لا توجد بلاغات حتى الآن'
-        );
-
-        setText(
-            'history-empty-description',
-            'يمكنك تقديم بلاغك الأول والمساهمة في حماية المجتمع والحياة البرية.'
-        );
-
-        $('history-empty-create').href =
-            state.activeType === 'creature'
-                ? root.dataset.creatureUrl
-                : root.dataset.biteUrl;
-    }
-}
-
-/* =========================================
-   Render Report Cards
-========================================= */
-
-function buildDetailsUrl(type, id) {
-    const baseUrl = type === 'creature'
-        ? root.dataset.creatureDetailsUrl
-        : root.dataset.biteDetailsUrl;
-
-    return baseUrl.replace(
-        /\/0(?=\/?$|\?)/,
-        `/${id}`
-    );
-}
-
-function createReportCard(report, type) {
-    const template =
-        $('history-report-template');
-
-    const fragment =
-        template.content.cloneNode(true);
-
-    const card = fragment.querySelector(
-        '.history-report-card'
-    );
-
-    const config = REPORT_TYPES[type];
-
-    const id = String(report.id ?? '');
-
-    if (!/^[1-9]\d*$/.test(id)) {
-        return null;
-    }
-
-    card.dataset.reportType = type;
-
-    function setCardText(selector, value) {
-        const element = card.querySelector(selector);
-
-        if (element) {
-            element.textContent = value ?? '';
-        }
-    }
-
-    setCardText(
-        '[data-card-reference]',
-        `Report #${id}`
-    );
-
-    const statusBadge = card.querySelector(
-        '[data-card-status]'
-    );
-
-    const status = config.statuses.includes(report.status)
-        ? report.status
-        : 'unknown';
-
-    statusBadge.dataset.status = status;
-
-    statusBadge.textContent =
-        getStatusLabel(status);
-
-    const icon = card.querySelector(
-        '[data-card-icon]'
-    );
-
-    icon.dataset.lucide = config.icon;
-
-    setCardText(
-        '[data-card-type]',
-        config.label
-    );
-
-    setCardText(
-        '[data-card-title]',
-        report.creature_type || 'كائن غير معروف'
-    );
-
-    setCardText(
-        '[data-card-description]',
-        report.description || 'لا يوجد وصف مرفق.'
-    );
-
-    const location = [
-        report.governorate,
-        report.area
-    ].filter(Boolean).join(' — ');
-
-    setCardText(
-        '[data-card-location]',
-        location || 'الموقع غير محدد'
-    );
-
-    const date = type === 'bite'
-        ? report.incident_date
-        : report.created_at;
-
-    const dateLabel = type === 'bite'
-        ? 'تاريخ الحادثة'
-        : 'تاريخ التقديم';
-
-    setCardText(
-        '[data-card-date]',
-        `${dateLabel}: ${formatDate(date)}`
-    );
-
-    const imageRow = card.querySelector(
-        '[data-card-image-row]'
-    );
-
-    imageRow.hidden = !report.image;
-
-    if (type === 'bite' && report.image) {
-        imageRow.querySelector('span').textContent =
-            'يحتوي على صورة خاصة';
-
-        imageRow.querySelector('i').dataset.lucide =
-            'lock-keyhole';
-    }
-
-    setCardText(
-        '[data-card-updated]',
-        `آخر تحديث: ${formatDate(report.updated_at)}`
-    );
-
-    card.querySelector('[data-card-link]').href =
-        buildDetailsUrl(type, id);
-
-    return fragment;
-}
-
-function renderReports(reports) {
-    const container = $('history-results');
-
-    container.replaceChildren();
-
-    if (!reports.length) {
-        showEmptyState();
-
-        return;
-    }
-
-    const fragment =
-        document.createDocumentFragment();
-
-    reports.forEach(report => {
-        const card = createReportCard(
-            report,
-            state.activeType
-        );
-
-        if (card) {
-            fragment.appendChild(card);
-        }
-    });
-
-    container.appendChild(fragment);
-
-    refreshIcons();
-}
-
-/* =========================================
-   Pagination
-========================================= */
-
-function getPaginationItems(current, last) {
-    if (last <= 7) {
-        return Array.from(
-            { length: last },
-            (_, index) => index + 1
-        );
-    }
-
-    const pages = new Set([
-        1,
-        last,
-        current - 1,
-        current,
-        current + 1
-    ]);
-
-    if (current <= 3) {
-        pages.add(2);
-        pages.add(3);
-        pages.add(4);
-    }
-
-    if (current >= last - 2) {
-        pages.add(last - 3);
-        pages.add(last - 2);
-        pages.add(last - 1);
-    }
-
-    const sorted = [...pages]
-        .filter(page => page >= 1 && page <= last)
-        .sort((a, b) => a - b);
-
-    const items = [];
-
-    sorted.forEach((page, index) => {
-        if (
-            index > 0 &&
-            page - sorted[index - 1] > 1
-        ) {
-            items.push('...');
-        }
-
-        items.push(page);
-    });
-
-    return items;
-}
-
-function scrollToResults() {
-    $('history-results-panel').scrollIntoView({
-        behavior: window.matchMedia(
-            '(prefers-reduced-motion: reduce)'
-        ).matches
-            ? 'instant'
-            : 'smooth',
-
-        block: 'start'
-    });
-}
-
-function goToPage(page) {
-    if (
-        state.loading ||
-        page < 1 ||
-        page > state.lastPage ||
-        page === state.currentPage
-    ) {
-        return;
-    }
-
-    loadReports(page);
-
-    scrollToResults();
-}
-
-function renderPagination(data) {
-    state.currentPage = Math.max(
-        1,
-        getCount(data.current_page)
-    );
-
-    state.lastPage = Math.max(
-        1,
-        getCount(data.last_page)
-    );
-
-    const container = $('history-page-numbers');
-
-    container.replaceChildren();
-
-    $('history-pagination').hidden =
-        state.lastPage <= 1 ||
-        getCount(data.total) === 0;
-
-    if ($('history-pagination').hidden) return;
-
-    $('history-prev-page').disabled =
-        state.currentPage <= 1;
-
-    $('history-next-page').disabled =
-        state.currentPage >= state.lastPage;
-
-    const fragment =
-        document.createDocumentFragment();
-
-    const items = getPaginationItems(
-        state.currentPage,
-        state.lastPage
-    );
-
-    items.forEach(item => {
-        if (item === '...') {
-            const ellipsis =
-                document.createElement('span');
-
-            ellipsis.className =
-                'history-pagination-ellipsis';
-
-            ellipsis.textContent = '…';
-
-            fragment.appendChild(ellipsis);
-
-            return;
-        }
-
-        const button =
-            document.createElement('button');
-
-        button.type = 'button';
-
-        button.className = 'history-page-button';
-
-        button.textContent = item;
-
-        button.setAttribute(
-            'aria-label',
-            `الصفحة ${item}`
-        );
-
-        if (item === state.currentPage) {
-            button.classList.add('is-active');
-
-            button.setAttribute(
-                'aria-current',
-                'page'
-            );
-        }
-
-        button.addEventListener('click', () => {
-            goToPage(item);
-        });
-
-        fragment.appendChild(button);
-    });
-
-    container.appendChild(fragment);
-}
-
-$('history-prev-page').addEventListener(
-    'click',
-    () => goToPage(state.currentPage - 1)
-);
-
-$('history-next-page').addEventListener(
-    'click',
-    () => goToPage(state.currentPage + 1)
-);
-
-/* =========================================
-   Result Count
-========================================= */
-
-function renderResultCount(data) {
-    const total = getCount(data.total);
-
-    if (total === 0) {
-        setText(
-            'history-result-count',
-            'لا توجد نتائج'
-        );
-
-        return;
-    }
-
-    const from = getCount(data.from);
-    const to = getCount(data.to);
-
-    setText(
-        'history-result-count',
-        `عرض ${formatNumber(from)} - ${formatNumber(to)} من أصل ${formatNumber(total)} بلاغ`
-    );
-}
-
-/* =========================================
-   Fetch Reports
-========================================= */
-
-async function loadReports(
-    page = state.currentPage,
-    allowPageCorrection = true
-) {
-    if (!isLoggedIn()) {
-        window.location.href =
-            root.dataset.loginUrl;
-
-        return;
-    }
-
-    reportsController?.abort();
-
-    reportsController = new AbortController();
-
-    const requestId = ++reportsRequestId;
-
-    const type = state.activeType;
-
-    const endpoint = REPORT_TYPES[type].endpoint;
-
-    state.currentPage = page;
-
-    setReportsLoading(true);
-
-    const params = {
-        ...state.filters,
-        page
+    return {
+        params, active, size: Number(form.elements.per_page.value),
+        sort_by: form.elements.sort.value === 'updated' ? 'updated_at' : 'created_at',
+        sort_order: form.elements.sort.value === 'oldest' ? 'asc' : 'desc'
     };
-
-    try {
-        const response = await api.get(
-            endpoint,
-            {
-                params,
-
-                signal:
-                    reportsController.signal,
-
-                timeout: 30000
-            }
-        );
-
-        if (
-            requestId !== reportsRequestId ||
-            type !== state.activeType
-        ) {
-            return;
-        }
-
-        const pagination = response.data?.data;
-
-        if (
-            !response.data?.success ||
-            !Array.isArray(pagination?.data)
-        ) {
-            throw new Error(
-                'Invalid reports response.'
-            );
-        }
-
-        const lastPage = Math.max(
-            1,
-            getCount(pagination.last_page)
-        );
-
-        if (
-            allowPageCorrection &&
-            page > lastPage
-        ) {
-            return loadReports(
-                lastPage,
-                false
-            );
-        }
-
-        renderReports(pagination.data);
-
-        renderResultCount(pagination);
-
-        renderPagination(pagination);
-
-    } catch (error) {
-        if (
-            requestId !== reportsRequestId ||
-            isCanceled(error)
-        ) {
-            return;
-        }
-
-        const status = error.response?.status;
-
-        switch (status) {
-            case 401:
-                showReportsError(
-                    'انتهت جلسة تسجيل الدخول.'
-                );
-                break;
-
-            case 403:
-                showReportsError(
-                    'ليس لديك صلاحية لعرض البلاغات.'
-                );
-                break;
-
-            case 422:
-                showReportsError(
-                    'بعض عوامل التصفية غير صالحة. يرجى مراجعة الخيارات والمحاولة مرة أخرى.'
-                );
-                break;
-
-            case 429:
-                showReportsError(
-                    'تم تجاوز الحد المسموح للطلبات. حاول لاحقًا.'
-                );
-                break;
-
-            default:
-                showReportsError(
-                    'تعذر تحميل البلاغات. تحقق من الاتصال وحاول مرة أخرى.'
-                );
-        }
-
-    } finally {
-        if (requestId === reportsRequestId) {
-            setReportsLoading(false);
-        }
-    }
 }
 
-/* =========================================
-   Refresh & Retry
-========================================= */
+async function get(type, params, signal, stats = false) {
+    const url = '/' + type + '-reports' + (stats ? '/statistics' : '');
+    const { data } = await api.get(url, { params, signal, timeout: 30000 });
+    const payload = data?.data;
+    if (!data?.success || (stats ? !Number.isInteger(payload?.total_reports)
+        : !Array.isArray(payload?.data) || !Number.isInteger(payload.total))) {
+        throw new Error('Invalid report response');
+    }
+    return payload;
+}
 
-$('history-refresh').addEventListener(
-    'click',
-    async () => {
-        if (
-            state.loading ||
-            state.statisticsLoading
-        ) {
-            return;
-        }
+// The two endpoints sort by timestamp, then descending id. A sighting wins a cross-type tie.
+// Seek the split at the page boundary instead of downloading every preceding report.
+async function readPage(filters, page, signal) {
+    const { active, params, size, sort_by, sort_order } = filters;
+    const offset = (page - 1) * size;
+    const options = { ...params, sort_by, sort_order, per_page: size };
+    if (active.length === 1) {
+        const type = active[0];
+        const data = await get(type, { ...options, page }, signal);
+        return { total: data.total, rows: data.data.map(report => ({ type, report })) };
+    }
 
-        await Promise.allSettled([
-            loadStatistics(),
-            loadReports(state.currentPage)
+    const cache = new Map();
+    function chunk(type, index) {
+        const page = Math.floor(index / size) + 1;
+        const key = type + page;
+        if (!cache.has(key)) cache.set(key, get(type, { ...options, page }, signal));
+        return cache.get(key);
+    }
+    const [a, b] = await Promise.all(types.map(type => chunk(type, 0)));
+    const total = a.total + b.total;
+    if (offset >= total) return { total, rows: [] };
+
+    async function item(type, index) {
+        const data = await chunk(type, index);
+        return data.data[index % size];
+    }
+    function compare(left, right) {
+        const order = Date.parse(left[sort_by]) - Date.parse(right[sort_by]);
+        return (sort_order === 'asc' ? order : -order) || right.id - left.id;
+    }
+
+    let low = Math.max(0, offset - b.total);
+    let high = Math.min(offset, a.total);
+    while (low < high) {
+        const mid = Math.floor((low + high) / 2);
+        const [sighting, bite] = await Promise.all([
+            item('creature', mid), item('bite', offset - mid - 1)
         ]);
+        if (compare(sighting, bite) <= 0) low = mid + 1;
+        else high = mid;
     }
-);
 
-$('history-retry').addEventListener(
-    'click',
-    () => loadReports(state.currentPage)
-);
+    const windows = await Promise.all(types.map(async (type, i) => {
+        const start = i === 0 ? low : offset - low;
+        const end = Math.min(start + size, i === 0 ? a.total : b.total);
+        const rows = [];
+        for (let index = start; index < end; index++) rows.push({ type, report: await item(type, index) });
+        return rows;
+    }));
+    const rows = windows.flat().sort((x, y) => compare(x.report, y.report)).slice(0, size);
+    return { total, rows };
+}
 
-/* =========================================
-   Initialization
-========================================= */
+function renderSummary(data) {
+    const counts = {
+        total: s => s.total_reports, month: s => s.this_month_reports,
+        pending: s => s.by_status.pending, under_review: s => s.by_status.under_review
+    };
+    for (const [key, count] of Object.entries(counts)) {
+        root.querySelector('[data-stat="' + key + '"]').textContent =
+            data ? count(data.creature) + count(data.bite) : '—';
+    }
+}
+
+function breakdown(type, data) {
+    const section = document.createElement('section');
+    const heading = document.createElement('h3');
+    heading.textContent = t[type] + ' · ' + data.total_reports;
+    section.append(heading);
+    function group(title, entries) {
+        const label = document.createElement('h4');
+        label.textContent = title;
+        section.append(label);
+        for (const [name, count] of entries) {
+            const row = document.createElement('div');
+            const value = document.createElement('bdi');
+            const percent = data.total_reports ? Math.round(count * 100 / data.total_reports) : 0;
+            value.textContent = count + ' (' + percent + '%)';
+            const bar = document.createElement('progress');
+            bar.max = data.total_reports || 1;
+            bar.value = count;
+            bar.setAttribute('aria-label', name);
+            row.append(name, value, bar);
+            section.append(row);
+        }
+    }
+    if (data.total_reports) {
+        group(t.byStatus, statuses[type].map(key => [t.status[key], data.by_status[key]]));
+        const animals = data.by_creature_type.map(item => [item.creature_type || t.unknown, Number(item.total)]);
+        const top = animals.slice(0, 5);
+        if (animals.length > 5) top.push([t.other, animals.slice(5).reduce((sum, item) => sum + item[1], 0)]);
+        group(t.byCreature, top);
+        if (type === 'bite') group(t.care, ['received', 'not_received', 'unknown'].map(key => [t[key], data.medical_care[key]]));
+    }
+    return section;
+}
+
+async function loadStatistics({ active, params }, signal) {
+    const filtered = Object.keys(params).length > 0;
+    $('statistics-error').hidden = true;
+    insights.hidden = true;
+    $('history-statistics').setAttribute('aria-busy', 'true');
+    try {
+        if (!statistics) {
+            const totals = await Promise.all(types.map(type => get(type, {}, signal, true)));
+            if (signal.aborted) return;
+            statistics = { creature: totals[0], bite: totals[1] };
+            renderSummary(statistics);
+        }
+        const data = await Promise.all(active.map(type =>
+            filtered ? get(type, params, signal, true) : statistics[type]
+        ));
+        if (signal.aborted) return;
+        $('history-breakdown').replaceChildren(...data.map((s, i) => breakdown(active[i], s)));
+        insights.hidden = !data.some(s => s.total_reports);
+    } catch {
+        if (!signal.aborted) $('statistics-error').hidden = false;
+    } finally {
+        if (!signal.aborted) $('history-statistics').setAttribute('aria-busy', 'false');
+    }
+}
+
+function card({ type, report }) {
+    const el = $('history-report-template').content.firstElementChild.cloneNode(true);
+    const find = selector => el.querySelector(selector);
+    const bite = type === 'bite';
+    el.dataset.type = type;
+    find('.rh-kind').append(icon(bite ? 'heart-pulse' : 'binoculars'), t[type]);
+    const status = statuses[type].includes(report.status) ? report.status : 'unknown';
+    find('.rh-status').dataset.status = status;
+    find('.rh-status').append(icon(statusIcons[status] || 'circle-alert'), t.status[status] || t.unknown);
+    const name = report.creature_type || t.unknown;
+    const title = bite ? t.injuryTitle + ' · ' + name : t.sightingTitle + ' · ' + name;
+    find('h2').textContent = title;
+    find('h2').title = title + ' · #' + report.id;
+    if (report.updated_at) el.title = t.updated + ' ' + dateFormat.format(new Date(report.updated_at));
+    find('[data-location]').textContent = [report.area, report.governorate].filter(Boolean).join(document.documentElement.dir === 'rtl' ? '، ' : ', ') || t.unknown;
+    const date = bite ? report.incident_date : report.observed_at;
+    const label = date ? (bite ? t.incident : t.observed) : t.submitted;
+    const time = Date.parse(date || report.created_at);
+    find('[data-date]').textContent = Number.isFinite(time) ? label + ' ' + dateFormat.format(time) : t.unknown;
+    const link = find('a');
+    link.href = root.dataset[type + 'DetailsUrl'].replace(/\/0$/, '/' + Number(report.id));
+    el.onclick = event => {
+        if (!event.target.closest('a') && !window.getSelection()?.toString()) link.click();
+    };
+    link.setAttribute('aria-label', t.details + ' · ' + title + ' #' + report.id);
+
+    // Only public sighting files may supply thumbnails. Never resolve an injury image path.
+    const image = find('img');
+    const fallback = find('.rh-thumb span');
+    if (bite || /^creature-reports\/[a-z0-9_-]+\.(jpe?g|png|webp)$/i.test(report.image)) {
+        if (bite) {
+            fallback.replaceChildren(icon('heart-pulse'));
+            fallback.setAttribute('aria-label', t.firstAid);
+        }
+        image.alt = bite ? t.firstAid : t.photo + ' · ' + name;
+        image.onerror = () => { image.hidden = true; fallback.hidden = false; };
+        image.hidden = false;
+        fallback.hidden = true;
+        image.src = bite ? root.dataset.aid : root.dataset.storageUrl + '/' + report.image;
+    }
+    return el;
+}
+
+function renderPages(page, last) {
+    pagination.hidden = last <= 1;
+    pagination.replaceChildren();
+    if (last <= 1) return;
+    function add(number, label, arrow) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-label', label);
+        button.append(arrow ? icon(arrow) : String(number));
+        if (number === page) button.setAttribute('aria-current', 'page');
+        button.disabled = number < 1 || number > last;
+        button.onclick = () => {
+            if (page === number) return;
+            load(number, false);
+            $('history-results-panel').focus();
+        };
+        pagination.append(button);
+    }
+    add(page - 1, t.prev, 'chevron-right');
+    const start = Math.max(1, Math.min(page - 2, last - 4));
+    for (let i = start; i <= Math.min(last, start + 4); i++) add(i, t.page + ' ' + i);
+    add(page + 1, t.next, 'chevron-left');
+}
+
+async function load(page, reloadStatistics = true) {
+    if (!sessionStorage.getItem('user_token')) return location.reload();
+    request?.abort();
+    request = new AbortController();
+    const { signal } = request;
+    currentPage = page;
+    const filters = applied;
+    const count = $('history-result-count');
+    results.replaceChildren();
+    results.setAttribute('aria-busy', 'true');
+    count.textContent = '';
+    pagination.hidden = $('history-empty').hidden = $('history-error').hidden = true;
+    $('history-loading').hidden = false;
+    if (reloadStatistics || $('history-statistics').getAttribute('aria-busy') === 'true') {
+        loadStatistics(filters, signal);
+    }
+    try {
+        const { total, rows } = await readPage(filters, page, signal);
+        if (signal.aborted) return;
+        const last = Math.max(1, Math.ceil(total / filters.size));
+        if (page > last) return load(last, false);
+        if (!total) {
+            const filtered = filters.active.length !== 2 || Object.keys(filters.params).length > 0;
+            $('history-empty').hidden = false;
+            $('history-empty-title').textContent = filtered ? t.none : t.empty;
+            $('history-empty-create').hidden = filtered;
+            $('history-empty-reset').hidden = !filtered;
+            $('history-empty').setAttribute('role', 'status');
+            return;
+        }
+        results.replaceChildren(...rows.map(card));
+        renderPages(page, last);
+        createIcons({ icons, root });
+        const first = (page - 1) * filters.size + 1;
+        count.textContent = t.range.replace(':from', first).replace(':to', first + rows.length - 1).replace(':total', total);
+    } catch (error) {
+        if (signal.aborted) return;
+        const errors = { 403: t.denied, 422: t.invalid, 429: t.limit };
+        $('history-error-message').textContent = errors[error.response?.status] || t.error;
+        $('history-error').hidden = false;
+    } finally {
+        if (!signal.aborted) {
+            results.setAttribute('aria-busy', 'false');
+            $('history-loading').hidden = true;
+        }
+    }
+}
+
+let timer;
+function apply() {
+    clearTimeout(timer);
+    const filters = readFilters();
+    const { from_date, to_date } = filters.params;
+    const invalid = from_date && to_date && from_date > to_date;
+    $('history-filter-error').hidden = !invalid;
+    if (invalid) return;
+    applied = filters;
+    load(1);
+}
+
+function switchView(view) {
+    results.dataset.view = view;
+    for (const button of form.querySelectorAll('[data-view]')) {
+        button.setAttribute('aria-pressed', String(button.dataset.view === view));
+    }
+}
+
+function reset() {
+    form.reset();
+    statusSelect.value = '';
+    updateOptions();
+    switchView('list');
+    apply();
+}
 
 function initialize() {
-    refreshIcons();
+    createIcons({ icons, root });
+    const signedIn = Boolean(sessionStorage.getItem('user_token'));
+    $('history-guest').hidden = signedIn;
+    $('history-workspace').hidden = !signedIn;
+    if (!signedIn) return;
+    try {
+        const name = JSON.parse(sessionStorage.getItem('user_data'))?.name;
+        if (name) $('history-name').textContent = ' ' + name;
+    } catch { /* Keep the neutral greeting when the cached profile is unavailable. */ }
 
-    if (!initializeAuthentication()) {
-        return;
-    }
-
-    updateStatusOptions();
-    updateTypeFilters();
-
-    state.filters = getFilters();
-
-    Promise.allSettled([
-        loadStatistics(),
-        loadReports(1)
-    ]);
+    root.addEventListener('focusin', ({ target }) => {
+        if (!target.matches(':focus-visible') || target.id === 'history-results-panel') return;
+        const launcher = document.querySelector('.chatbot-launcher')?.getBoundingClientRect();
+        const rect = target.getBoundingClientRect();
+        if (launcher?.width && rect.left < launcher.right && rect.bottom > launcher.top) {
+            target.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }
+    });
+    form.onsubmit = event => { event.preventDefault(); apply(); };
+    $('history-search').oninput = () => {
+        clearTimeout(timer);
+        timer = setTimeout(apply, 300);
+    };
+    typeSelect.onchange = () => { updateOptions(); apply(); };
+    statusSelect.onchange = apply;
+    $('history-reset').onclick = $('history-empty-reset').onclick = reset;
+    $('history-retry').onclick = () => load(currentPage);
+    $('history-refresh').onclick = () => {
+        statistics = null;
+        renderSummary(null);
+        load(currentPage);
+    };
+    $('history-advanced-toggle').onclick = event => {
+        const panel = $('history-advanced-filters');
+        panel.hidden = !panel.hidden;
+        event.currentTarget.setAttribute('aria-expanded', String(!panel.hidden));
+    };
+    form.querySelectorAll('[data-view]').forEach(button => {
+        button.onclick = () => switchView(button.dataset.view);
+    });
+    reset();
 }
 
 initialize();
