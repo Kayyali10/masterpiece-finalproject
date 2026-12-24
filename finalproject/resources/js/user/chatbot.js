@@ -12,6 +12,9 @@ import {
     Send
 } from 'lucide';
 
+const english = document.documentElement.lang === 'en';
+const t = (ar, en) => english ? en : ar;
+
 const $ = id => document.getElementById(id);
 
 const root = $('wildguard-chatbot');
@@ -174,7 +177,7 @@ function formatTime(timestamp) {
 
     if (Number.isNaN(date.getTime())) return '';
 
-    return new Intl.DateTimeFormat('ar-JO', {
+    return new Intl.DateTimeFormat(english ? 'en-JO' : 'ar-JO', {
         hour: 'numeric',
         minute: '2-digit'
     }).format(date);
@@ -220,7 +223,7 @@ function renderLinks(links) {
         const link = createElement(
             'a',
             'chatbot-link',
-            item.title || 'عرض التفاصيل'
+            item.title || t("عرض التفاصيل", "View details")
         );
 
         link.href = url;
@@ -356,13 +359,13 @@ async function sendMessage(value) {
     if (!message || loading) return;
 
     if (!isLoggedIn()) {
-        showError('يرجى تسجيل الدخول لبدء المحادثة.');
+        showError(t("يرجى تسجيل الدخول لبدء المحادثة.", "Sign in to start a conversation."));
         updateControls();
         return;
     }
 
     if (Array.from(message).length > messageLimit) {
-        showError(`يجب ألا تتجاوز الرسالة ${messageLimit} حرف.`);
+        showError(t(`يجب ألا تتجاوز الرسالة ${messageLimit} حرف.`, `Use no more than ${messageLimit} characters.`));
         return;
     }
 
@@ -453,36 +456,36 @@ function handleError(error) {
 
     switch (status) {
         case 401:
-            showError('انتهت جلسة تسجيل الدخول.');
+            showError(t("انتهت جلسة تسجيل الدخول.", "Your session has expired."));
             break;
 
         case 403:
-            showError('ليس لديك صلاحية لاستخدام المساعد الذكي.');
+            showError(t("ليس لديك صلاحية لاستخدام المساعد الذكي.", "You do not have permission to use the assistant."));
             break;
 
         case 422:
             showError(
                 error.response.data.errors?.message?.[0] ||
-                'الرسالة أو سياق المحادثة غير صالح.'
+                t("الرسالة أو سياق المحادثة غير صالح.", "The message or conversation context is invalid.")
             );
             break;
 
         case 429:
             showError(
                 error.response.data.message ||
-                'لقد تجاوزت الحد المسموح للرسائل، حاول لاحقًا.'
+                t("لقد تجاوزت الحد المسموح للرسائل، حاول لاحقًا.", "The message limit has been reached. Please try later.")
             );
             break;
 
         case 503:
-            showError('رائد غير متاح حاليًا، يرجى المحاولة لاحقًا.');
+            showError(t("رائد غير متاح حاليًا، يرجى المحاولة لاحقًا.", "Raed is currently unavailable. Please try again later."));
             break;
 
         default:
             if (error.code === 'ECONNABORTED') {
-                showError('استغرقت الإجابة وقتًا طويلًا، حاول مرة أخرى.');
+                showError(t("استغرقت الإجابة وقتًا طويلًا، حاول مرة أخرى.", "The reply took too long. Please try again."));
             } else {
-                showError('تعذر إرسال الرسالة، يرجى المحاولة مرة أخرى.');
+                showError(t("تعذر إرسال الرسالة، يرجى المحاولة مرة أخرى.", "Unable to send your message. Please try again."));
             }
     }
 }
@@ -515,7 +518,7 @@ function resetConversation() {
 
     if (
         history.length &&
-        !window.confirm('هل تريد بدء محادثة جديدة مع رائد؟')
+        !window.confirm(t("هل تريد بدء محادثة جديدة مع رائد؟", "Start a new conversation with Raed?"))
     ) return;
 
     history = [];

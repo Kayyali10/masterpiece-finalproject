@@ -27,9 +27,10 @@
 </head>
 
 <body class="flex min-h-screen flex-col">
+    <a class="wg-skip-link" href="#main-content">{{ app()->getLocale() === 'en' ? 'Skip to main content' : 'تجاوز إلى المحتوى الرئيسي' }}</a>
     @include('user.partials.header')
 
-    <main id="main-content" class="flex-1">
+    <main id="main-content" class="flex-1" tabindex="-1">
         @yield('content')
     </main>
 

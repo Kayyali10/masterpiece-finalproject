@@ -1,5 +1,6 @@
 
 @reference "./app.css";
+.report-map-keyboard-help { margin-block: 8px; color: var(--wg-muted); font-size: .85rem; line-height: 1.8; overflow-wrap: anywhere; }
 
 /* Reports landing page */
 .report-center {

@@ -236,7 +236,8 @@ body:has(:is(#shop,#product-page)) .st-drawer .st-button { min-height: 44px; }
     .shop-intro h1 span + span { --order: 2; }
     .shop-intro p { --order: 3; }
     .shop-intro .shop-actions { --order: 4; }
-    :is(#shop,#product-page) .shop-wait:not(:focus-within) { opacity: 0; }
+    /* Waiting for a decorative observer must never hide essential content. */
+    :is(#shop,#product-page) .shop-wait { opacity: 1; }
     :is(#shop,#product-page) .shop-enter { animation: shop-rise var(--reveal) var(--enter) calc(var(--order,0)*var(--stagger)) backwards; }
     :is(#shop,#product-page) .shop-enter:is(.shop-banner,.shop-guide) { --reveal: 750ms; }
     :is(#shop,#product-page) .shop-enter:is(.shop-banner,.shop-guide) img { animation: shop-mask .8s var(--enter); }

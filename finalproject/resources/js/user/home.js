@@ -17,6 +17,9 @@ createIcons({
     }
 });
 
+const english = document.documentElement.lang === 'en';
+const t = (ar, en) => english ? en : ar;
+
 // The shared masthead wraps at intermediate widths and can resize after fonts load.
 const header = document.getElementById('site-header');
 const hero = document.getElementById('hero');
@@ -30,6 +33,15 @@ new ResizeObserver(syncHeroHeight).observe(header);
 const video = document.getElementById('hero-video');
 const videoToggle = document.getElementById('hero-video-toggle');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let heroVisible = true;
+let videoInitialized = false;
+let userPaused = false;
+
+function syncVideoPlayback() {
+    if (!videoInitialized) return;
+    if (document.hidden || !heroVisible || reducedMotion.matches || navigator.connection?.saveData || userPaused) video.pause();
+    else playVideo();
+}
 
 function updateVideoButton() {
     const paused = video.paused;
@@ -37,7 +49,7 @@ function updateVideoButton() {
     document.getElementById('hero-play-icon')?.toggleAttribute('hidden', !paused);
     document.getElementById('hero-pause-icon')?.toggleAttribute('hidden', paused);
 
-    videoToggle.setAttribute('aria-label', paused ? 'تشغيل الفيديو' : 'إيقاف الفيديو');
+    videoToggle.setAttribute('aria-label', paused ? t("تشغيل الفيديو", "Play video") : t("إيقاف الفيديو", "Pause video"));
 }
 
 async function playVideo() {
@@ -65,19 +77,21 @@ video.addEventListener('error', () => {
 });
 
 videoToggle.addEventListener('click', () => {
+    userPaused = !video.paused;
     video.paused ? playVideo() : video.pause();
 });
 
-reducedMotion.addEventListener('change', event => {
-    if (event.matches) video.pause();
-});
+reducedMotion.addEventListener('change', syncVideoPlayback);
+document.addEventListener('visibilitychange', syncVideoPlayback);
+if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
+    heroVisible = entry.isIntersecting;
+    syncVideoPlayback();
+}).observe(hero);
 
 function initializeHero() {
     videoToggle.hidden = false;
-
-    if (!reducedMotion.matches && !navigator.connection?.saveData) {
-        playVideo();
-    }
+    videoInitialized = true;
+    syncVideoPlayback();
 }
 
 if (document.readyState === 'complete') {
@@ -124,19 +138,19 @@ contactForm.addEventListener('submit', async event => {
     contactResult.hidden = true;
 
     if (!message) {
-        showContactResult('يرجى كتابة رسالتك.');
+        showContactResult(t("يرجى كتابة رسالتك.", "Please enter your message."));
         return;
     }
 
     if (Array.from(message).length > 10000) {
-        showContactResult('الحد الأقصى للرسالة ١٠٬٠٠٠ حرف.');
+        showContactResult(t("الحد الأقصى للرسالة ١٠٬٠٠٠ حرف.", "Messages can contain up to 10,000 characters."));
         return;
     }
 
     const buttonText = contactSubmit.querySelector('span');
 
     contactSubmit.disabled = true;
-    buttonText.textContent = 'جاري الإرسال...';
+    buttonText.textContent = t("جاري الإرسال...", "Sending…");
 
     try {
         const { default: api } = await import('./api');
@@ -147,19 +161,19 @@ contactForm.addEventListener('submit', async event => {
         }
 
         contactMessage.value = '';
-        showContactResult('تم إرسال رسالتك بنجاح، شكرًا لتواصلك معنا.', true);
+        showContactResult(t("تم إرسال رسالتك بنجاح، شكرًا لتواصلك معنا.", "Your message was sent. Thank you for contacting us."), true);
 
     } catch (error) {
         if (error.response?.status === 422) {
-            showContactResult('يرجى التأكد من صحة الرسالة وطولها.');
+            showContactResult(t("يرجى التأكد من صحة الرسالة وطولها.", "Check your message and its length."));
         } else if (error.response?.status === 429) {
-            showContactResult('يرجى الانتظار قليلًا قبل إرسال رسالة أخرى.');
+            showContactResult(t("يرجى الانتظار قليلًا قبل إرسال رسالة أخرى.", "Please wait before sending another message."));
         } else {
-            showContactResult('تعذر إرسال الرسالة، يرجى المحاولة مرة أخرى.');
+            showContactResult(t("تعذر إرسال الرسالة، يرجى المحاولة مرة أخرى.", "Unable to send your message. Please try again."));
         }
     } finally {
         contactSubmit.disabled = false;
-        buttonText.textContent = 'إرسال الرسالة';
+        buttonText.textContent = t("إرسال الرسالة", "Send message");
     }
 });
 

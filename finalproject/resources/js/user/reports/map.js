@@ -21,6 +21,8 @@ const reportMarkerIcon = L.icon({
 });
 
 export function createReportMap(container, options = {}) {
+    const english = document.documentElement.lang === 'en';
+    const t = (ar, en) => english ? en : ar;
     const {
         onChange = () => {},
         onError = () => {},
@@ -35,10 +37,30 @@ export function createReportMap(container, options = {}) {
     let locationRequest = 0;
 
     const map = L.map(container, {
-        zoomControl: true,
+        zoomControl: false,
         attributionControl: true,
         scrollWheelZoom: false
     }).setView(DEFAULT_CENTER, DEFAULT_ZOOM);
+    L.control.zoom({zoomInTitle:t('تكبير الخريطة','Zoom in'),zoomOutTitle:t('تصغير الخريطة','Zoom out')}).addTo(map);
+    const mapElement = map.getContainer();
+    mapElement.setAttribute('role','region');
+    mapElement.setAttribute('aria-label',t('خريطة موقع البلاغ','Report location map'));
+    const help = document.createElement('p');
+    help.id = mapElement.id + '-keyboard-help';
+    help.className = 'report-map-keyboard-help';
+    help.textContent = readOnly
+        ? t('يمكنك استخدام الأسهم لتحريك الخريطة وأزرار التكبير لتغيير المقياس.','Use arrow keys to pan and the zoom buttons to change scale.')
+        : t('استخدم الأسهم لتحريك الخريطة، ثم اضغط Enter لتحديد مركزها موقعًا للبلاغ.','Use arrow keys to pan, then press Enter to select the map center as the report location.');
+    mapElement.before(help);
+    mapElement.setAttribute('aria-describedby',help.id);
+    function selectMapCenter(event) {
+        if (readOnly || destroyed || event.target !== mapElement || event.key !== 'Enter') return;
+        event.preventDefault();
+        locationRequest++;
+        const position = map.getCenter().wrap();
+        setLocation(position.lat,position.lng,false);
+    }
+    mapElement.addEventListener('keydown',selectMapCenter);
 
     L.tileLayer(
         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
@@ -87,7 +109,7 @@ export function createReportMap(container, options = {}) {
         if (destroyed) return false;
 
         if (!validCoordinates(lat, lng)) {
-            onError('الإحداثيات الجغرافية غير صالحة.');
+            onError(t("الإحداثيات الجغرافية غير صالحة.", "The geographic coordinates are invalid."));
             return false;
         }
 
@@ -144,12 +166,12 @@ export function createReportMap(container, options = {}) {
         }
 
         if (!window.isSecureContext) {
-            onError('تحديد الموقع يتطلب اتصالًا آمنًا HTTPS.');
+            onError(t("تحديد الموقع يتطلب اتصالًا آمنًا HTTPS.", "Location access requires a secure HTTPS connection."));
             return Promise.resolve(null);
         }
 
         if (!navigator.geolocation) {
-            onError('متصفحك لا يدعم تحديد الموقع الجغرافي.');
+            onError(t("متصفحك لا يدعم تحديد الموقع الجغرافي.", "Your browser does not support geolocation."));
             return Promise.resolve(null);
         }
 
@@ -196,14 +218,14 @@ export function createReportMap(container, options = {}) {
                     }
 
                     const errors = {
-                        1: 'تم رفض صلاحية الوصول إلى الموقع. يمكنك تحديده يدويًا.',
-                        2: 'تعذر تحديد موقعك الحالي.',
-                        3: 'استغرقت عملية تحديد الموقع وقتًا طويلًا.'
+                        1: t("تم رفض صلاحية الوصول إلى الموقع. يمكنك تحديده يدويًا.", "Location access was denied. You can select a location manually."),
+                        2: t("تعذر تحديد موقعك الحالي.", "Unable to determine your current location."),
+                        3: t("استغرقت عملية تحديد الموقع وقتًا طويلًا.", "The location request timed out.")
                     };
 
                     onError(
                         errors[error.code] ||
-                        'تعذر الحصول على موقعك الجغرافي.'
+                        t("تعذر الحصول على موقعك الجغرافي.", "Unable to obtain your location.")
                     );
 
                     resolve(null);
@@ -236,6 +258,8 @@ export function createReportMap(container, options = {}) {
         destroyed = true;
         locationRequest++;
 
+        mapElement.removeEventListener('keydown',selectMapCenter);
+        help.remove();
         map.remove();
         marker = null;
     }

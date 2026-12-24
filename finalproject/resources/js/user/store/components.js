@@ -2,7 +2,7 @@ import api from '../api';
 import { changeCart, requireUser, snapshot } from './cart-service';
 
 export const $ = id => document.getElementById(id);
-const englishStore = document.documentElement.lang === 'en' && ($('shop') || $('product-page') || $('cart-page') || $('checkout-page') || $('payment-page') || $('orders-page'));
+const englishStore = document.documentElement.lang === 'en';
 export const storeText = (ar, en) => englishStore ? en : ar;
 const names = {
     'snake-protection':'Snake protection', 'scorpion-control':'Scorpion control',
@@ -65,10 +65,10 @@ export function feedback(error) {
         ['Cart cannot contain more than 50 different products', storeText('تتسع السلة لخمسين منتجًا مختلفًا.', 'Your cart can hold 50 distinct products.')],
         ['Your cart contains unavailable products', storeText('تحتوي السلة على منتجات غير متاحة.', 'Your cart contains unavailable products.')],
         ['Product is not available', storeText('هذا المنتج غير متاح.', 'Product unavailable.')],
-        ['Delivery address not found', 'لم يُعثر على عنوان التوصيل. اختر عنوانًا صالحًا.'],
+        ['Delivery address not found', storeText('لم يُعثر على عنوان التوصيل. اختر عنوانًا صالحًا.', 'Delivery address not found. Choose a valid address.')],
         ['Your cart is empty', storeText('سلة التسوق فارغة.', 'Your cart is empty.')],
-        ['Only pending orders can be cancelled', 'تغيّرت حالة الطلب وتعذّر إلغاؤه.'],
-        ['This order payment cannot be cancelled', 'حالة الدفع الحالية لا تسمح بإلغاء الطلب.']
+        ['Only pending orders can be cancelled', storeText('تغيّرت حالة الطلب وتعذّر إلغاؤه.', 'The order status changed and it cannot be cancelled.')],
+        ['This order payment cannot be cancelled', storeText('حالة الدفع الحالية لا تسمح بإلغاء الطلب.', 'The current payment status does not allow cancellation.')]
     ]);
     if (messages.has(message)) return messages.get(message);
     if (error.response?.status === 422) return storeText('تعذّر تنفيذ الطلب. تحقّق من البيانات والكمية المتاحة.', 'Check the submitted details and available quantity.');
@@ -131,12 +131,12 @@ export function summary(cart) {
     box.append(el('h2',storeText('ملخص الطلب', 'Order summary')),el('p',storeText('عدد القطع: ', 'Items: ')+cart.total_quantity),el('strong',storeText('المجموع الفرعي: ', 'Subtotal: ')+money(cart.subtotal)));
     return box;
 }
-export function confirmAction(title, message = '', confirmLabel = 'تأكيد') {
+export function confirmAction(title, message = '', confirmLabel = storeText('تأكيد', 'Confirm')) {
     const d = el('dialog',null,'st-dialog');
     d.setAttribute('aria-label',title);
     d.append(el('h2',title));
     if (message) d.append(el('p',message));
-    d.append(button('تراجع',()=>d.close()),button(confirmLabel,()=>d.close('yes'),'btn-primary'));
+    d.append(button(storeText('تراجع', 'Cancel'),()=>d.close()),button(confirmLabel,()=>d.close('yes'),'btn-primary'));
     document.body.append(d);
     return new Promise(resolve => {
         d.onclose = () => { resolve(d.returnValue === 'yes'); d.remove(); };

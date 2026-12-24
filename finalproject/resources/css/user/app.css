@@ -7,6 +7,21 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* Scoped refinements for standalone links and sticky-header destinations. */
+.article-breadcrumb a, .species-details-link, .pd-crumb a, .shop-benefits a,
+.st-card h3 a, .wc-item h3 a, .wc-cover nav a, .or-cover nav a,
+:is(#reports-history,#report-details) .rh-cover nav a, #discover .fact-card > a {
+    display: inline-flex; align-items: center; min-block-size: 24px;
+}
+#species-page .article-section { scroll-margin-block-start: calc(var(--wg-header-height,80px) + 16px); }
+#main-content { scroll-margin-block-start: var(--wg-header-height,80px); }
+[dir=ltr] #reading-progress { transform-origin: left; }
+[dir=ltr] .article-breadcrumb svg,
+[dir=ltr] #species-page a.btn-secondary svg[data-lucide=arrow-right],
+[dir=ltr] main:has(#hero) svg[data-lucide=arrow-left],
+[dir=ltr] main:has(#hero) .service-arrow { transform: scaleX(-1); }
+main:has(#hero) .home-product-card :is(strong,del) { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
 /* Design Tokens */
 @theme static {
     --color-primary: var(--wg-primary);

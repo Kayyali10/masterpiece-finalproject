@@ -348,7 +348,10 @@ html[dir="ltr"] .reading-progress {
 
 .article-info-card {
     @apply flex items-center gap-4 rounded-card border border-border bg-surface p-5;
+    min-inline-size: 0;
+    flex-wrap: wrap;
 }
+.article-info-card > div { min-inline-size: 0; max-inline-size: 100%; overflow-wrap: anywhere; }
 
 .article-info-card .icon-box {
     @apply shrink-0;
@@ -408,6 +411,7 @@ html[dir="ltr"] .reading-progress {
 .scientific-article {
     @apply min-w-0 border-t-2 border-secondary bg-surface p-4 sm:p-8 lg:p-10;
 }
+.scientific-article > a.btn-secondary { max-inline-size: 100%; min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; flex-wrap: wrap; }
 
 .article-heading {
     @apply mb-8 border-b border-border pb-8;
@@ -437,7 +441,11 @@ html[dir="ltr"] .reading-progress {
 
 .article-safety {
     @apply mt-10 flex items-start gap-4 rounded-card border border-danger/20 bg-danger/5 p-5 text-danger;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
 }
+
+.article-safety > div { flex: 1; min-inline-size: 0; max-inline-size: 100%; }
 
 .article-safety h3 {
     @apply font-bold text-danger;

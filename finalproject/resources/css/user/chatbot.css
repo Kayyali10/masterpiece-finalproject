@@ -8,7 +8,7 @@
     bottom: 24px;
     left: 24px;
     z-index: 1000;
-    direction: rtl;
+    direction: inherit;
 }
 
 .wildguard-chatbot [hidden] {
@@ -19,6 +19,7 @@
 
 .chatbot-launcher {
     @apply relative flex cursor-pointer items-center gap-2;
+    direction: rtl;
     border: none;
     background: transparent;
 }
@@ -56,6 +57,7 @@
     @apply rounded-full bg-primary px-4 py-2 text-sm font-bold text-white;
     box-shadow: 0 4px 16px rgb(6 59 48 / 15%);
     animation: chatbot-float 3s ease-in-out infinite;
+    color: var(--wg-on-primary);
 }
 
 @keyframes chatbot-float {
@@ -370,6 +372,9 @@
 .chatbot-send svg {
     transform: rotate(180deg);
 }
+
+[dir=ltr] .chatbot-send svg { transform: none; }
+.wildguard-chatbot textarea:focus-visible { outline: 2px solid var(--wg-secondary); outline-offset: 2px; border-radius: 6px; }
 
 .chatbot-send:disabled {
     opacity: 0.45;

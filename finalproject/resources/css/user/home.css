@@ -2,6 +2,12 @@
 
 /* Keep the image visible even when video playback is unavailable. */
 .hero-section { position: relative; isolation: isolate; display: grid; align-items: center; overflow: hidden; min-height: calc(100vh - var(--home-header-height, 65px)); min-height: calc(100svh - var(--home-header-height, 65px)); background: var(--wg-deep-forest); color: white; }
+.hero-content { min-inline-size: 0; }
+.hero-title, .hero-eyebrow, main:has(#hero) .section-title { overflow-wrap: anywhere; }
+main:has(#hero) :is(h1,h2,h3,p,a,button) { overflow-wrap: anywhere; }
+main:has(#hero) .grid > * { min-inline-size: 0; }
+main:has(#hero) :is(a,button) { max-inline-size: 100%; }
+main:has(#hero) :is(a.btn,a.btn-primary,a.btn-secondary,a.btn-accent) { flex-wrap: wrap; }
 .hero-media, .hero-overlay { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .hero-video { opacity: 0; transition: opacity .2s; }
 .hero-video.is-ready { opacity: 1; }
@@ -67,6 +73,8 @@ summary::-webkit-details-marker { display: none; }
 .faq-icon { color: var(--wg-secondary); }
 .faq-item[open] .faq-icon { transform: rotate(45deg); }
 .contact-info { display: flex; gap: 16px; align-items: center; }
+#contact .grid > div, .contact-info > div { min-inline-size: 0; }
+#contact :is(h2,h3,p) { overflow-wrap: anywhere; }
 .contact-form-card { padding: clamp(16px,3vw,40px); border-radius: var(--wg-card); background: var(--wg-background); border-block-start: 3px solid var(--wg-secondary); }
 .contact-result-error { color: var(--wg-danger); background: var(--wg-danger-soft); }
 .contact-result-success { color: var(--wg-success); background: var(--wg-success-soft); }
@@ -82,7 +90,8 @@ summary::-webkit-details-marker { display: none; }
 }
 @media (max-width: 639px) {
     .hero-scroll { right: 16px; bottom: 104px; }
-    .hero-content { padding-block: 156px; }
+    .hero-content { padding-block: 72px 156px; }
+    .hero-video-toggle { top: 14px; bottom: auto; }
     .hero-overlay { background: linear-gradient(0deg,#081c16ee,#081c16c4 54%,#081c1660); }
     .hero-actions { gap: 8px; }
     .hero-actions a { padding-inline: 12px; }

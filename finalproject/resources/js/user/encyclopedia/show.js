@@ -13,14 +13,17 @@ createIcons({
     }
 });
 
+const english = document.documentElement.lang === 'en';
+const t = (ar, en) => english ? en : ar;
+
 const $ = id => document.getElementById(id);
 const slug = encodeURIComponent($('species-page').dataset.slug);
 
 const dangerLevels = {
-    low: { label: 'منخفضة', className: 'danger-low' },
-    medium: { label: 'متوسطة', className: 'danger-medium' },
-    high: { label: 'عالية', className: 'danger-high' },
-    critical: { label: 'حرجة', className: 'danger-critical' }
+    low: { label: t("منخفضة", "Low"), className: 'danger-low' },
+    medium: { label: t("متوسطة", "Medium"), className: 'danger-medium' },
+    high: { label: t("عالية", "High"), className: 'danger-high' },
+    critical: { label: t("حرجة", "Critical"), className: 'danger-critical' }
 };
 
 let articleSections = [];
@@ -39,7 +42,7 @@ function storageUrl(path) {
 function getDanger(level) {
     return Object.hasOwn(dangerLevels, level)
         ? dangerLevels[level]
-        : { label: 'غير محددة', className: 'danger-unknown' };
+        : { label: t("غير محددة", "Not specified"), className: 'danger-unknown' };
 }
 
 function setText(id, value) {
@@ -98,17 +101,18 @@ function calculateReadingTime(article, sections) {
         ...sections.map(section => `${section.title || ''} ${section.content || ''}`)
     ].filter(Boolean).join(' ');
 
-    if (!content.trim()) return 'غير متاحة';
+    if (!content.trim()) return t("غير متاحة", "Unavailable");
 
     const words = content.trim().split(/\s+/u).length;
     const minutes = Math.max(1, Math.ceil(words / 180));
 
-    return `${minutes.toLocaleString('ar-JO')} دقيقة`;
+    return `${minutes.toLocaleString(english ? 'en-JO' : 'ar-JO')} ${t('دقيقة', 'min')}`;
 }
 
 // Table of Contents
 function addTocLink(id, title) {
     const link = createElement('a', '', title);
+    link.dir = 'auto';
 
     link.href = `#${id}`;
     $('article-toc').appendChild(link);
@@ -132,7 +136,7 @@ function renderArticle(article) {
     const hasArticle = Boolean(article);
     const hasDescription = Boolean(article?.description?.trim());
 
-    setText('article-title', article?.title || 'معلومات الكائن');
+    setText('article-title', article?.title || t("معلومات الكائن", "Species information"));
     setText('article-description', article?.description);
     setText('reading-time', calculateReadingTime(article, sections));
 
@@ -141,19 +145,20 @@ function renderArticle(article) {
     $('article-unavailable').hidden = hasArticle;
 
     if (hasDescription) {
-        addTocLink('article-introduction', 'نبذة عن الكائن');
+        addTocLink('article-introduction', t("نبذة عن الكائن", "Species overview"));
     }
 
     const fragment = document.createDocumentFragment();
 
     sections.forEach((section, index) => {
         const id = `article-section-${index + 1}`;
-        const title = section.title || `القسم ${index + 1}`;
+        const title = section.title || `${t('القسم', 'Section')} ${index + 1}`;
 
         const wrapper = createElement('section', 'article-section');
         wrapper.id = id;
 
         const body = createElement('p', 'article-text');
+        body.dir = 'auto';
         const content = section.content || '';
         if (/المراجع|المصادر|references/i.test(title)) {
             wrapper.classList.add('reference-section');
@@ -171,7 +176,9 @@ function renderArticle(article) {
         } else {
             body.textContent = content;
         }
-        wrapper.append(createElement('h3', '', title), body);
+        const heading = createElement('h3', '', title);
+        heading.dir = 'auto';
+        wrapper.append(heading, body);
 
         fragment.appendChild(wrapper);
         addTocLink(id, title);
@@ -251,7 +258,7 @@ function createRelatedCard(item) {
     imageWrapper.href = detailsUrl;
     imageWrapper.setAttribute('aria-label', species.name);
 
-    const placeholder = createElement('span', 'species-placeholder', 'لا توجد صورة');
+    const placeholder = createElement('span', 'species-placeholder', t("لا توجد صورة", "No image available"));
 
     if (species.image) {
         const image = document.createElement('img');
@@ -295,7 +302,7 @@ function createRelatedCard(item) {
     scientificName.dir = 'ltr';
 
     const footer = createElement('div', 'species-card-footer');
-    const link = createElement('a', 'species-details-link', 'عرض التفاصيل والمقال ←');
+    const link = createElement('a', 'species-details-link', t("عرض التفاصيل والمقال ←", "View details and article →"));
 
     link.href = detailsUrl;
     footer.appendChild(link);
@@ -375,11 +382,11 @@ async function fetchArticle() {
 function showError(error) {
     const notFound = error.response?.status === 404;
 
-    setText('article-error-title', notFound ? 'الكائن غير موجود' : 'تعذر تحميل المقال');
+    setText('article-error-title', notFound ? t("الكائن غير موجود", "Species not found") : t("تعذر تحميل المقال", "Unable to load article"));
 
     setText('article-error-message', notFound
-        ? 'هذا الكائن غير متاح حاليًا في الموسوعة.'
-        : 'تحقق من الاتصال بالإنترنت وحاول مرة أخرى.');
+        ? t("هذا الكائن غير متاح حاليًا في الموسوعة.", "This species is currently unavailable in the encyclopedia.")
+        : t("تحقق من الاتصال بالإنترنت وحاول مرة أخرى.", "Check your connection and try again."));
 
     $('retry-article').hidden = notFound;
     $('article-error').hidden = false;
@@ -422,10 +429,10 @@ async function copyArticleLink() {
         url.hash = '';
 
         await navigator.clipboard.writeText(url.href);
-        setText('article-action-result', 'تم نسخ رابط المقال.');
+        setText('article-action-result', t("تم نسخ رابط المقال.", "Article link copied."));
 
     } catch {
-        setText('article-action-result', 'تعذر النسخ، يمكنك نسخ الرابط من المتصفح.');
+        setText('article-action-result', t("تعذر النسخ، يمكنك نسخ الرابط من المتصفح.", "Unable to copy. You can copy the address from your browser."));
     }
 }
 

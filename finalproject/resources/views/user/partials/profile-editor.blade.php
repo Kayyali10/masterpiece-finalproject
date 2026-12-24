@@ -52,7 +52,7 @@
     </section>
     <div class="pf-settings-notes">
         @foreach([['pencil',$en?'Keep details current':'بياناتك محدثة',$en?'Review your name and phone number when they change.':'راجع اسمك ورقم هاتفك عند تغيّرهما.'],['mail',$en?'Account email':'بريد الحساب',$en?'Your saved email stays visible and read-only.':'يبقى بريدك المسجّل ظاهرًا للقراءة فقط.'],['shield-check',$en?'Password privacy':'خصوصية كلمة المرور',$en?'Keep your password private.':'احتفظ بكلمة المرور لنفسك.']] as [$icon,$heading,$copy])
-            <div><i data-lucide="{{ $icon }}"></i><h3>{{ $heading }}</h3><p>{{ $copy }}</p></div>
+            <div><i data-lucide="{{ $icon }}"></i><h2>{{ $heading }}</h2><p>{{ $copy }}</p></div>
         @endforeach
     </div>
 </section>

@@ -135,6 +135,10 @@
     outline-offset: 3px;
 }
 
+.wg-skip-link { position: fixed; inset-block-start: 12px; inset-inline-start: 12px; z-index: 2000; transform: translateY(calc(-100% - 24px)); padding: 12px 18px; border-radius: var(--wg-control); background: var(--wg-primary); color: var(--wg-on-primary); font: 700 1rem/1.5 var(--wg-font-ar); text-decoration: underline; }
+.wg-skip-link:focus { transform: none; }
+html:lang(en) .wg-skip-link { font-family: var(--wg-font-en); }
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-iteration-count: 1 !important; animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }

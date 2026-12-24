@@ -1,5 +1,19 @@
 # WildGuard design system
 
+## Responsive and accessibility refinements (08.12)
+
+Use the existing shared tokens, Tailwind v4 and approved layouts. Verify 320, 390, 768, 1024, 1440 and 1920px in Arabic RTL/English LTR and both themes; also test breakpoint-adjacent widths and 200% text. Fix intrinsic sizing with shrinkable grid/flex children, real text wrapping and wrapping summary rows. Do not hide horizontal overflow to conceal layout errors. Mobile Home uses smaller top spacing and a top-positioned video control while retaining clearance for the unchanged Raed launcher.
+
+Shared user/authentication layouts expose a localized first-focus skip link and a focusable main landmark. The user layout measures the real sticky header and clears keyboard-focused controls around it and Raed, with one coalesced animation frame. Main skip destinations and controls inside native modal dialogs are excluded from launcher clearance; native dialog focus and top-layer behavior stay authoritative. Standalone breadcrumbs and product/species/detail links receive a 24px minimum target height. Links embedded in sentences are assessed using the inline-text exception. Keep existing larger button targets, labels, status announcements and visible focus tokens.
+
+Use Laravel's existing locale and JSON translation mechanism for static Home/article/Raed copy. Shared cart text follows the document locale on every page. Stored scientific content, user names and actual AI replies retain their source text; use `dir="auto"` for mixed-direction data and isolate prices/numeric references. Advice headings in the profile editor are peer `h2` headings with their original visual styling. No new locale service or translated database content is introduced.
+
+Raed retains the original fixed launcher, character, avatar sizes, padding, label typography and animations. The conversation panel follows the page direction; launcher composition stays as approved. Use the semantic `on-primary` foreground for its label in both themes and retain a visible textarea focus indicator. Compare dimensions and scroll position between pages at identical viewport, language and theme; localized labels have intrinsic widths.
+
+Report maps have a localized accessible region name, instructions and zoom-control titles. In editable maps, arrow keys pan and Enter selects the center using the same callback as pointer selection. Read-only maps cannot select a location. Preserve validation, coordinates, persistence and external attribution.
+
+Decorative reveal observers must not leave essential store content invisible when callbacks fail. Existing reveal animations remain available after observation. Home video pauses offscreen, in hidden documents, with reduced motion or save-data, and retains an explicit user pause on return. Preserve poster/error fallbacks and the existing reduced-motion policy; do not add animation dependencies or artificial waits. See [the Phase 08.12 audit](responsive-accessibility-audit.md) for actual evidence, measurements, screenshots and limits; automated checks are not WCAG certification.
+
 WildGuard pairs forest tones and warm neutral surfaces with restrained highlights for wildlife education and public safety. Keep the existing logo, licensed photography, copy and scientific labels. The CSS source of truth is `resources/css/shared/design-tokens.css`. Public, admin and standalone authentication bundles import it. Page styles that use Tailwind `@reference` inherit tokens from their layout at runtime.
 
 ## Color

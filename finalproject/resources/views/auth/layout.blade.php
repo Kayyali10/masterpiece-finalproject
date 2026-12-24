@@ -16,7 +16,8 @@
     @vite($authEntry)
 </head>
 <body class="auth-page">
-    <main class="auth-shell">
+    <a class="wg-skip-link" href="#main-content">{{ $en ? 'Skip to main content' : 'تجاوز إلى المحتوى الرئيسي' }}</a>
+    <main id="main-content" class="auth-shell" tabindex="-1">
         <div class="auth-main">
             <header class="auth-header">
                 <a href="{{ route('user.home') }}" class="auth-brand" dir="ltr"><i data-lucide="shield-check"></i>WildGuard</a>

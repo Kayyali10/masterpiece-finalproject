@@ -1,5 +1,6 @@
 
 import './store/cart-drawer';
+import './accessibility';
 import '@fontsource-variable/cairo';
 import '@fontsource-variable/outfit';
 import {

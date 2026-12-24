@@ -1,7 +1,7 @@
 @extends('user.layouts.app')
 
-@section('title', 'الرئيسية')
-@section('description', 'WildGuard منصة للتعرف على الحياة البرية والوقاية والسلامة في الأردن.')
+@section('title', __('الرئيسية'))
+@section('description', __('WildGuard منصة للتعرف على الحياة البرية والوقاية والسلامة في الأردن.'))
 
 @push('styles')
     @vite('resources/css/user/home.css')
@@ -22,41 +22,28 @@
 
         <div class="site-container hero-content">
             <span class="hero-eyebrow">
-                <i data-lucide="leaf" class="size-4"></i>
-                اكتشف الحياة البرية في الأردن
-            </span>
+                <i data-lucide="leaf" class="size-4"></i>{{ __('اكتشف الحياة البرية في الأردن') }}</span>
 
-            <h1 class="hero-title">
-                عالمٌ من الطبيعة.
-                <span>معرفةٌ تحمي حياتك.</span>
+            <h1 class="hero-title">{{ __('عالمٌ من الطبيعة.') }}<span>{{ __('معرفةٌ تحمي حياتك.') }}</span>
             </h1>
 
-            <p class="hero-description">
-                اكتشف الحياة البرية في الأردن، وتعرّف على الكائنات المحيطة بك،
-                واستفد من المعرفة والتكنولوجيا لحماية نفسك وعائلتك.
-            </p>
+            <p class="hero-description">{{ __('اكتشف الحياة البرية في الأردن، وتعرّف على الكائنات المحيطة بك، واستفد من المعرفة والتكنولوجيا لحماية نفسك وعائلتك.') }}</p>
 
             <div class="hero-actions">
                 <a href="{{ route('user.identification.index') }}" class="btn-accent">
-                    <i data-lucide="scan-line" class="size-5"></i>
-                    تعرّف على كائن
-                </a>
+                    <i data-lucide="scan-line" class="size-5"></i>{{ __('تعرّف على كائن') }}</a>
 
                 <a href="{{ route('user.encyclopedia.index') }}" class="btn hero-secondary">
-                    <i data-lucide="book-open" class="size-5"></i>
-                    استكشف الموسوعة
-                </a>
+                    <i data-lucide="book-open" class="size-5"></i>{{ __('استكشف الموسوعة') }}</a>
             </div>
         </div>
 
-        <button id="hero-video-toggle" type="button" class="hero-video-toggle" aria-label="تشغيل الفيديو" hidden>
+        <button id="hero-video-toggle" type="button" class="hero-video-toggle" aria-label="{{ __('تشغيل الفيديو') }}" hidden>
             <i data-lucide="play" id="hero-play-icon" class="size-5"></i>
             <i data-lucide="pause" id="hero-pause-icon" class="size-5" hidden></i>
         </button>
 
-        <a href="#services" class="hero-scroll">
-            اكتشف المزيد
-            <i data-lucide="chevron-down" class="size-5"></i>
+        <a href="#services" class="hero-scroll">{{ __('اكتشف المزيد') }}<i data-lucide="chevron-down" class="size-5"></i>
         </a>
     </section>
 
@@ -64,21 +51,19 @@
     <section id="services" class="site-section bg-surface">
         <div class="site-container">
             <div class="section-header">
-                <span class="section-eyebrow">خدماتنا</span>
-                <h2 class="section-title">كيف يمكننا مساعدتك؟</h2>
-                <p class="section-description">
-                    أدوات ومعرفة تساعدك على فهم الحياة البرية والتعامل معها بأمان.
-                </p>
+                <span class="section-eyebrow">{{ __('خدماتنا') }}</span>
+                <h2 class="section-title">{{ __('كيف يمكننا مساعدتك؟') }}</h2>
+                <p class="section-description">{{ __('أدوات ومعرفة تساعدك على فهم الحياة البرية والتعامل معها بأمان.') }}</p>
             </div>
 
             @php
                 $services = [
-                    ['icon' => 'scan-line', 'title' => 'التعرف الذكي', 'description' => 'تعرّف على الكائنات باستخدام تقنيات الذكاء الاصطناعي.', 'href' => '#ai'],
-                    ['icon' => 'map-pin', 'title' => 'الإبلاغ عن كائن', 'description' => 'ساهم في توثيق مشاهدات الكائنات البرية في منطقتك.', 'href' => route('user.reports.creature')],
-                    ['icon' => 'heart-pulse', 'title' => 'الإبلاغ عن لدغة', 'description' => 'وثّق حوادث اللدغ بعد الحصول على الرعاية الطبية اللازمة.', 'href' => route('user.reports.bite')],
-                    ['icon' => 'book-open', 'title' => 'الموسوعة العلمية', 'description' => 'اكتشف خصائص الكائنات ومواطنها ودرجات خطورتها.', 'href' => '#wildlife'],
-                    ['icon' => 'shopping-bag', 'title' => 'متجر الحماية', 'description' => 'تصفّح منتجات الوقاية والسلامة الشخصية والمنزلية.', 'href' => route('user.store.index')],
-                    ['icon' => 'shield-check', 'title' => 'دليل السلامة', 'description' => 'تعلّم طرق الوقاية والتصرف الآمن عند مواجهة الكائنات.', 'href' => '#safety'],
+                    ['icon' => 'scan-line', 'title' => __('التعرف الذكي'), 'description' => __('تعرّف على الكائنات باستخدام تقنيات الذكاء الاصطناعي.'), 'href' => '#ai'],
+                    ['icon' => 'map-pin', 'title' => __('الإبلاغ عن كائن'), 'description' => __('ساهم في توثيق مشاهدات الكائنات البرية في منطقتك.'), 'href' => route('user.reports.creature')],
+                    ['icon' => 'heart-pulse', 'title' => __('الإبلاغ عن لدغة'), 'description' => __('وثّق حوادث اللدغ بعد الحصول على الرعاية الطبية اللازمة.'), 'href' => route('user.reports.bite')],
+                    ['icon' => 'book-open', 'title' => __('الموسوعة العلمية'), 'description' => __('اكتشف خصائص الكائنات ومواطنها ودرجات خطورتها.'), 'href' => '#wildlife'],
+                    ['icon' => 'shopping-bag', 'title' => __('متجر الحماية'), 'description' => __('تصفّح منتجات الوقاية والسلامة الشخصية والمنزلية.'), 'href' => route('user.store.index')],
+                    ['icon' => 'shield-check', 'title' => __('دليل السلامة'), 'description' => __('تعلّم طرق الوقاية والتصرف الآمن عند مواجهة الكائنات.'), 'href' => '#safety'],
                 ];
             @endphp
 
@@ -106,18 +91,19 @@
     <section id="wildlife" class="site-section">
         <div class="site-container">
             <div class="section-header">
-                <span class="section-eyebrow">الحياة البرية في الأردن</span>
-                <h2 class="section-title">عالم يستحق الاكتشاف</h2>
-                <p class="section-description">
-                    تعرّف على تنوع الكائنات البرية واكتشف دورها في التوازن البيئي.
-                </p>
+                <span class="section-eyebrow">{{ __('الحياة البرية في الأردن') }}</span>
+                <h2 class="section-title">{{ __('عالم يستحق الاكتشاف') }}</h2>
+                <p class="section-description">{{ __('تعرّف على تنوع الكائنات البرية واكتشف دورها في التوازن البيئي.') }}</p>
             </div>
 
             <div class="wildlife-gallery">
                 @forelse($categories as $category)
+                    @php
+                        $categoryName = ['snake'=>__('الأفاعي'),'scorpion'=>__('العقارب'),'spider'=>__('العناكب')][$category->slug] ?? $category->name;
+                    @endphp
                     <a href="{{ route('user.encyclopedia.index', ['category_id' => $category->id]) }}" class="wildlife-card">
                         @if($category->cover_image)
-                            <img src="{{ asset('storage/' . $category->cover_image) }}" alt="{{ $category->name }}" loading="lazy"
+                            <img src="{{ asset('storage/' . $category->cover_image) }}" alt="{{ $categoryName }}" loading="lazy"
                                 decoding="async">
                         @else
                             <div class="wildlife-placeholder">
@@ -129,30 +115,26 @@
 
                         <div class="wildlife-content">
                             <span class="wildlife-count">
-                                {{ $category->species_count }} نوع مسجل
+                                {{ $category->species_count }} {{ __('نوع مسجل') }}
                             </span>
 
                             <h3 class="mt-3 text-3xl text-white">
-                                {{ $category->name }}
+                                {{ $categoryName }}
                             </h3>
 
                             <div class="mt-4 flex items-center justify-between">
-                                <span class="text-sm text-white/85">اكتشف الأنواع</span>
+                                <span class="text-sm text-white/85">{{ __('اكتشف الأنواع') }}</span>
                                 <i data-lucide="arrow-left" class="size-5 text-white"></i>
                             </div>
                         </div>
                     </a>
                 @empty
-                    <p class="col-span-full text-center text-muted">
-                        نعمل على إضافة المزيد من الكائنات إلى الموسوعة.
-                    </p>
+                    <p class="col-span-full text-center text-muted">{{ __('نعمل على إضافة المزيد من الكائنات إلى الموسوعة.') }}</p>
                 @endforelse
             </div>
 
             <div class="mt-10 text-center">
-                <a href="{{ route('user.encyclopedia.index') }}" class="btn-secondary">
-                    استكشف الموسوعة كاملة
-                    <i data-lucide="arrow-left" class="size-4"></i>
+                <a href="{{ route('user.encyclopedia.index') }}" class="btn-secondary">{{ __('استكشف الموسوعة كاملة') }}<i data-lucide="arrow-left" class="size-4"></i>
                 </a>
             </div>
         </div>
@@ -168,22 +150,16 @@
                         WildGuard AI
                     </span>
 
-                    <h2 class="mt-6 text-3xl leading-relaxed text-white md:text-5xl">
-                        صورة واحدة،
-                        <span class="block text-[#19D39A]">معرفة أوسع.</span>
+                    <h2 class="mt-6 text-3xl leading-relaxed text-white md:text-5xl">{{ __('صورة واحدة،') }}<span class="block text-[#19D39A]">{{ __('معرفة أوسع.') }}</span>
                     </h2>
 
-                    <p class="mt-6 leading-loose text-[#C4DED3]">
-                        هل شاهدت كائنًا ولم تتمكن من التعرف عليه؟
-                        تساعدك تقنية التعرف الذكي على استكشاف الأنواع المحتملة
-                        والوصول إلى المعلومات المتعلقة بها.
-                    </p>
+                    <p class="mt-6 leading-loose text-[#C4DED3]">{{ __('هل شاهدت كائنًا ولم تتمكن من التعرف عليه؟ تساعدك تقنية التعرف الذكي على استكشاف الأنواع المحتملة والوصول إلى المعلومات المتعلقة بها.') }}</p>
 
                     <div class="ai-steps">
                         @foreach([
-                                ['camera', 'التقط أو ارفع صورة من مسافة آمنة'],
-                                ['scan-line', 'حلّل الصورة باستخدام الذكاء الاصطناعي'],
-                                ['book-open', 'استكشف النتائج والمعلومات المتاحة']
+                                ['camera', __('التقط أو ارفع صورة من مسافة آمنة')],
+                                ['scan-line', __('حلّل الصورة باستخدام الذكاء الاصطناعي')],
+                                ['book-open', __('استكشف النتائج والمعلومات المتاحة')]
                             ] as [$icon, $text])
                             <div class="flex items-center gap-4">
                                 <span class="ai-step-icon">
@@ -194,15 +170,10 @@
                         @endforeach
                     </div>
 
-                    <a href="{{ route('user.identification.index') }}" class="btn-accent mt-8">
-                        جرّب التعرف الذكي
-                        <i data-lucide="arrow-left" class="size-4"></i>
+                    <a href="{{ route('user.identification.index') }}" class="btn-accent mt-8">{{ __('جرّب التعرف الذكي') }}<i data-lucide="arrow-left" class="size-4"></i>
                     </a>
 
-                    <p class="mt-5 text-xs leading-loose text-[#B0CFC1]">
-                        نتائج الذكاء الاصطناعي تقديرية، ولا يمكن الاعتماد عليها
-                        لتأكيد أن الكائن آمن أو غير سام. ولا تُعدّ تشخيصًا طبيًا.
-                    </p>
+                    <p class="mt-5 text-xs leading-loose text-[#B0CFC1]">{{ __('نتائج الذكاء الاصطناعي تقديرية، ولا يمكن الاعتماد عليها لتأكيد أن الكائن آمن أو غير سام. ولا تُعدّ تشخيصًا طبيًا.') }}</p>
                 </div>
 
                 <div class="ai-visual">
@@ -216,7 +187,7 @@
                     <div class="ai-visual-caption">
                         <i data-lucide="scan-line" class="size-6 text-[#19D39A]"></i>
                         <div>
-                            <p class="font-bold text-white">استكشف الكائنات بالذكاء الاصطناعي</p>
+                            <p class="font-bold text-white">{{ __('استكشف الكائنات بالذكاء الاصطناعي') }}</p>
                             <p class="text-xs text-white/70">Species Identification</p>
                         </div>
                     </div>
@@ -229,11 +200,9 @@
     <section id="discover" class="site-section">
         <div class="site-container">
             <div class="section-header">
-                <span class="section-eyebrow">اكتشف وتعلّم</span>
-                <h2 class="section-title">أسرار الحياة البرية</h2>
-                <p class="section-description">
-                    حقائق مدهشة ومعلومات تساعدك على تصحيح المفاهيم الشائعة.
-                </p>
+                <span class="section-eyebrow">{{ __('اكتشف وتعلّم') }}</span>
+                <h2 class="section-title">{{ __('أسرار الحياة البرية') }}</h2>
+                <p class="section-description">{{ __('حقائق مدهشة ومعلومات تساعدك على تصحيح المفاهيم الشائعة.') }}</p>
             </div>
 
             <div class="grid gap-6 lg:grid-cols-2">
@@ -242,21 +211,14 @@
                         <i data-lucide="lightbulb" class="size-6"></i>
                     </span>
 
-                    <span class="mt-6 block text-sm font-bold text-secondary">هل تعلم؟</span>
-                    <h3 class="mt-3 text-2xl">
-                        العقارب تتوهج تحت الأشعة فوق البنفسجية!
-                    </h3>
+                    <span class="mt-6 block text-sm font-bold text-secondary">{{ __('هل تعلم؟') }}</span>
+                    <h3 class="mt-3 text-2xl">{{ __('العقارب تتوهج تحت الأشعة فوق البنفسجية!') }}</h3>
 
-                    <p class="mt-4 leading-loose text-muted">
-                        تحتوي الطبقة الخارجية للعقارب على مواد تجعلها تتوهج
-                        عند تعرضها للأشعة فوق البنفسجية.
-                    </p>
+                    <p class="mt-4 leading-loose text-muted">{{ __('تحتوي الطبقة الخارجية للعقارب على مواد تجعلها تتوهج عند تعرضها للأشعة فوق البنفسجية.') }}</p>
 
                     <a href="https://australian.museum/learn/animals/spiders/scorpions/" target="_blank"
                         rel="noopener noreferrer"
-                        class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-secondary">
-                        المصدر: المتحف الأسترالي
-                        <i data-lucide="arrow-up-left" class="size-4"></i>
+                        class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-secondary">{{ __('المصدر: المتحف الأسترالي') }}<i data-lucide="arrow-up-left" class="size-4"></i>
                     </a>
                 </article>
 
@@ -265,28 +227,17 @@
                         <i data-lucide="circle-help" class="size-6"></i>
                     </span>
 
-                    <span class="mt-6 block text-sm font-bold text-secondary">
-                        حقيقة أم خرافة؟
-                    </span>
+                    <span class="mt-6 block text-sm font-bold text-secondary">{{ __('حقيقة أم خرافة؟') }}</span>
 
-                    <h3 class="mt-3 text-2xl">
-                        يجب مص السم من مكان لدغة الأفعى.
-                    </h3>
+                    <h3 class="mt-3 text-2xl">{{ __('يجب مص السم من مكان لدغة الأفعى.') }}</h3>
 
                     <details class="myth-answer mt-6">
-                        <summary class="btn-secondary">
-                            اكتشف الحقيقة
-                            <i data-lucide="chevron-down" class="size-4"></i>
+                        <summary class="btn-secondary">{{ __('اكتشف الحقيقة') }}<i data-lucide="chevron-down" class="size-4"></i>
                         </summary>
 
                         <div class="mt-4 leading-loose text-muted">
-                            <strong class="text-danger">خرافة.</strong>
-                            لا تحاول مص السم أو شق مكان اللدغة.
-                            اطلب الرعاية الطبية الطارئة دون تأخير.
-                            <a href="https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html" target="_blank"
-                                rel="noopener noreferrer" class="mt-3 block text-sm font-semibold text-secondary">
-                                المصدر: CDC
-                            </a>
+                            <strong class="text-danger">{{ __('خرافة.') }}</strong>{{ __('لا تحاول مص السم أو شق مكان اللدغة. اطلب الرعاية الطبية الطارئة دون تأخير.') }}<a href="https://www.cdc.gov/niosh/outdoor-workers/about/venomous-snakes.html" target="_blank"
+                                rel="noopener noreferrer" class="mt-3 block text-sm font-semibold text-secondary">{{ __('المصدر: CDC') }}</a>
                         </div>
                     </details>
                 </article>
@@ -298,18 +249,16 @@
     <section id="safety" class="site-section bg-accent-soft">
         <div class="site-container">
             <div class="section-header">
-                <span class="section-eyebrow">دليل الوقاية والسلامة</span>
-                <h2 class="section-title">سلامتك تبدأ بالمعرفة</h2>
-                <p class="section-description">
-                    خطوات بسيطة تساعدك على تقليل مخاطر مواجهة الكائنات البرية.
-                </p>
+                <span class="section-eyebrow">{{ __('دليل الوقاية والسلامة') }}</span>
+                <h2 class="section-title">{{ __('سلامتك تبدأ بالمعرفة') }}</h2>
+                <p class="section-description">{{ __('خطوات بسيطة تساعدك على تقليل مخاطر مواجهة الكائنات البرية.') }}</p>
             </div>
 
             <div class="grid gap-5 md:grid-cols-3">
                 @foreach([
-                        ['house', 'في المنزل', 'أغلق الفتحات والشقوق، وحافظ على نظافة الأماكن المحيطة بالمنزل.'],
-                        ['trees', 'في الطبيعة', 'ارتدِ أحذية مناسبة، وانتبه للأماكن التي تضع فيها يديك وقدميك.'],
-                        ['shield-alert', 'عند مواجهة كائن', 'حافظ على مسافة آمنة، ولا تحاول لمس الكائن أو الإمساك به.']
+                        ['house', __('في المنزل'), __('أغلق الفتحات والشقوق، وحافظ على نظافة الأماكن المحيطة بالمنزل.')],
+                        ['trees', __('في الطبيعة'), __('ارتدِ أحذية مناسبة، وانتبه للأماكن التي تضع فيها يديك وقدميك.')],
+                        ['shield-alert', __('عند مواجهة كائن'), __('حافظ على مسافة آمنة، ولا تحاول لمس الكائن أو الإمساك به.')]
                     ] as [$icon, $title, $description])
                     <article class="safety-card">
                         <span class="icon-box">
@@ -331,11 +280,9 @@
     <section id="products" @class(['site-section bg-surface', 'products-empty' => $products->isEmpty()])>
         <div class="site-container">
             <div class="section-header">
-                <span class="section-eyebrow">متجر WildGuard</span>
-                <h2 class="section-title">حماية أفضل لك ولعائلتك</h2>
-                <p class="section-description">
-                    اكتشف مجموعة مختارة من منتجات الوقاية والسلامة.
-                </p>
+                <span class="section-eyebrow">{{ __('متجر WildGuard') }}</span>
+                <h2 class="section-title">{{ __('حماية أفضل لك ولعائلتك') }}</h2>
+                <p class="section-description">{{ __('اكتشف مجموعة مختارة من منتجات الوقاية والسلامة.') }}</p>
             </div>
 
             <div class="grid grid-cols-1 gap-5 min-[420px]:grid-cols-2 lg:grid-cols-3">
@@ -351,7 +298,7 @@
                             @endif
 
                             @if($product->sale_price !== null)
-                                <span class="product-sale">عرض خاص</span>
+                                <span class="product-sale">{{ __('عرض خاص') }}</span>
                             @endif
                         </a>
 
@@ -367,33 +314,27 @@
                             <div class="mt-auto pt-4">
                                 <div class="mb-4 flex flex-wrap items-center gap-2">
                                     <strong class="text-lg text-primary">
-                                        {{ number_format((float) ($product->sale_price ?? $product->price), 2) }} د.أ
+                                        {{ number_format((float) ($product->sale_price ?? $product->price), 2) }} {{ __('د.أ') }}
                                     </strong>
 
                                     @if($product->sale_price !== null)
                                         <del class="text-xs text-muted">
-                                            {{ number_format((float) $product->price, 2) }} د.أ
+                                            {{ number_format((float) $product->price, 2) }} {{ __('د.أ') }}
                                         </del>
                                     @endif
                                 </div>
 
-                                <a href="{{ route('user.store.show', $product->slug) }}" class="btn-secondary w-full">
-                                    تفاصيل المنتج
-                                </a>
+                                <a href="{{ route('user.store.show', $product->slug) }}" class="btn-secondary w-full">{{ __('تفاصيل المنتج') }}</a>
                             </div>
                         </div>
                     </article>
                 @empty
-                    <p class="col-span-full py-8 text-center text-muted">
-                        ستتوفر المنتجات المميزة قريبًا.
-                    </p>
+                    <p class="col-span-full py-8 text-center text-muted">{{ __('ستتوفر المنتجات المميزة قريبًا.') }}</p>
                 @endforelse
             </div>
 
             <div class="mt-10 text-center">
-                <a href="{{ route('user.store.index') }}" class="btn-primary">
-                    تصفّح المتجر
-                    <i data-lucide="arrow-left" class="size-4"></i>
+                <a href="{{ route('user.store.index') }}" class="btn-primary">{{ __('تصفّح المتجر') }}<i data-lucide="arrow-left" class="size-4"></i>
                 </a>
             </div>
         </div>
@@ -414,21 +355,17 @@
                 </div>
 
                 <div>
-                    <span class="section-eyebrow">من نحن</span>
-                    <h2 class="section-title">حماية الإنسان والطبيعة معًا</h2>
+                    <span class="section-eyebrow">{{ __('من نحن') }}</span>
+                    <h2 class="section-title">{{ __('حماية الإنسان والطبيعة معًا') }}</h2>
 
-                    <p class="mt-6 leading-loose text-muted">
-                        WildGuard منصة رقمية تهدف إلى تعزيز الوعي بالحياة البرية
-                        في الأردن، ونشر المعرفة العلمية حول الكائنات وطرق الوقاية
-                        من مخاطرها، باستخدام التكنولوجيا الحديثة.
-                    </p>
+                    <p class="mt-6 leading-loose text-muted">{{ __('WildGuard منصة رقمية تهدف إلى تعزيز الوعي بالحياة البرية في الأردن، ونشر المعرفة العلمية حول الكائنات وطرق الوقاية من مخاطرها، باستخدام التكنولوجيا الحديثة.') }}</p>
 
                     <div class="mt-8 space-y-5">
                         @foreach([
-                                ['book-open', 'المعرفة والتوعية'],
-                                ['shield-check', 'الوقاية والسلامة'],
-                                ['sparkles', 'التكنولوجيا والابتكار'],
-                                ['leaf', 'احترام الحياة البرية']
+                                ['book-open', __('المعرفة والتوعية')],
+                                ['shield-check', __('الوقاية والسلامة')],
+                                ['sparkles', __('التكنولوجيا والابتكار')],
+                                ['leaf', __('احترام الحياة البرية')]
                             ] as [$icon, $title])
                             <div class="flex items-center gap-4">
                                 <span class="icon-box size-10">
@@ -451,20 +388,13 @@
                     <i data-lucide="hand-heart" class="size-10"></i>
                 </span>
 
-                <h2 class="mt-6 text-3xl text-white md:text-5xl">
-                    كن جزءًا من التغيير
-                </h2>
+                <h2 class="mt-6 text-3xl text-white md:text-5xl">{{ __('كن جزءًا من التغيير') }}</h2>
 
-                <p class="mx-auto mt-5 max-w-2xl leading-loose text-[#DFF9F0]">
-                    ساهم في نشر ثقافة الوقاية والسلامة وتعزيز الوعي بأهمية
-                    الحياة البرية. معًا نبني مجتمعًا أكثر معرفة ومسؤولية.
-                </p>
+                <p class="mx-auto mt-5 max-w-2xl leading-loose text-[#DFF9F0]">{{ __('ساهم في نشر ثقافة الوقاية والسلامة وتعزيز الوعي بأهمية الحياة البرية. معًا نبني مجتمعًا أكثر معرفة ومسؤولية.') }}</p>
 
                 <div class="support-actions">
-                <a href="{{ route('user.donations.index') }}" class="btn-accent">تقديم تبرّع</a>
-                <a href="#contact" class="support-contact">
-                    تواصل معنا لدعم المبادرة
-                    <i data-lucide="arrow-left" class="size-4"></i>
+                <a href="{{ route('user.donations.index') }}" class="btn-accent">{{ __('تقديم تبرّع') }}</a>
+                <a href="#contact" class="support-contact">{{ __('تواصل معنا لدعم المبادرة') }}<i data-lucide="arrow-left" class="size-4"></i>
                 </a>
                 </div>
             </div>
@@ -475,35 +405,35 @@
     <section id="faq" class="site-section">
         <div class="site-container">
             <div class="section-header">
-                <span class="section-eyebrow">هل لديك استفسار؟</span>
-                <h2 class="section-title">الأسئلة الشائعة</h2>
+                <span class="section-eyebrow">{{ __('هل لديك استفسار؟') }}</span>
+                <h2 class="section-title">{{ __('الأسئلة الشائعة') }}</h2>
             </div>
 
             @php
                 $faqs = [
                     [
-                        'هل أحتاج إلى حساب لاستخدام WildGuard؟',
-                        'يمكنك تصفح الموسوعة والمتجر دون تسجيل الدخول، بينما تتطلب خدمات البلاغات والطلبات حسابًا.'
+                        __('هل أحتاج إلى حساب لاستخدام WildGuard؟'),
+                        __('يمكنك تصفح الموسوعة والمتجر دون تسجيل الدخول، بينما تتطلب خدمات البلاغات والطلبات حسابًا.')
                     ],
 
                     [
-                        'هل التعرف بالذكاء الاصطناعي دقيق دائمًا؟',
-                        'لا، النتائج تقديرية وقد تكون خاطئة. لا تعتمد عليها لتأكيد أن الكائن غير خطر.'
+                        __('هل التعرف بالذكاء الاصطناعي دقيق دائمًا؟'),
+                        __('لا، النتائج تقديرية وقد تكون خاطئة. لا تعتمد عليها لتأكيد أن الكائن غير خطر.')
                     ],
 
                     [
-                        'كيف يمكنني الإبلاغ عن كائن؟',
-                        'من خلال تسجيل الدخول وفتح صفحة الإبلاغ وإضافة الموقع والتفاصيل والصورة إن أمكن بأمان.'
+                        __('كيف يمكنني الإبلاغ عن كائن؟'),
+                        __('من خلال تسجيل الدخول وفتح صفحة الإبلاغ وإضافة الموقع والتفاصيل والصورة إن أمكن بأمان.')
                     ],
 
                     [
-                        'ما طرق الدفع المتاحة في المتجر؟',
-                        'الدفع عند الاستلام هو طريقة الدفع المعتمدة حاليًا.'
+                        __('ما طرق الدفع المتاحة في المتجر؟'),
+                        __('تجد طرق الدفع المتاحة في صفحة إتمام الطلب.')
                     ],
 
                     [
-                        'هل WildGuard بديل عن خدمات الطوارئ؟',
-                        'لا، المنصة مخصصة للمعرفة والتوعية والبلاغات، وليست خدمة طوارئ أو بديلًا عن الرعاية الطبية.'
+                        __('هل WildGuard بديل عن خدمات الطوارئ؟'),
+                        __('لا، المنصة مخصصة للمعرفة والتوعية والبلاغات، وليست خدمة طوارئ أو بديلًا عن الرعاية الطبية.')
                     ],
                 ];
             @endphp
@@ -528,13 +458,10 @@
         <div class="site-container">
             <div class="grid items-start gap-12 lg:grid-cols-2">
                 <div>
-                    <span class="section-eyebrow">تواصل معنا</span>
-                    <h2 class="section-title">تواصل مع WildGuard</h2>
+                    <span class="section-eyebrow">{{ __('تواصل معنا') }}</span>
+                    <h2 class="section-title">{{ __('تواصل مع WildGuard') }}</h2>
 
-                    <p class="mt-6 max-w-lg leading-loose text-muted">
-                        لديك استفسار أو اقتراح؟ يسعدنا سماع أفكارك
-                        وملاحظاتك لمساعدتنا على تطوير منصة WildGuard.
-                    </p>
+                    <p class="mt-6 max-w-lg leading-loose text-muted">{{ __('لديك استفسار أو اقتراح؟ يسعدنا سماع أفكارك وملاحظاتك لمساعدتنا على تطوير منصة WildGuard.') }}</p>
 
                     <div class="mt-8 space-y-5">
                         <div class="contact-info">
@@ -543,10 +470,8 @@
                             </span>
 
                             <div>
-                                <h3 class="font-semibold">الرسائل والاستفسارات</h3>
-                                <p class="mt-1 text-sm text-muted">
-                                    أرسل رسالتك باستخدام النموذج.
-                                </p>
+                                <h3 class="font-semibold">{{ __('الرسائل والاستفسارات') }}</h3>
+                                <p class="mt-1 text-sm text-muted">{{ __('أرسل رسالتك باستخدام النموذج.') }}</p>
                             </div>
                         </div>
 
@@ -556,27 +481,19 @@
                             </span>
 
                             <div>
-                                <h3 class="font-semibold">الأردن</h3>
-                                <p class="mt-1 text-sm text-muted">
-                                    معرفة محلية ووعي مجتمعي.
-                                </p>
+                                <h3 class="font-semibold">{{ __('الأردن') }}</h3>
+                                <p class="mt-1 text-sm text-muted">{{ __('معرفة محلية ووعي مجتمعي.') }}</p>
                             </div>
                         </div>
                     </div>
 
-                    <p class="mt-8 text-sm leading-loose text-danger">
-                        نموذج التواصل ليس مخصصًا لحالات الطوارئ.
-                    </p>
+                    <p class="mt-8 text-sm leading-loose text-danger">{{ __('نموذج التواصل ليس مخصصًا لحالات الطوارئ.') }}</p>
                 </div>
 
                 <div class="contact-form-card">
-                    <h3 class="mb-6 text-2xl">أرسل لنا رسالة</h3>
+                    <h3 class="mb-6 text-2xl">{{ __('أرسل لنا رسالة') }}</h3>
 
-                    <div id="contact-guest" class="mb-5 rounded-card bg-accent-soft p-4 text-sm" hidden>
-                        يرجى تسجيل الدخول لتتمكن من إرسال رسالتك.
-                        <a href="{{ route('user.login') }}" class="font-bold text-secondary underline">
-                            تسجيل الدخول
-                        </a>
+                    <div id="contact-guest" class="mb-5 rounded-card bg-accent-soft p-4 text-sm" hidden>{{ __('يرجى تسجيل الدخول لتتمكن من إرسال رسالتك.') }}<a href="{{ route('user.login') }}" class="font-bold text-secondary underline">{{ __('تسجيل الدخول') }}</a>
                     </div>
 
                     <div id="contact-result" role="status" class="mb-5 rounded-button p-3 text-sm" hidden>
@@ -584,25 +501,25 @@
 
                     <form id="contact-form" class="space-y-5">
                         <div>
-                            <label for="contact-name" class="form-label">الاسم الكامل</label>
+                            <label for="contact-name" class="form-label">{{ __('الاسم الكامل') }}</label>
                             <input id="contact-name" class="form-input" type="text" autocomplete="name" readonly>
                         </div>
 
                         <div>
-                            <label for="contact-email" class="form-label">البريد الإلكتروني</label>
+                            <label for="contact-email" class="form-label">{{ __('البريد الإلكتروني') }}</label>
                             <input id="contact-email" class="form-input" type="email" dir="ltr" autocomplete="email"
                                 readonly>
                         </div>
 
                         <div>
-                            <label for="contact-message" class="form-label">رسالتك</label>
+                            <label for="contact-message" class="form-label">{{ __('رسالتك') }}</label>
                             <textarea id="contact-message" name="message" class="form-input min-h-36 resize-y"
-                                maxlength="10000" placeholder="اكتب رسالتك هنا..." required></textarea>
+                                maxlength="10000" placeholder="{{ __('اكتب رسالتك هنا...') }}" required></textarea>
                         </div>
 
                         <button id="contact-submit" type="submit" class="btn-primary w-full">
                             <i data-lucide="send" class="size-4"></i>
-                            <span>إرسال الرسالة</span>
+                            <span>{{ __('إرسال الرسالة') }}</span>
                         </button>
                     </form>
                 </div>
