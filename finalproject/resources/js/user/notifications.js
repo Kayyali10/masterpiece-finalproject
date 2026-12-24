@@ -1,23 +1,26 @@
 import api from './api';
-import { createIcons, Bell, ClipboardList, HeartPulse, HandHeart, Package, Trash2, LockKeyhole } from 'lucide';
+import { createIcons, Bell, ClipboardList, HeartPulse, HandHeart, Package, Trash2, LockKeyhole, Mail, UserPlus } from 'lucide';
 
 const bell = document.querySelector('#notification-bell');
 const page = document.querySelector('#notification-page');
 const menu = bell.querySelector('#bell-menu');
 const toggle = bell.querySelector('#bell-toggle');
 const badge = bell.querySelector('#bell-count');
-const filter = page?.querySelector('select');
-const pager = page?.querySelector('nav');
-const icons = { Bell, ClipboardList, HeartPulse, HandHeart, Package, Trash2, LockKeyhole };
-let number = 1;
+const en=document.documentElement.lang==='en',t=(ar,eng)=>en?eng:ar;
+const icons = { Bell, ClipboardList, HeartPulse, HandHeart, Package, Trash2, LockKeyhole, Mail, UserPlus };
 let revision = 0;
 let writing = false;
 
 function showCount(count) {
+    const changed=badge.textContent!==String(count);
     badge.hidden = count === 0;
     badge.textContent = count;
-    toggle.setAttribute('aria-label', 'الإشعارات غير المقروءة: ' + count);
-    if (page) page.querySelector('#page-unread').textContent = 'غير المقروءة: ' + count;
+    toggle.setAttribute('aria-label', t('الإشعارات غير المقروءة: ','Unread notifications: ') + count);
+    document.querySelectorAll('[data-account-unread]').forEach(node=>{node.hidden=count===0;node.textContent=new Intl.NumberFormat(en?'en-JO':'ar-JO').format(count)});
+    center?.count(count);
+    if(changed&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+        for(const node of [badge,...document.querySelectorAll('[data-account-unread],#page-unread')])if(!node.hidden)node.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],{duration:250});
+    }
 }
 
 function presentation(item) {
@@ -28,6 +31,8 @@ function presentation(item) {
         case 'donation': return ['hand-heart', bell.dataset.donation];
         case 'bite_report': return ['heart-pulse', destination(bell.dataset.biteDetail, bell.dataset.report)];
         case 'creature_report': return ['clipboard-list', destination(bell.dataset.creatureDetail, bell.dataset.report)];
+        case 'contact_message': return ['mail', null];
+        case 'new_user': return ['user-plus', null];
         default:
             if (['Order Status Updated', 'Payment Confirmed'].includes(item.title)) return ['package', bell.dataset.order];
             if (item.title === 'أمان الحساب') return ['lock-keyhole', bell.dataset.profile];
@@ -37,7 +42,7 @@ function presentation(item) {
 
 function relativeTime(date) {
     const minutes = Math.round((date.getTime() - Date.now()) / 60000);
-    const fmt = new Intl.RelativeTimeFormat('ar', { numeric: 'auto' });
+    const fmt = new Intl.RelativeTimeFormat(en?'en':'ar', { numeric: 'auto' });
     if (Math.abs(minutes) < 60) return fmt.format(minutes, 'minute');
     if (Math.abs(minutes) < 1440) return fmt.format(Math.round(minutes / 60), 'hour');
     return fmt.format(Math.round(minutes / 1440), 'day');
@@ -48,27 +53,27 @@ async function openReply(item) {
     const details = dialog.querySelector('[data-details]');
     const id = item.message.match(/contact message #(\d+)\.?$/i)?.[1];
     const version = ++replyVersion;
-    details.textContent = 'جارٍ التحميل…';
+    details.textContent = t('جارٍ التحميل…','Loading…');
     dialog.showModal();
     try {
         if (!id) throw new Error();
         const { data } = await api.get('/contact-messages/' + id);
         if (!active() || version !== replyVersion) return;
         const message = data.data;
-        const statuses = { unread: 'غير مقروءة', read: 'مقروءة', replied: 'تم الرد' };
+        const statuses = { unread: t('غير مقروءة','Unread'), read: t('مقروءة','Read'), replied: t('تم الرد','Replied') };
         details.replaceChildren();
         for (const [label, value] of [
-            ['رسالتك', message.message], ['رد الإدارة', message.admin_reply || 'لم يُسجّل رد'],
-            ['الحالة', statuses[message.status]], ['تاريخ الإرسال', message.created_at],
-            ['تاريخ الرد', message.replied_at]
+            [t('رسالتك','Your message'), message.message], [t('رد الإدارة','Admin reply'), message.admin_reply || t('لم يُسجّل رد','No reply recorded')],
+            [t('الحالة','Status'), statuses[message.status]], [t('تاريخ الإرسال','Sent date'), message.created_at],
+            [t('تاريخ الرد','Reply date'), message.replied_at]
         ]) {
             if (!value) continue;
             const line = document.createElement('p');
-            line.textContent = label + ' — ' + (label.startsWith('تاريخ') ? new Date(value).toLocaleString('ar') : value);
+            line.textContent = label + ' — ' + (/^(تاريخ|Sent date|Reply date)/.test(label) ? new Date(value).toLocaleString(en?'en-JO':'ar-JO') : value);
             details.append(line);
         }
     } catch {
-        if (active() && version === replyVersion) details.textContent = 'تعذّر عرض رسالة الاتصال. قد تكون حُذفت أو غير متاحة حاليًا.';
+        if (active() && version === replyVersion) details.textContent = t('تعذّر عرض رسالة الاتصال. قد تكون حُذفت أو غير متاحة حاليًا.','This contact message is unavailable or may have been deleted.');
     }
 }
 
@@ -91,9 +96,9 @@ function row(item) {
     const time = document.createElement('time');
     const date = new Date(item.created_at);
     time.dateTime = item.created_at;
-    time.title = date.toLocaleString('ar');
+    time.title = date.toLocaleString(en?'en-JO':'ar-JO');
     time.className = 'text-xs text-muted';
-    time.textContent = relativeTime(date) + (item.is_read ? '' : ' · غير مقروء');
+    time.textContent = relativeTime(date) + (item.is_read ? '' : t(' · غير مقروء',' · Unread'));
     button.append(heading, body, time);
     button.addEventListener('click', async () => {
         if (contact) {
@@ -108,12 +113,12 @@ function row(item) {
     group.className = 'grid gap-1';
     const unread = document.createElement('button');
     unread.type = 'button';
-    unread.textContent = 'تحديد كغير مقروء';
+    unread.textContent = t('تحديد كغير مقروء','Mark unread');
     unread.onclick = () => mutate('/notifications/' + item.id + '/unread');
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.dataset.dismiss = '';
-    remove.setAttribute('aria-label', 'حذف الإشعار');
+    remove.setAttribute('aria-label', t('حذف الإشعار','Dismiss notification'));
     const iconNode = document.createElement('i');
     iconNode.dataset.lucide = 'trash-2';
     remove.append(iconNode);
@@ -131,7 +136,7 @@ function render(list, items, empty) {
 function failure(list) {
     const retry = document.createElement('button');
     retry.type = 'button';
-    retry.textContent = 'تعذر التحميل. إعادة المحاولة';
+    retry.textContent = t('تعذر التحميل. إعادة المحاولة','Unable to load. Try again');
     retry.addEventListener('click', refresh);
     list.replaceChildren(retry);
 }
@@ -142,6 +147,7 @@ let replyVersion = 0;
 let loading = false;
 let pending = false;
 let timer;
+const center=page?(await import('./notification-center')).default({page,active,refresh,mutate,bulk,presentation,relativeTime,openReply}):null;
 
 async function refresh(countOnly = false) {
     const lightweight = countOnly === true;
@@ -163,61 +169,77 @@ async function load(countOnly) {
     const version = ++revision;
     const recent = !countOnly && !menu.hidden;
     const bellList = bell.querySelector('#bell-list');
-    if (recent) bellList.textContent = 'جارٍ التحميل…';
+    if (recent) bellList.textContent = t('جارٍ التحميل…','Loading…');
     const header = api.get('/notifications/' + (recent ? 'latest' : 'unread-count')).then(({ data }) => {
         if (!active() || version !== revision) return;
         showCount(data.data.unread_count);
-        if (recent) render(bellList, data.data.notifications, 'لا توجد إشعارات جديدة');
+        if (recent) render(bellList, data.data.notifications, t('لا توجد إشعارات جديدة','No notifications'));
     }).catch(() => {
         if (!active() || version !== revision) return;
         if (recent) failure(bellList);
-        if (page) page.querySelector('#page-unread').textContent = 'تعذر تحميل عدد الإشعارات.';
+        center?.countFailure();
     });
-    if (page && !countOnly) {
-        const list = page.querySelector('#notification-list');
-        pager.hidden = true;
-        list.textContent = 'جارٍ التحميل…';
+    if (center && !countOnly) {
+        center.begin();
         try {
-            const params = { page: number, per_page: 10 };
-            if (filter.value === 'unread') params.is_read = 0;
-            const { data } = await api.get('/notifications', { params });
+            const { data } = await api.get('/notifications', { params:center.params() });
             if (!active() || version !== revision) return;
-            const result = data.data;
-            if (number > result.last_page) {
-                number = result.last_page;
-                return refresh();
-            }
-            render(list, result.data, 'لا توجد إشعارات لعرضها حاليًا.');
-            pager.hidden = result.last_page <= 1;
-            pager.querySelector('#previous-page').disabled = number <= 1;
-            pager.querySelector('#next-page').disabled = number >= result.last_page;
-            pager.querySelector('#page-number').textContent = number + ' / ' + result.last_page;
+            if(!center.render(data.data))pending=true;
         } catch {
-            if (active() && version === revision) failure(list);
+            if (active() && version === revision) center.failure();
         }
     }
     await header;
 }
 
 async function mutate(path, url, deleting = false) {
+    return perform([{path,deleting}],url);
+}
+
+async function bulk(ids,action){
+    if(!ids.length||ids.length>10)return false;
+    return perform(ids.map(id=>({path:'/notifications/'+id+(action==='read'?'/read':''),deleting:action==='dismiss'})));
+}
+
+async function perform(operations,url){
     if (writing || !active()) return false;
+    const focused=document.activeElement;
     writing = true;
+    center?.setWriting(true);
+    let completed=0,failed=0,conflict=false;
     try {
-        const actions = document.querySelectorAll('[data-dismiss], [data-clear-read]');
+        const actions = bell.querySelectorAll('[data-read-all], [data-clear-read]');
         actions.forEach(action => action.disabled = true);
+        bell.querySelector('#bell-list').inert=true;
         revision++;
-        const response = deleting ? await api.delete(path) : await api.patch(path);
-        if (!active()) return false;
-        if (deleting) window.alert(response.data?.data?.deleted_count === 0 ? 'لا توجد إشعارات مقروءة لحذفها' : 'تم الحذف بنجاح');
-        if (url) location.assign(url);
+        for(const {path,deleting}of operations){
+            if(!active())return false;
+            try{
+                const response=deleting?await api.delete(path):await api.patch(path);
+                if(!active())return false;
+                completed++;
+                if(path==='/notifications/mark-all-as-read')center?.markAll();
+                const id=path.match(/^\/notifications\/(\d+)(?:\/(?:read|unread))?$/)?.[1];
+                if(id&&deleting)center?.dismiss(Number(id));
+                else if(id)center?.patch(response.data.data);
+            }catch(error){failed++;conflict ||= error.response?.status===409}
+        }
+        if(!active())return false;
+        if(url&&completed&&!failed)location.assign(url);
         else await refresh();
-        return true;
-    } catch (error) {
-        if (!active()) return false;
-        window.alert(error.response?.status === 409 ? 'يجب قراءة الإشعار قبل حذفه' : 'تعذر تحديث الإشعارات. يرجى إعادة المحاولة.');
+        const message=failed?(conflict?t('يجب قراءة الإشعار قبل حذفه.','Read the notification before dismissing it.'):t('تعذّر تحديث بعض الإشعارات.','Some notifications could not be updated.'))+(completed?t(' تم تحديث ',' Updated ')+completed+t(' إشعار.',' notification(s).'):''):t('تم تحديث الإشعارات بنجاح.','Notifications updated successfully.');
+        if(center)center.notice(message,failed?'error':'success');
+        else if(failed||operations.some(item=>item.deleting))window.alert(message);
+        return failed===0;
     } finally {
-        document.querySelectorAll('[data-dismiss], [data-clear-read]').forEach(action => action.disabled = false);
+        bell.querySelectorAll('[data-read-all], [data-clear-read]').forEach(action => action.disabled = false);
+        bell.querySelector('#bell-list').inert=false;
         writing = false;
+        center?.setWriting(false);
+        if(center){
+            if(focused?.isConnected&&!focused.closest('.nt-dismissed'))focused.focus({preventScroll:true});
+            else page.querySelector('#nt-status').focus({preventScroll:true});
+        }
     }
 }
 
@@ -239,11 +261,8 @@ if (!sessionStorage.getItem('user_token')) {
     });
     document.querySelectorAll('[data-read-all]').forEach(button =>
         button.addEventListener('click', () => mutate('/notifications/mark-all-as-read')));
-    filter?.addEventListener('change', () => { number = 1; refresh(); });
-    pager?.querySelector('#previous-page').addEventListener('click', () => { number--; refresh(); });
-    pager?.querySelector('#next-page').addEventListener('click', () => { number++; refresh(); });
     document.querySelectorAll('[data-clear-read]').forEach(button => button.onclick = () => {
-        if (window.confirm('هل أنت متأكد من حذف جميع الإشعارات المقروءة من قائمتك؟ ستبقى الإشعارات غير المقروءة دون تغيير.'))
+        if (window.confirm(t('هل تريد حذف جميع إشعارات حسابك المقروءة، بما فيها خارج هذه الصفحة والتصفية؟ ستبقى غير المقروءة دون تغيير.','Dismiss all read notifications in your account, including outside this page and filter? Unread notifications will remain.')))
             mutate('/notifications/clear-read', null, true);
     });
     function schedule() {
