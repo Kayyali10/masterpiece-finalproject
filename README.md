@@ -416,15 +416,15 @@ Sensitive credentials and environment configuration should be stored securely an
 
 WildGuard's primary features have been implemented, and the UI/UX design has been completed in Figma.
 
-| Feature | Status |
-|---------|--------|
-| Wildlife Encyclopedia | 
-| AI Species Identification | 
-| Incident Reporting | 
-| Donation System | 
-| Safety Store | 
-| Wildlife Catcher Services | 
-| Admin Dashboard | 
+| Feature | 
+|---------|
+| Wildlife Encyclopedia  
+| AI Species Identification  
+| Incident Reporting 
+| Donation System  
+| Safety Store 
+| Wildlife Catcher Services  
+| Admin Dashboard 
 
 The project remains open to future improvements and additional features.
 
