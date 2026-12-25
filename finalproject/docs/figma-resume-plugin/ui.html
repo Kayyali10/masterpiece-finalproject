@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WildGuard — استكمال Figma</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;font:14px/1.65 system-ui,sans-serif;background:var(--figma-color-bg,#f8f7f2);color:var(--figma-color-text,#103d32)}h1{font-size:21px;margin:0 0 5px}p{margin:8px 0}label{display:block;margin:12px 0 4px}input[type=url],input[type=number],select{width:100%;padding:9px;border:1px solid #8b9c91;border-radius:7px;background:var(--figma-color-bg);color:inherit}input[type=url]{direction:ltr;font-size:12px}input[type=file]{width:100%;font-size:12px}button{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;background:#167d59;color:white}button:disabled{opacity:.45;cursor:default}.secondary{background:#e9dfc9;color:#103d32}.buttons{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.stages{display:grid;grid-template-columns:1fr 1fr;gap:3px}.stages label{margin:3px 0}.note{padding:10px;background:#167d5915;border:1px solid #167d5940;border-radius:8px;font-size:12px}pre{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--figma-color-bg-secondary,#eee);padding:12px;border-radius:8px;max-height:220px;overflow:auto;font-size:11px}#status{min-height:28px}a{color:inherit}details{font-size:12px}summary{cursor:pointer;font-weight:700}
+</style>
+<h1>WildGuard — استكمال Phase 08.14</h1>
+<p class="note">تعمل داخل الملف المفتوح فقط. لا اتصال بالموقع أو MCP، ولا حذف للعناصر. المراجع السابقة تُحفظ دون تعديل. هذه أداة استكمال؛ النتيجة تتطلب مراجعة بصرية داخل Figma.</p>
+<label for="bundle">1. اختر ملف الحزمة <bdi>wildguard-data.json.gz</bdi></label>
+<input type="file" id="bundle" accept=".gz,.json">
+<label for="url">2. الصق رابط الملف المفتوح من شريط العنوان</label>
+<input type="url" id="url" placeholder="https://www.figma.com/design/d2b3CCAb0lmxm3AUcF4yBL/..." autocomplete="off">
+<p style="font-size:11px">عندما لا يوفّر Figma معرّف الملف للإضافة، يجمع الفحص بين الرابط الذي تلصقه ومعرّفات الأنماط والمجموعات الأصلية. افتح الملف الأصلي؛ لا تستخدم نسخة منه.</p>
+<div class="buttons"><button id="inspect" disabled>فحص الملف دون تعديل</button><button id="export" class="secondary">تنزيل سجل الاستكمال</button></div>
+<details><summary>مراحل التنفيذ وحجم الدفعة</summary>
+<div class="stages">
+<label><input type="checkbox" id="foundations" checked> توثيق الأسس الموجودة</label>
+<label><input type="checkbox" id="components" checked> المكونات وحالاتها</label>
+<label><input type="checkbox" id="wireframes" checked> Wireframes قابلة للتعديل</label>
+<label><input type="checkbox" id="screens" checked> الشاشات غير المضافة</label>
+<label><input type="checkbox" id="flows" checked> مخططات المسارات التسعة</label>
+<label><input type="checkbox" id="prototype" checked> روابط النموذج المتاحة</label>
+<label><input type="checkbox" id="documentation" checked> توثيق التغطية والمراجعة</label>
+</div><label for="batch">العناصر في الدفعة (1–20)</label><input type="number" id="batch" min="1" max="20" value="5"></details>
+<div class="buttons"><button id="run" disabled>تشغيل دفعة واحدة</button><button id="all" disabled>استكمال كل الدفعات</button><button id="pause" class="secondary" disabled>إيقاف مؤقت</button></div>
+<p id="status" role="status" aria-live="polite">اختر الحزمة أولًا.</p><pre id="output">لن يُنفّذ أي تعديل قبل نجاح الفحص والضغط على التشغيل.</pre>
+<details><summary>حدود الاستكمال ومنع التكرار</summary><p>العناصر التي تنشئها الإضافة تحمل مفاتيح ثابتة داخل Figma. إعادة التشغيل تستكمل الناقص وتتجاوز المكتمل. عند تضارب المعرفات أو وجود استيراد سابق غير مؤكّد تتوقف عن تلك الشاشة وتحفظ الموجود. لا تنشئ صفحات أو متغيرات أو أنماط بديلة، ولا تعدّل المراجع القديمة لتتظاهر بأنها شاشات نهائية.</p><p>بعد إيقاف الإضافة وإعادة فتحها اختر الحزمة وافحص الملف مجددًا. احتفظ بسجل JSON الناتج للمراجعة. لا تُعد تسمية العناصر أو تنقلها أثناء التنفيذ.</p></details>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let data=null,lastReport=null,auto=false,working=false,ready=false,assetCache=new Map();
+const send=(type,extra={})=>parent.postMessage({pluginMessage:{type,...extra}},'*');
+const say=text=>{$('status').textContent=text;};
+const show=value=>{$('output').textContent=JSON.stringify(value,null,2);};
+function controls(){for(const id of ['run','all'])$(id).disabled=!ready||working; $('inspect').disabled=!data||working;$('bundle').disabled=working;$('url').disabled=working;$('pause').disabled=!working;}
+function options(){return Object.fromEntries(['foundations','components','wireframes','screens','flows','prototype','documentation'].map(id=>[id,$(id).checked]).concat([['batch',Number($('batch').value)]]));}
+function run(){working=true;controls();say('يجري التنفيذ على دفعة محلية…');send('run',{options:options()});}
+function download(report){const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='wildguard-figma-runtime-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+$('bundle').onchange=async()=>{
+  ready=false;data=null;assetCache.clear();controls();
+  try{const file=$('bundle').files[0];if(!file)return;if(file.size>150*1024*1024)throw Error('الحزمة أكبر من الحد المسموح.');
+    let text;if(file.name.endsWith('.gz')){if(!('DecompressionStream'in window))throw Error('إصدار Figma لا يدعم فك الضغط. استخدم ملف JSON وفق README.');text=await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text();}
+    else text=await file.text();
+    const parsed=JSON.parse(text);if(parsed.fileKey!=='d2b3CCAb0lmxm3AUcF4yBL'||parsed.version!==1||!parsed.blobs||!Array.isArray(parsed.screens))throw Error('حزمة غير صالحة.');
+    data=parsed;say('الحزمة جاهزة: '+data.screens.length+' مصدرًا. الصق رابط الملف واضغط الفحص.');show({sourceCommit:data.sourceCommit,sources:data.screens.length,uniqueAssets:Object.keys(data.blobs).length});
+  }catch(e){say(e.message);show({error:e.message});}finally{controls();}
+};
+$('inspect').onclick=()=>{working=true;ready=false;controls();say('فحص هوية الملف والخطوط والمراجع دون تعديل…');const {blobs,...metadata}=data;send('inspect',{data:metadata,url:$('url').value});};
+$('url').oninput=()=>{ready=false;controls();};
+$('run').onclick=()=>{auto=false;run();};$('all').onclick=()=>{auto=true;run();};
+$('pause').onclick=()=>{auto=false;send('pause');say('سيُحفظ التقدّم عند أول نقطة توقف آمنة.');};
+$('export').onclick=()=>{if(lastReport)download(lastReport);else send('export');};
+async function decode(hash){
+  if(assetCache.has(hash))return assetCache.get(hash);
+  const asset=data?.blobs[hash];if(!asset)throw Error('Missing bundled asset '+hash);
+  const bytes=Uint8Array.from(atob(asset.base64),c=>c.charCodeAt(0));
+  if(['image/png','image/jpeg','image/gif'].includes(asset.mime)){assetCache.set(hash,bytes);return bytes;}
+  const blob=new Blob([bytes],{type:asset.mime}),url=URL.createObjectURL(blob);
+  try{const image=new Image();image.src=url;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+    const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');ctx.drawImage(image,0,0);
+    const png=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Image conversion failed')),'image/png'));
+    const out=new Uint8Array(await png.arrayBuffer());assetCache.set(hash,out);return out;
+  }finally{URL.revokeObjectURL(url);}
+}
+onmessage=async event=>{
+  const m=event.data.pluginMessage;if(!m)return;
+  if(m.type==='asset-request'){try{const bytes=await decode(m.data.hash);send('asset-response',{id:m.data.id,bytes});}catch(e){send('asset-response',{id:m.data.id,error:e.message});}return;}
+  if(m.type==='plan'){ready=true;show(m.data);say('نجح الفحص. يمكنك بدء الاستكمال.');}
+  if(m.type==='progress')say('يجري: '+m.data.text+' — عناصر جديدة: '+m.data.created);
+  if(m.type==='report'){lastReport=m.data;show({counts:m.data.counts,next:m.data.next,lastRun:m.data.lastRun,issues:m.data.issues,limitations:m.data.limitations});say(m.data.next?'انتهت الدفعة؛ المرحلة التالية: '+m.data.next:'انتهى التنفيذ المتاح. نزّل السجل وراجع التحذيرات والنتائج بصريًا.');}
+  if(m.type==='error'){auto=false;ready=false;say(m.data);show({error:m.data});}
+  if(m.type==='idle'){working=false;controls();if(auto&&lastReport?.next&&ready)setTimeout(run,150);else auto=false;}
+};
+</script></html>

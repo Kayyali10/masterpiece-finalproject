@@ -1,0 +1,1987 @@
+{
+  "phase": "08.14",
+  "pluginFallback": {
+    "status": "Prepared and tested offline; not executed in Figma",
+    "path": "docs/figma-resume-plugin/manifest.json",
+    "instructions": "docs/figma-resume-plugin/README.md",
+    "sourceScreens": 113,
+    "bundledUniqueAssets": 47,
+    "testsPassed": 11,
+    "existingReferencesPreserved": 36,
+    "unresolvedPreviousCapturesBlocked": 12,
+    "applicationChanges": false,
+    "databaseChanges": false,
+    "desktopControlUsed": false,
+    "runtimeVerificationPending": true
+  },
+  "fileKey": "d2b3CCAb0lmxm3AUcF4yBL",
+  "sessionId": "4115a208-991f-4e72-97c1-cf761dd791a6",
+  "promptId": "9823516c-8ec6-490c-a301-17f614776851",
+  "baselineCommit": "fa4fee2",
+  "status": "Partial / Blocked — MCP Starter call limit; Desktop Computer Use stopped by user with Escape",
+  "existing": {
+    "pages": [
+      {
+        "id": "0:1",
+        "name": "01 — Design System"
+      }
+    ],
+    "collections": [
+      {
+        "id": "VariableCollectionId:4:2",
+        "name": "Brand Colors",
+        "mode": [
+          {
+            "name": "Value",
+            "modeId": "4:0"
+          }
+        ],
+        "variableIds": [
+          "VariableID:4:3",
+          "VariableID:4:4",
+          "VariableID:4:5",
+          "VariableID:4:6",
+          "VariableID:4:7",
+          "VariableID:4:8",
+          "VariableID:4:9",
+          "VariableID:4:10",
+          "VariableID:4:11",
+          "VariableID:4:12",
+          "VariableID:4:13",
+          "VariableID:4:14",
+          "VariableID:4:15",
+          "VariableID:4:16",
+          "VariableID:4:17",
+          "VariableID:4:18",
+          "VariableID:4:19",
+          "VariableID:4:20",
+          "VariableID:4:21",
+          "VariableID:4:22",
+          "VariableID:4:23",
+          "VariableID:4:24",
+          "VariableID:4:25",
+          "VariableID:4:26"
+        ]
+      },
+      {
+        "id": "VariableCollectionId:4:27",
+        "name": "Semantic Colors",
+        "mode": [
+          {
+            "name": "Light",
+            "modeId": "4:1"
+          }
+        ],
+        "variableIds": [
+          "VariableID:4:29",
+          "VariableID:4:31",
+          "VariableID:4:33",
+          "VariableID:4:35",
+          "VariableID:4:37",
+          "VariableID:4:39",
+          "VariableID:4:41",
+          "VariableID:4:43",
+          "VariableID:4:45",
+          "VariableID:4:47",
+          "VariableID:4:49",
+          "VariableID:4:51",
+          "VariableID:4:53"
+        ]
+      },
+      {
+        "id": "VariableCollectionId:4:28",
+        "name": "Semantic Colors — Dark",
+        "mode": [
+          {
+            "name": "Dark",
+            "modeId": "4:2"
+          }
+        ],
+        "variableIds": [
+          "VariableID:4:30",
+          "VariableID:4:32",
+          "VariableID:4:34",
+          "VariableID:4:36",
+          "VariableID:4:38",
+          "VariableID:4:40",
+          "VariableID:4:42",
+          "VariableID:4:44",
+          "VariableID:4:46",
+          "VariableID:4:48",
+          "VariableID:4:50",
+          "VariableID:4:52",
+          "VariableID:4:54"
+        ]
+      },
+      {
+        "id": "VariableCollectionId:4:55",
+        "name": "Dimensions",
+        "mode": [
+          {
+            "name": "Value",
+            "modeId": "4:3"
+          }
+        ],
+        "variableIds": [
+          "VariableID:4:56",
+          "VariableID:4:57",
+          "VariableID:4:58",
+          "VariableID:4:59",
+          "VariableID:4:60",
+          "VariableID:4:61",
+          "VariableID:4:62",
+          "VariableID:4:63",
+          "VariableID:4:64",
+          "VariableID:4:65",
+          "VariableID:4:66",
+          "VariableID:4:67",
+          "VariableID:4:68",
+          "VariableID:4:69",
+          "VariableID:4:70",
+          "VariableID:4:71",
+          "VariableID:4:72",
+          "VariableID:4:73",
+          "VariableID:4:74"
+        ]
+      }
+    ],
+    "variables": [
+      {
+        "id": "VariableID:4:3",
+        "name": "color/deep-forest",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:4",
+        "name": "color/forest",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:5",
+        "name": "color/emerald",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:6",
+        "name": "color/mint",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:7",
+        "name": "color/sand",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:8",
+        "name": "color/ivory",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:9",
+        "name": "color/white",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:10",
+        "name": "color/dark-surface",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:11",
+        "name": "color/body-light",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:12",
+        "name": "color/muted-light",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:13",
+        "name": "color/border-light",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:14",
+        "name": "color/heading-dark",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:15",
+        "name": "color/body-dark",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:16",
+        "name": "color/muted-dark",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:17",
+        "name": "color/border-dark",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:18",
+        "name": "color/success",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:19",
+        "name": "color/warning",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:20",
+        "name": "color/danger",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:21",
+        "name": "color/info",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:22",
+        "name": "color/success-dark",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:23",
+        "name": "color/warning-dark",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:24",
+        "name": "color/danger-dark",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:25",
+        "name": "color/info-dark",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:26",
+        "name": "color/high-danger",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:2"
+      },
+      {
+        "id": "VariableID:4:29",
+        "name": "bg/default",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:30",
+        "name": "bg/default",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:31",
+        "name": "bg/surface",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:32",
+        "name": "bg/surface",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:33",
+        "name": "text/heading",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:34",
+        "name": "text/heading",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:35",
+        "name": "text/body",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:36",
+        "name": "text/body",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:37",
+        "name": "text/muted",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:38",
+        "name": "text/muted",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:39",
+        "name": "border/default",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:40",
+        "name": "border/default",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:41",
+        "name": "action/primary",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:42",
+        "name": "action/primary",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:43",
+        "name": "action/on-primary",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:44",
+        "name": "action/on-primary",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:45",
+        "name": "action/accent",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:46",
+        "name": "action/accent",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:47",
+        "name": "status/success",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:48",
+        "name": "status/success",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:49",
+        "name": "status/warning",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:50",
+        "name": "status/warning",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:51",
+        "name": "status/error",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:52",
+        "name": "status/error",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:53",
+        "name": "status/info",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:27"
+      },
+      {
+        "id": "VariableID:4:54",
+        "name": "status/info",
+        "type": "COLOR",
+        "collection": "VariableCollectionId:4:28"
+      },
+      {
+        "id": "VariableID:4:56",
+        "name": "spacing/4",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:57",
+        "name": "spacing/8",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:58",
+        "name": "spacing/12",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:59",
+        "name": "spacing/16",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:60",
+        "name": "spacing/24",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:61",
+        "name": "spacing/32",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:62",
+        "name": "spacing/48",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:63",
+        "name": "spacing/64",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:64",
+        "name": "radius/8",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:65",
+        "name": "radius/12",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:66",
+        "name": "radius/16",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:67",
+        "name": "radius/24",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:68",
+        "name": "layout/320",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:69",
+        "name": "layout/390",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:70",
+        "name": "layout/768",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:71",
+        "name": "layout/1024",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:72",
+        "name": "layout/1320",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:73",
+        "name": "layout/1440",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      },
+      {
+        "id": "VariableID:4:74",
+        "name": "layout/1920",
+        "type": "FLOAT",
+        "collection": "VariableCollectionId:4:55"
+      }
+    ],
+    "styles": [
+      {
+        "id": "S:57dc0fb9e00ac20b8f9f72b417b9e77a2103cba0,",
+        "name": "Cairo/Display",
+        "font": {
+          "family": "Cairo",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700,
+            "slnt": 0
+          }
+        },
+        "size": 48,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        }
+      },
+      {
+        "id": "S:424e5b229679a8d8f4b8e3addc262730762e3e96,",
+        "name": "Cairo/H1",
+        "font": {
+          "family": "Cairo",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700,
+            "slnt": 0
+          }
+        },
+        "size": 36,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 129.99999523162842
+        }
+      },
+      {
+        "id": "S:f51296c82b4c60eecc10487fd5c222edc9908b0b,",
+        "name": "Cairo/H2",
+        "font": {
+          "family": "Cairo",
+          "style": "SemiBold",
+          "variationSettings": {
+            "wght": 600,
+            "slnt": 0
+          }
+        },
+        "size": 28,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 139.9999976158142
+        }
+      },
+      {
+        "id": "S:389de52df89155ca0dc28e2c4b56b7755395e09c,",
+        "name": "Cairo/H3",
+        "font": {
+          "family": "Cairo",
+          "style": "SemiBold",
+          "variationSettings": {
+            "wght": 600,
+            "slnt": 0
+          }
+        },
+        "size": 22,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 145.00000476837158
+        }
+      },
+      {
+        "id": "S:4bc9038d4ce400df279cec2ce58c2008829353a5,",
+        "name": "Cairo/Body",
+        "font": {
+          "family": "Cairo",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "slnt": 0
+          }
+        },
+        "size": 16,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 160.0000023841858
+        }
+      },
+      {
+        "id": "S:02cb4dbdb41cb0abb575b913c4978e6e4143b154,",
+        "name": "Cairo/Small",
+        "font": {
+          "family": "Cairo",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400,
+            "slnt": 0
+          }
+        },
+        "size": 14,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 154.99999523162842
+        }
+      },
+      {
+        "id": "S:301ad0a75ab80f01a6005c781fb90efd2d360813,",
+        "name": "Cairo/Caption",
+        "font": {
+          "family": "Cairo",
+          "style": "Medium",
+          "variationSettings": {
+            "wght": 500,
+            "slnt": 0
+          }
+        },
+        "size": 12,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 150
+        }
+      },
+      {
+        "id": "S:b9244274fc3df9135fd67163511c405ecb809e21,",
+        "name": "Outfit/Display",
+        "font": {
+          "family": "Outfit",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700
+          }
+        },
+        "size": 48,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 120.00000476837158
+        }
+      },
+      {
+        "id": "S:574d91f1c75e19020a15c056a7d8d5110713b84f,",
+        "name": "Outfit/H1",
+        "font": {
+          "family": "Outfit",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700
+          }
+        },
+        "size": 36,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 129.99999523162842
+        }
+      },
+      {
+        "id": "S:4abdc2394bb8c31d529fa7e434da91da87686bb1,",
+        "name": "Outfit/H2",
+        "font": {
+          "family": "Outfit",
+          "style": "SemiBold",
+          "variationSettings": {
+            "wght": 600
+          }
+        },
+        "size": 28,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 139.9999976158142
+        }
+      },
+      {
+        "id": "S:db74bd58e170a232477083b339d2fa9fd33bfd41,",
+        "name": "Outfit/H3",
+        "font": {
+          "family": "Outfit",
+          "style": "SemiBold",
+          "variationSettings": {
+            "wght": 600
+          }
+        },
+        "size": 22,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 145.00000476837158
+        }
+      },
+      {
+        "id": "S:0604dc941a8fcb8f43f7eef9d6a87605de1a9957,",
+        "name": "Outfit/Body",
+        "font": {
+          "family": "Outfit",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400
+          }
+        },
+        "size": 16,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 160.0000023841858
+        }
+      },
+      {
+        "id": "S:fcd3a47ec787d0c1c6da57e4c0ac55263a51f333,",
+        "name": "Outfit/Small",
+        "font": {
+          "family": "Outfit",
+          "style": "Regular",
+          "variationSettings": {
+            "wght": 400
+          }
+        },
+        "size": 14,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 154.99999523162842
+        }
+      },
+      {
+        "id": "S:418a33084a7e1de255112610d5958d18b27eaa5b,",
+        "name": "Outfit/Caption",
+        "font": {
+          "family": "Outfit",
+          "style": "Medium",
+          "variationSettings": {
+            "wght": 500
+          }
+        },
+        "size": 12,
+        "lineHeight": {
+          "unit": "PERCENT",
+          "value": 150
+        }
+      }
+    ]
+  },
+  "created": {
+    "pages": [
+      {
+        "name": "screens",
+        "id": "13:2"
+      },
+      {
+        "name": "documentation",
+        "id": "13:3"
+      }
+    ],
+    "sections": [],
+    "variables": [
+      "VariableID:12:2",
+      "VariableID:12:3",
+      "VariableID:12:4",
+      "VariableID:12:5",
+      "VariableID:12:6",
+      "VariableID:12:7",
+      "VariableID:12:8",
+      "VariableID:12:9",
+      "VariableID:12:10",
+      "VariableID:12:11",
+      "VariableID:12:12",
+      "VariableID:12:13",
+      "VariableID:12:14",
+      "VariableID:12:15",
+      "VariableID:12:16",
+      "VariableID:12:17",
+      "VariableID:12:18",
+      "VariableID:12:19",
+      "VariableID:12:20",
+      "VariableID:12:21",
+      "VariableID:12:22",
+      "VariableID:12:23",
+      "VariableID:12:24",
+      "VariableID:12:25",
+      "VariableID:12:26",
+      "VariableID:12:27",
+      "VariableID:12:28",
+      "VariableID:12:29",
+      "VariableID:12:30",
+      "VariableID:12:31",
+      "VariableID:12:32",
+      "VariableID:12:33",
+      "VariableID:12:34",
+      "VariableID:12:35",
+      "VariableID:12:36",
+      "VariableID:12:37",
+      "VariableID:12:38",
+      "VariableID:12:39",
+      "VariableID:12:40",
+      "VariableID:12:41",
+      "VariableID:12:42",
+      "VariableID:12:43",
+      "VariableID:12:44"
+    ],
+    "styles": [
+      "S:4f1345aa01ded9f873958801e7b3524dcbf8cc5c,",
+      "S:fa40c1c0ad5f0dc505775d6ce9bd35b7ffecd50f,"
+    ],
+    "components": [],
+    "screens": [],
+    "wireframes": [],
+    "flows": []
+  },
+  "completed": [
+    "Foundation tokens reconciled, preserving 69 existing variable IDs and 14 existing style IDs",
+    "Three-page organization and editable cover"
+  ],
+  "remaining": [
+    "Inspect and reconcile all imported reference-frame IDs before resuming; do not duplicate captures",
+    "Complete editable foundation boards",
+    "Build native reusable components with variants, properties, variable/text-style bindings",
+    "Create 25 distinct-page desktop/mobile grayscale wireframe pairs",
+    "Compose and verify desktop/mobile screens from native components using browser-source data",
+    "Add supported form/result/payment/notification/dialog states and representative English/dark/tablet layouts",
+    "Wire and verify native prototype journeys and nine editable flow diagrams",
+    "Verify 320px/1920px Figma adaptations, editability, clipping, original assets, and representative Figma/browser comparisons",
+    "Delete only task-created temporary reference frames after verified final compositions",
+    "Finish documentation with actual node/component/flow IDs and save a version"
+  ],
+  "limitations": [
+    "Figma MCP returned: You've reached the Figma MCP tool call limit on the Starter plan. No upgrade requested. Native componentization, final screens and prototype authoring cannot be completed or verified through MCP until access is restored; executable development-plugin fallback is being prepared."
+  ],
+  "semanticMapping": [
+    {
+      "id": "VariableID:4:29",
+      "name": "bg/default",
+      "css": "background",
+      "theme": "Light",
+      "hex": "#F8F7F2",
+      "primitiveId": "VariableID:4:8"
+    },
+    {
+      "id": "VariableID:4:31",
+      "name": "bg/surface",
+      "css": "surface",
+      "theme": "Light",
+      "hex": "#FFFFFF",
+      "primitiveId": "VariableID:4:9"
+    },
+    {
+      "id": "VariableID:4:33",
+      "name": "text/heading",
+      "css": "heading",
+      "theme": "Light",
+      "hex": "#102C24",
+      "primitiveId": "VariableID:4:10"
+    },
+    {
+      "id": "VariableID:4:35",
+      "name": "text/body",
+      "css": "body",
+      "theme": "Light",
+      "hex": "#253D34",
+      "primitiveId": "VariableID:4:11"
+    },
+    {
+      "id": "VariableID:4:37",
+      "name": "text/muted",
+      "css": "muted",
+      "theme": "Light",
+      "hex": "#52645D",
+      "primitiveId": "VariableID:4:12"
+    },
+    {
+      "id": "VariableID:4:39",
+      "name": "border/default",
+      "css": "border",
+      "theme": "Light",
+      "hex": "#DCE7E2",
+      "primitiveId": "VariableID:4:13"
+    },
+    {
+      "id": "VariableID:4:41",
+      "name": "action/primary",
+      "css": "primary",
+      "theme": "Light",
+      "hex": "#103D32",
+      "primitiveId": "VariableID:4:4"
+    },
+    {
+      "id": "VariableID:4:43",
+      "name": "action/on-primary",
+      "css": "on-primary",
+      "theme": "Light",
+      "hex": "#FFFFFF",
+      "primitiveId": "VariableID:4:9"
+    },
+    {
+      "id": "VariableID:4:45",
+      "name": "action/accent",
+      "css": "accent",
+      "theme": "Light",
+      "hex": "#35D6A0",
+      "primitiveId": "VariableID:4:6"
+    },
+    {
+      "id": "VariableID:4:47",
+      "name": "status/success",
+      "css": "success",
+      "theme": "Light",
+      "hex": "#15803D",
+      "primitiveId": "VariableID:4:18"
+    },
+    {
+      "id": "VariableID:4:49",
+      "name": "status/warning",
+      "css": "warning",
+      "theme": "Light",
+      "hex": "#B45309",
+      "primitiveId": "VariableID:4:19"
+    },
+    {
+      "id": "VariableID:4:51",
+      "name": "status/error",
+      "css": "danger",
+      "theme": "Light",
+      "hex": "#B91C1C",
+      "primitiveId": "VariableID:4:20"
+    },
+    {
+      "id": "VariableID:4:53",
+      "name": "status/info",
+      "css": "info",
+      "theme": "Light",
+      "hex": "#0369A1",
+      "primitiveId": "VariableID:4:21"
+    },
+    {
+      "id": "VariableID:12:3",
+      "name": "bg/surface-hover",
+      "css": "surface-hover",
+      "theme": "Light",
+      "hex": "#EEF4EF",
+      "primitiveId": "VariableID:12:2"
+    },
+    {
+      "id": "VariableID:12:4",
+      "name": "action/secondary",
+      "css": "secondary",
+      "theme": "Light",
+      "hex": "#167D59",
+      "primitiveId": "VariableID:4:5"
+    },
+    {
+      "id": "VariableID:12:6",
+      "name": "action/accent-soft",
+      "css": "accent-soft",
+      "theme": "Light",
+      "hex": "#E3F5EC",
+      "primitiveId": "VariableID:12:5"
+    },
+    {
+      "id": "VariableID:12:7",
+      "name": "action/on-accent",
+      "css": "on-accent",
+      "theme": "Light",
+      "hex": "#081C16",
+      "primitiveId": "VariableID:4:3"
+    },
+    {
+      "id": "VariableID:12:8",
+      "name": "status/high",
+      "css": "high",
+      "theme": "Light",
+      "hex": "#C2410C",
+      "primitiveId": "VariableID:4:26"
+    },
+    {
+      "id": "VariableID:12:10",
+      "name": "status/success-soft",
+      "css": "success-soft",
+      "theme": "Light",
+      "hex": "#F2FBF5",
+      "primitiveId": "VariableID:12:9"
+    },
+    {
+      "id": "VariableID:12:12",
+      "name": "status/warning-soft",
+      "css": "warning-soft",
+      "theme": "Light",
+      "hex": "#FFF9ED",
+      "primitiveId": "VariableID:12:11"
+    },
+    {
+      "id": "VariableID:12:14",
+      "name": "status/error-soft",
+      "css": "danger-soft",
+      "theme": "Light",
+      "hex": "#FFF5F5",
+      "primitiveId": "VariableID:12:13"
+    },
+    {
+      "id": "VariableID:12:16",
+      "name": "status/info-soft",
+      "css": "info-soft",
+      "theme": "Light",
+      "hex": "#F0F9FF",
+      "primitiveId": "VariableID:12:15"
+    },
+    {
+      "id": "VariableID:12:18",
+      "name": "status/high-soft",
+      "css": "high-soft",
+      "theme": "Light",
+      "hex": "#FFF7ED",
+      "primitiveId": "VariableID:12:17"
+    },
+    {
+      "id": "VariableID:12:20",
+      "name": "border/control",
+      "css": "control-border",
+      "theme": "Light",
+      "hex": "#798B80",
+      "primitiveId": "VariableID:12:19"
+    },
+    {
+      "id": "VariableID:4:30",
+      "name": "bg/default",
+      "css": "background",
+      "theme": "Dark",
+      "hex": "#081C16",
+      "primitiveId": "VariableID:4:3"
+    },
+    {
+      "id": "VariableID:4:32",
+      "name": "bg/surface",
+      "css": "surface",
+      "theme": "Dark",
+      "hex": "#102C24",
+      "primitiveId": "VariableID:4:10"
+    },
+    {
+      "id": "VariableID:4:34",
+      "name": "text/heading",
+      "css": "heading",
+      "theme": "Dark",
+      "hex": "#F0F9F5",
+      "primitiveId": "VariableID:4:14"
+    },
+    {
+      "id": "VariableID:4:36",
+      "name": "text/body",
+      "css": "body",
+      "theme": "Dark",
+      "hex": "#D9E9E1",
+      "primitiveId": "VariableID:4:15"
+    },
+    {
+      "id": "VariableID:4:38",
+      "name": "text/muted",
+      "css": "muted",
+      "theme": "Dark",
+      "hex": "#A3BFAE",
+      "primitiveId": "VariableID:4:16"
+    },
+    {
+      "id": "VariableID:4:40",
+      "name": "border/default",
+      "css": "border",
+      "theme": "Dark",
+      "hex": "#25483C",
+      "primitiveId": "VariableID:4:17"
+    },
+    {
+      "id": "VariableID:4:42",
+      "name": "action/primary",
+      "css": "primary",
+      "theme": "Dark",
+      "hex": "#35D6A0",
+      "primitiveId": "VariableID:4:6"
+    },
+    {
+      "id": "VariableID:4:44",
+      "name": "action/on-primary",
+      "css": "on-primary",
+      "theme": "Dark",
+      "hex": "#081C16",
+      "primitiveId": "VariableID:4:3"
+    },
+    {
+      "id": "VariableID:4:46",
+      "name": "action/accent",
+      "css": "accent",
+      "theme": "Dark",
+      "hex": "#35D6A0",
+      "primitiveId": "VariableID:4:6"
+    },
+    {
+      "id": "VariableID:4:48",
+      "name": "status/success",
+      "css": "success",
+      "theme": "Dark",
+      "hex": "#4ADE80",
+      "primitiveId": "VariableID:4:22"
+    },
+    {
+      "id": "VariableID:4:50",
+      "name": "status/warning",
+      "css": "warning",
+      "theme": "Dark",
+      "hex": "#FBBF24",
+      "primitiveId": "VariableID:4:23"
+    },
+    {
+      "id": "VariableID:4:52",
+      "name": "status/error",
+      "css": "danger",
+      "theme": "Dark",
+      "hex": "#F87171",
+      "primitiveId": "VariableID:4:24"
+    },
+    {
+      "id": "VariableID:4:54",
+      "name": "status/info",
+      "css": "info",
+      "theme": "Dark",
+      "hex": "#38BDF8",
+      "primitiveId": "VariableID:4:25"
+    },
+    {
+      "id": "VariableID:12:22",
+      "name": "bg/surface-hover",
+      "css": "surface-hover",
+      "theme": "Dark",
+      "hex": "#17382E",
+      "primitiveId": "VariableID:12:21"
+    },
+    {
+      "id": "VariableID:12:24",
+      "name": "action/secondary",
+      "css": "secondary",
+      "theme": "Dark",
+      "hex": "#6EE7B7",
+      "primitiveId": "VariableID:12:23"
+    },
+    {
+      "id": "VariableID:12:26",
+      "name": "action/accent-soft",
+      "css": "accent-soft",
+      "theme": "Dark",
+      "hex": "#173D31",
+      "primitiveId": "VariableID:12:25"
+    },
+    {
+      "id": "VariableID:12:27",
+      "name": "action/on-accent",
+      "css": "on-accent",
+      "theme": "Dark",
+      "hex": "#081C16",
+      "primitiveId": "VariableID:4:3"
+    },
+    {
+      "id": "VariableID:12:29",
+      "name": "status/high",
+      "css": "high",
+      "theme": "Dark",
+      "hex": "#FDBA74",
+      "primitiveId": "VariableID:12:28"
+    },
+    {
+      "id": "VariableID:12:31",
+      "name": "status/success-soft",
+      "css": "success-soft",
+      "theme": "Dark",
+      "hex": "#143624",
+      "primitiveId": "VariableID:12:30"
+    },
+    {
+      "id": "VariableID:12:33",
+      "name": "status/warning-soft",
+      "css": "warning-soft",
+      "theme": "Dark",
+      "hex": "#382D17",
+      "primitiveId": "VariableID:12:32"
+    },
+    {
+      "id": "VariableID:12:35",
+      "name": "status/error-soft",
+      "css": "danger-soft",
+      "theme": "Dark",
+      "hex": "#402425",
+      "primitiveId": "VariableID:12:34"
+    },
+    {
+      "id": "VariableID:12:37",
+      "name": "status/info-soft",
+      "css": "info-soft",
+      "theme": "Dark",
+      "hex": "#123145",
+      "primitiveId": "VariableID:12:36"
+    },
+    {
+      "id": "VariableID:12:39",
+      "name": "status/high-soft",
+      "css": "high-soft",
+      "theme": "Dark",
+      "hex": "#39291E",
+      "primitiveId": "VariableID:12:38"
+    },
+    {
+      "id": "VariableID:12:41",
+      "name": "border/control",
+      "css": "control-border",
+      "theme": "Dark",
+      "hex": "#708E7D",
+      "primitiveId": "VariableID:12:40"
+    },
+    {
+      "id": "VariableID:12:42",
+      "name": "spacing/40",
+      "css": "space-40",
+      "theme": "Dimensions"
+    },
+    {
+      "id": "VariableID:12:43",
+      "name": "spacing/80",
+      "css": "space-80",
+      "theme": "Dimensions"
+    },
+    {
+      "id": "VariableID:12:44",
+      "name": "spacing/96",
+      "css": "space-96",
+      "theme": "Dimensions"
+    }
+  ],
+  "counts": {
+    "variables": 112,
+    "textStyles": 16,
+    "collections": 4
+  },
+  "pageIds": {
+    "foundations": "0:1",
+    "screens": "13:2",
+    "documentation": "13:3"
+  },
+  "sectionIds": {
+    "cover": "13:4",
+    "foundation": "13:5",
+    "library": "13:6"
+  },
+  "coverFrame": "13:7",
+  "nativeReference": {
+    "id": "14:2",
+    "nativeText": 156,
+    "nativeVector": 147,
+    "autoLayout": 190,
+    "temporary": true
+  },
+  "preview": {
+    "directory": "C:/Users/Orange/AppData/Local/Temp/wildguard-figma-0814",
+    "port": 8124,
+    "chromeDebugPort": 8125,
+    "phpSession": 23302,
+    "productionDataWrites": 0,
+    "publicExport": "Published species and active products only; no customer data"
+  },
+  "referenceJobs": [
+    {
+      "key": "Home/Desktop/AR/Light",
+      "name": "Home",
+      "route": "/",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "7eb9ae6b-3155-4ce4-a80b-c8ee2213f193",
+      "status": "reference imported",
+      "message": "Status for capture ID `7eb9ae6b-3155-4ce4-a80b-c8ee2213f193`: **pending**.\nThis is normal. The page is still loading and",
+      "nodeId": "26:2"
+    },
+    {
+      "key": "Home/Mobile/AR/Light",
+      "name": "Home",
+      "route": "/",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "a7fb4f26-3c31-451b-871a-95dc137f6101",
+      "status": "pending",
+      "message": "Status for capture ID `a7fb4f26-3c31-451b-871a-95dc137f6101`: **pending**.\nThis is normal. The page is still loading and"
+    },
+    {
+      "key": "Login/Desktop/AR/Light",
+      "name": "Login",
+      "route": "/login",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "40eb63d7-9087-4838-ae5b-2187c0634a55",
+      "status": "reference imported",
+      "message": "Status for capture ID `40eb63d7-9087-4838-ae5b-2187c0634a55`: **pending**.\nThis is normal. The page is still loading and",
+      "nodeId": "24:2"
+    },
+    {
+      "key": "Login/Mobile/AR/Light",
+      "name": "Login",
+      "route": "/login",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "560271b1-d2bf-44e9-931a-8ef97b6a247d",
+      "status": "reference imported",
+      "message": "Status for capture ID `560271b1-d2bf-44e9-931a-8ef97b6a247d`: **pending**.\nThis is normal. The page is still loading and",
+      "nodeId": "25:2"
+    },
+    {
+      "key": "Registration/Desktop/AR/Light",
+      "name": "Registration",
+      "route": "/register",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "74a838ff-2381-4a48-8894-b60eb66d14b6",
+      "status": "reference imported",
+      "message": "Status for capture ID `74a838ff-2381-4a48-8894-b60eb66d14b6`: **pending**.\nThis is normal. The page is still loading and",
+      "nodeId": "22:2"
+    },
+    {
+      "key": "Registration/Mobile/AR/Light",
+      "name": "Registration",
+      "route": "/register",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "7cd496a4-f780-4640-99d6-d7d7ec678139",
+      "status": "reference imported",
+      "message": "Status for capture ID `7cd496a4-f780-4640-99d6-d7d7ec678139`: **pending**.\nThis is normal. The page is still loading and",
+      "nodeId": "23:2"
+    },
+    {
+      "key": "Encyclopedia/Desktop/AR/Light",
+      "name": "Encyclopedia",
+      "route": "/encyclopedia",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "62baca4e-5efd-4a3a-a879-1c71dabe500b",
+      "status": "pending",
+      "message": "Status for capture ID `62baca4e-5efd-4a3a-a879-1c71dabe500b`: **pending**.\nThis is normal. The page is still loading and"
+    },
+    {
+      "key": "Encyclopedia/Mobile/AR/Light",
+      "name": "Encyclopedia",
+      "route": "/encyclopedia",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "55670076-8533-44e8-a852-656dc1da3c49",
+      "status": "pending",
+      "message": "Status for capture ID `55670076-8533-44e8-a852-656dc1da3c49`: **pending**.\nThis is normal. The page is still loading and"
+    },
+    {
+      "key": "Scientific Article/Desktop/AR/Light",
+      "name": "Scientific Article",
+      "route": "/encyclopedia/daboia-palaestinae",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "b7e0cae8-2d88-453f-8cfa-1f41110a53c0",
+      "status": "pending",
+      "message": "Status for capture ID `b7e0cae8-2d88-453f-8cfa-1f41110a53c0`: **pending**.\nThis is normal. The page is still loading and"
+    },
+    {
+      "key": "Scientific Article/Mobile/AR/Light",
+      "name": "Scientific Article",
+      "route": "/encyclopedia/daboia-palaestinae",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "4898a4aa-cce9-40e1-88cf-00aca0299c9e",
+      "status": "pending",
+      "message": "Status for capture ID `4898a4aa-cce9-40e1-88cf-00aca0299c9e`: **pending**.\nThis is normal. The page is still loading and"
+    },
+    {
+      "key": "AI Identification/Desktop/AR/Light",
+      "name": "AI Identification",
+      "route": "/identify",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "58c1d141-30a9-41a8-94fd-96e64b3ef9dd",
+      "status": "pending",
+      "message": "Status for capture ID `58c1d141-30a9-41a8-94fd-96e64b3ef9dd`: **pending**.\nThis is normal. The page is still loading and"
+    },
+    {
+      "key": "AI Identification/Mobile/AR/Light",
+      "name": "AI Identification",
+      "route": "/identify",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "4e840542-9770-46d0-babc-45cfbb77209a",
+      "nodeId": "16:2",
+      "status": "reference imported",
+      "message": null
+    },
+    {
+      "key": "Reports Landing/Desktop/AR/Light",
+      "name": "Reports Landing",
+      "route": "/reports",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "4eb8ac1b-3350-40d6-88bf-7be0a868cbba",
+      "status": "pending"
+    },
+    {
+      "key": "Reports Landing/Mobile/AR/Light",
+      "name": "Reports Landing",
+      "route": "/reports",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "21750698-0f44-45ba-b9cb-cb2507fa7676",
+      "status": "pending"
+    },
+    {
+      "key": "Sighting Report/Desktop/AR/Light",
+      "name": "Sighting Report",
+      "route": "/reports/creature",
+      "state": "creature-step-1",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "7e9a8575-8f74-4593-bacc-8f1c4f6db8a6",
+      "status": "pending"
+    },
+    {
+      "key": "Sighting Report/Mobile/AR/Light",
+      "name": "Sighting Report",
+      "route": "/reports/creature",
+      "state": "creature-step-1",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "68bd6869-4633-4a97-86ed-aec2e0a70afe",
+      "status": "pending"
+    },
+    {
+      "key": "Bite & Sting Report/Desktop/AR/Light",
+      "name": "Bite & Sting Report",
+      "route": "/reports/bite",
+      "state": "bite-step-1",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "7cb6be56-6ebf-4511-8bc6-4c5069df63b1",
+      "nodeId": "51:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Bite & Sting Report/Mobile/AR/Light",
+      "name": "Bite & Sting Report",
+      "route": "/reports/bite",
+      "state": "bite-step-1",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "c5a676ec-d461-42e5-9e56-b5f75eaa176e",
+      "nodeId": "21:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "My Reports/Desktop/AR/Light",
+      "name": "My Reports",
+      "route": "/reports/my",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "82fedcdc-3381-4e47-ae16-fe0ccdbf0935",
+      "nodeId": "50:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "My Reports/Mobile/AR/Light",
+      "name": "My Reports",
+      "route": "/reports/my",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "c7a7b964-3ba9-4606-bd41-7e10eb4797fb",
+      "nodeId": "49:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Sighting Details/Desktop/AR/Light",
+      "name": "Sighting Details",
+      "route": "/reports/creature/9001",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "faeb4b9b-f64c-41de-ad29-10fc984841fb",
+      "nodeId": "48:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Sighting Details/Mobile/AR/Light",
+      "name": "Sighting Details",
+      "route": "/reports/creature/9001",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "17002af9-b698-42bd-9999-700a75067b10",
+      "nodeId": "20:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Bite Details/Desktop/AR/Light",
+      "name": "Bite Details",
+      "route": "/reports/bite/9001",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "008e97bd-b9a2-4c63-a673-8d971802f4a6",
+      "nodeId": "47:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Bite Details/Mobile/AR/Light",
+      "name": "Bite Details",
+      "route": "/reports/bite/9001",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "5acb4f74-e1e9-4f52-b090-7d649bce264e",
+      "nodeId": "46:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Store Landing/Desktop/AR/Light",
+      "name": "Store Landing",
+      "route": "/store",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "709828c1-9344-44bc-8850-cd617b2df745",
+      "nodeId": "45:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Store Landing/Mobile/AR/Light",
+      "name": "Store Landing",
+      "route": "/store",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "7a889552-067f-4431-b095-a9417c62c296",
+      "nodeId": "44:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Product Details/Desktop/AR/Light",
+      "name": "Product Details",
+      "route": "/store/snake-gaiters",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "86f33cd8-cadf-4a7b-995a-fe34abbb2287",
+      "nodeId": "43:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Product Details/Mobile/AR/Light",
+      "name": "Product Details",
+      "route": "/store/snake-gaiters",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "27fb760a-d3e8-442b-be77-cc4615c883ee",
+      "nodeId": "42:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Shopping Cart/Desktop/AR/Light",
+      "name": "Shopping Cart",
+      "route": "/store/cart",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "be534435-292d-466b-8f27-dabb97115151",
+      "nodeId": "41:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Shopping Cart/Mobile/AR/Light",
+      "name": "Shopping Cart",
+      "route": "/store/cart",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "90189e94-d392-4fd9-89bc-df3a91ca77fc",
+      "nodeId": "40:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Checkout/Desktop/AR/Light",
+      "name": "Checkout",
+      "route": "/store/checkout",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "7b7b705e-aa8a-470f-836e-02fdaf614e75",
+      "nodeId": "39:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Checkout/Mobile/AR/Light",
+      "name": "Checkout",
+      "route": "/store/checkout",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "60a346ea-d86c-4a0b-9874-d0448810aa8c",
+      "nodeId": "38:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "My Orders/Desktop/AR/Light",
+      "name": "My Orders",
+      "route": "/store/orders",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "8067a380-7f39-47e5-9a1d-3c7149f7c4cf",
+      "status": "pending"
+    },
+    {
+      "key": "My Orders/Mobile/AR/Light",
+      "name": "My Orders",
+      "route": "/store/orders",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "9e6defc0-72d7-4d46-924b-08fd4a32c5c1",
+      "status": "pending"
+    },
+    {
+      "key": "Order Details/Desktop/AR/Light",
+      "name": "Order Details",
+      "route": "/store/orders/9001",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "db0ce7aa-4df8-4bf8-b527-5cd767587d84",
+      "nodeId": "37:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Order Details/Mobile/AR/Light",
+      "name": "Order Details",
+      "route": "/store/orders/9001",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "5b83c6de-71e8-4f50-9960-9027b8f481c3",
+      "nodeId": "36:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Profile Overview/Desktop/AR/Light",
+      "name": "Profile Overview",
+      "route": "/profile",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "3428a4e8-ccc8-4e32-85ae-cc58d6daff4a",
+      "nodeId": "19:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Profile Overview/Mobile/AR/Light",
+      "name": "Profile Overview",
+      "route": "/profile",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "8ad403ed-b74a-47d6-96d1-c11c920a6387",
+      "nodeId": "35:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Edit Profile/Desktop/AR/Light",
+      "name": "Edit Profile",
+      "route": "/profile",
+      "state": "personal",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "64c9505a-a8c6-4d4d-8bd6-ef47e90248bd",
+      "nodeId": "33:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Edit Profile/Mobile/AR/Light",
+      "name": "Edit Profile",
+      "route": "/profile",
+      "state": "personal",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "bf80e1fa-b6a4-429a-bcaf-78bc8cb2a6df",
+      "nodeId": "34:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Account Settings/Desktop/AR/Light",
+      "name": "Account Settings",
+      "route": "/profile",
+      "state": "settings",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "8140eb2e-e5f0-4517-8507-6295adc1b70f",
+      "nodeId": "32:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Account Settings/Mobile/AR/Light",
+      "name": "Account Settings",
+      "route": "/profile",
+      "state": "settings",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "5b1a53f1-f8ad-49d2-bdb6-6ac4e8d66430",
+      "nodeId": "31:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Change Password/Desktop/AR/Light",
+      "name": "Change Password",
+      "route": "/profile",
+      "state": "security",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "74ee57f4-4e0a-42c9-b7c9-bb5cfdafc420",
+      "nodeId": "30:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Change Password/Mobile/AR/Light",
+      "name": "Change Password",
+      "route": "/profile",
+      "state": "security",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "f6875a51-e72a-4d62-8aa7-2b9f1671d53a",
+      "nodeId": "29:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Notifications/Desktop/AR/Light",
+      "name": "Notifications",
+      "route": "/notifications",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "0f93410b-5fa4-4072-960c-08ccea0b0df7",
+      "nodeId": "28:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Notifications/Mobile/AR/Light",
+      "name": "Notifications",
+      "route": "/notifications",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "9a670ee4-8f42-428b-abbc-0501d23610a8",
+      "nodeId": "27:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Admin Login/Desktop/AR/Light",
+      "name": "Admin Login",
+      "route": "/admin/login",
+      "state": "",
+      "width": 1440,
+      "height": 1000,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "00545a20-1e22-42dd-b707-08822b32132c",
+      "nodeId": "18:2",
+      "status": "reference imported"
+    },
+    {
+      "key": "Admin Login/Mobile/AR/Light",
+      "name": "Admin Login",
+      "route": "/admin/login",
+      "state": "",
+      "width": 390,
+      "height": 844,
+      "locale": "ar",
+      "theme": "light",
+      "captureId": "b8df5ce0-d3dc-4c29-84e8-9cca3871d2f9",
+      "nodeId": "17:2",
+      "status": "reference imported"
+    }
+  ],
+  "interruption": "No further Computer Use actions were taken after the physical Escape stop.",
+  "localSourceSnapshots": {
+    "path": "docs/figma-source-snapshots.json.gz",
+    "count": 113,
+    "corePageLayouts": 50,
+    "stateLayouts": 34,
+    "overlayLayouts": 13,
+    "responsiveLayouts": 16,
+    "assets": 98,
+    "status": "Captured browser-source data, not final Figma screens",
+    "localOriginalAssetReferences": 90,
+    "embeddedGeneratedPreviews": 8,
+    "archiveBytes": 2220489
+  },
+  "actualDeliverables": {
+    "variableCollections": 4,
+    "variables": 112,
+    "textStyles": 16,
+    "existingVariableIdsPreserved": 69,
+    "existingStyleIdsPreserved": 14,
+    "newPages": 2,
+    "totalPages": 3,
+    "coverFrame": "13:7",
+    "confirmedReferenceFrames": 37,
+    "finalWireframes": 0,
+    "finalHighFidelityScreens": 0,
+    "reusableComponents": 0,
+    "prototypeInteractions": 0,
+    "prototypeStartingPoints": 0
+  },
+  "phaseStatus": {
+    "08.14.1": "Partial: tokens/styles reconciled; editable foundation specimen board pending",
+    "08.14.2": "Blocked: component library not authored",
+    "08.14.3": "Blocked: wireframes not authored",
+    "08.14.4": "Partial: native references imported; final composition/QA pending",
+    "08.14.5": "Partial: native mobile references and browser/tablet sources captured; final composition pending",
+    "08.14.6": "Blocked: native flows/prototype not authored",
+    "08.14.7": "Partial: pages and cover created; final organization/QA pending"
+  },
+  "fallbackStatus": "Browser-source payload prepared; executable development plugin was not completed before Computer Use was stopped.",
+  "cleanup": {
+    "temporaryDirectoryRemoved": true,
+    "previewServersStopped": true,
+    "controlledCaptureBrowserClosed": true,
+    "redundantEarlyBrowserCapturesRemoved": 8,
+    "applicationGitDiff": [],
+    "envSha256": "E9EC05122899804D514E2DBA05E7237390B833EEA6F32490C831DEE25554B747",
+    "computerUseStoppedByUser": true
+  },
+  "previews": {
+    "path": "docs/figma-previews",
+    "count": 37,
+    "figmaReference": "figma-home-reference-only.png",
+    "notice": "Browser references and one unfinalized Figma reference; no final Figma QA pass"
+  }
+}
